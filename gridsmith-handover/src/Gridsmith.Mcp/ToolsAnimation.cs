@@ -28,4 +28,10 @@ public sealed partial class GridsmithTools
 
     [McpServerTool(Name = "check_animation", ReadOnly = true), Description("Measures problems in an animation, with facing and frame numbers: loop_jump (first and last frame differ too much), foot_slide, holes between parts, stray_pixels, new_colours, leaves_frame, frame_count. Example: {\"documentId\":\"hero\",\"animation\":\"field_walk\"}")]
     public CallToolResult CheckAnimation(string documentId, string animation, JsonElement? facings = null) => Go("check_animation", A(("documentId", documentId), ("animation", animation), ("facings", facings)));
+
+    [McpServerTool(Name = "set_generation_rules"), Description("Sets how random characters of a kind are made (saved in characters.json and published in the pack): bodies {male:1,female:1}, slots {hair:[{id:\"short_hair\",weight:1},{id:null,weight:0.2}]} and swatches {hair:[\"auburn\",\"black\"]}. Swatch colours are defined in swatches {hair:{auburn:[4 hex dark to light]}}. The same seed always gives the same character, in the app and in Phaser. Example: {\"kind\":\"townsfolk\",\"rules\":{\"bodies\":{\"male\":1,\"female\":1},\"slots\":{\"hair\":[{\"id\":\"short_hair\",\"weight\":1}]},\"swatches\":{\"hair\":[\"auburn\"]}},\"swatches\":{\"hair\":{\"auburn\":[\"#3b2216\",\"#6b3d22\",\"#96592c\",\"#c4813f\"]}}}")]
+    public CallToolResult SetGenerationRules([Description("player|woman|townsfolk|mob")] string kind, JsonElement rules, JsonElement? swatches = null) => Go("set_generation_rules", A(("kind", kind), ("rules", rules), ("swatches", swatches)));
+
+    [McpServerTool(Name = "preview_random_characters", ReadOnly = true), Description("Shows a crowd of random characters of a kind so bad combinations show up: seeds seed, seed+1 ... with their specs. Needs generation rules. Example: {\"kind\":\"townsfolk\",\"count\":16,\"seed\":1}")]
+    public CallToolResult PreviewRandomCharacters([Description("player|woman|townsfolk|mob")] string kind, int count, long? seed = null) => Go("preview_random_characters", A(("kind", kind), ("count", count), ("seed", seed.HasValue ? (double?)seed.Value : null)));
 }

@@ -122,8 +122,8 @@ Piece art is painted with draw, using `documentId: "piece:<id>:<facing>"`, layer
 | --- | --- |
 | set_expression | documentId, expression |
 | preview_portrait | spec{body, items, swatches}, expression? |
-| set_generation_rules | kind, rules |
-| preview_random_characters | kind, count, seed → image, specs |
+| set_generation_rules | kind, rules{bodies, slots, swatches}, swatches? {role:{name:[4 hex]}} → characters.json |
+| preview_random_characters | kind, count, seed → image, specs (seed, seed+1 ...) |
 
 ## Tiles (phase 6)
 | Tool | Arguments |

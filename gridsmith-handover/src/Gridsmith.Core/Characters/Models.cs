@@ -104,7 +104,13 @@ public sealed class PieceFacing
     public string? HideMask { get; set; }
     public int? Order { get; set; }
 }
-public sealed class PieceRole { public string Swatch { get; set; } = "main"; public int Levels { get; set; } = 1; }
+public sealed class PieceRole
+{
+    public string Swatch { get; set; } = "main";
+    public int Levels { get; set; } = 1;
+    /// <summary>The theme colour ids this role is painted in, dark to light. These are the pixels that take the chosen swatch's colours in the exported sheets.</summary>
+    public List<string>? Colors { get; set; }
+}
 public sealed class PieceGrip
 {
     public int[] Point { get; set; } = [0, 0];

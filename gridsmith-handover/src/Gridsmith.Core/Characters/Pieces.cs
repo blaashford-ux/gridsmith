@@ -369,6 +369,12 @@ public static class StarterPieces
             for (int y = 0; y < r.Count; y++) { string row = r[y]!.GetValue<string>(); for (int x = 0; x < row.Length; x++) if (row[x] != '.') img.Set(x, y, Shade.Resolve(p.Theme, pal[row[x]])); }
             art[f] = img; piece.Facings[f] = new PieceFacing { Image = "", Anchor = anchor };
         }
+        // roles that can be swapped (hair) name the colours they are painted in
+        foreach (var (rname, role) in piece.Roles)
+        {
+            string? mat = SwapRoles.MaterialOf(role.Swatch); if (mat == null) continue;
+            role.Colors = pal.Values.Where(v => v.StartsWith(mat + ".")).OrderBy(v => v, StringComparer.Ordinal).Select(v => Shade.Resolve(p.Theme, v)).Distinct().ToList();
+        }
         return new CreatePieceCommand(piece, size, art);
     }
 

@@ -59,7 +59,7 @@ public sealed partial class ToolHost : IDisposable
     [
         "get_state", "list_themes", "list_assets", "render_preview", "preview_contact_sheet", "read_pixels", "compare", "save",
         "get_palette", "validate_profile", "pack_status", "list_recipe_ops", "list_recipes", "list_blueprints", "get_blueprint", "plan_set", "job_status", "check_set", "check_tiles", "check_map", "preview_map",
-        "list_bodies", "list_pieces", "preview_piece", "check_character", "list_animations", "preview_animation", "check_animation",
+        "list_bodies", "list_pieces", "preview_piece", "check_character", "list_animations", "preview_animation", "check_animation", "preview_random_characters",
     ];
 
     public void AttachSession(ProjectSession? s, bool disposeOld = true)

@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography;
+using Gridsmith.Core.Characters;
 using System.Text;
 using System.Text.Json.Nodes;
 using Gridsmith.Core.Documents;
@@ -166,22 +167,30 @@ public static class PackPublisher
         return new UTF8Encoding(false).GetBytes(sb.ToString());
     }
 
+    private static JsonObject RulesJson(Project p)
+    {
+        var o = new JsonObject();
+        foreach (var (kind, r) in p.CharacterRules?.Rules ?? new())
+        {
+            var k = new JsonObject { ["bodies"] = new JsonObject(r.Bodies.Select(b => KeyValuePair.Create(b.Key, (JsonNode?)b.Value))) };
+            var slots = new JsonObject(); foreach (var (slot, list) in r.Slots) slots[slot] = new JsonArray(list.Select(e => (JsonNode?)new JsonObject { ["id"] = e.Id, ["weight"] = e.Weight }).ToArray());
+            k["slots"] = slots;
+            if (r.Swatches is { Count: > 0 }) { var sw = new JsonObject(); foreach (var (role, names) in r.Swatches) sw[role] = new JsonArray(names.Select(n => (JsonNode?)n).ToArray()); k["swatches"] = sw; }
+            o[kind] = k;
+        }
+        return o;
+    }
+
     private static byte[] Palettes(Project p)
     {
         // Reserved key colours: the art uses these for swappable roles; the loader replaces them with a chosen swatch.
-        var keys = new JsonObject
+        var keys = new JsonObject(); var sw = new JsonObject();
+        foreach (var role in SwapRoles.All)
         {
-            ["skin"] = new JsonArray("#ff00f1", "#ff00f2", "#ff00f3", "#ff00f4"),
-            ["hair"] = new JsonArray("#00fff1", "#00fff2", "#00fff3", "#00fff4"),
-            ["main"] = new JsonArray("#fff100", "#fff200", "#fff300", "#fff400"),
-        };
-        var sw = new JsonObject();
-        foreach (var (role, material) in new[] { ("skin", "skin"), ("hair", "hair"), ("main", "cloth") })
-        {
-            if (!p.Theme.File.Ramps.ContainsKey(material)) continue;
-            var ramp = p.Theme.Ramp(material); var pick = new List<string>();
-            for (int i = 0; i < 4; i++) pick.Add(p.Theme.Resolve(ramp[ramp.Count == 1 ? 0 : (int)Math.Round(i * (ramp.Count - 1) / 3.0, MidpointRounding.AwayFromZero)]).ToHex());
-            sw[role] = new JsonObject { ["default"] = new JsonArray(pick.Select(h => (JsonNode?)h).ToArray()) };
+            keys[role] = new JsonArray(SwapRoles.Keys(role).Select(h => (JsonNode?)h).ToArray());
+            var swatches = new JsonObject { ["default"] = new JsonArray(RandomCharacters.DefaultSwatch(p.Theme, role).Select(h => (JsonNode?)h).ToArray()) };
+            if (p.CharacterRules?.Swatches != null && p.CharacterRules.Swatches.TryGetValue(role, out var named)) foreach (var (n, cols) in named) swatches[n] = new JsonArray(cols.Select(h => (JsonNode?)h).ToArray());
+            sw[role] = swatches;
         }
         return GsJson.NodeToBytes(new JsonObject { ["format"] = "palettes/1", ["keys"] = keys, ["swatches"] = sw });
     }
@@ -209,8 +218,11 @@ public static class PackPublisher
 
     // ---------- publish ----------
 
+    /// <summary>Characters are published as layers or baked mob sheets, so their working sprites (hero.field_walk, hero_facings) are not published on their own.</summary>
+    private static bool IsCharacterWork(Project p, string id) => p.Characters.Keys.Any(k => id.StartsWith(k + ".") || id == k + "_facings");
+
     public static List<string> EligibleIds(Project p) =>
-        p.Documents.Values.Where(d => d.Def.Kind is "sprite" or "canvas" || p.Publish.Assets.ContainsKey(d.Id)).Select(d => d.Id).ToList();
+        p.Documents.Values.Where(d => (d.Def.Kind is "sprite" or "canvas" || p.Publish.Assets.ContainsKey(d.Id)) && !IsCharacterWork(p, d.Id)).Select(d => d.Id).ToList();
 
     public static PublishReport Publish(ProjectSession s, IReadOnlyList<string>? ids, bool dryRun = false)
     {
@@ -218,8 +230,8 @@ public static class PackPublisher
         string game = p.Info.GameFolder ?? throw new CommandException("gameFolder: no game folder is linked. Call link_game_folder first.");
         string root = PackRoot(game);
         // what was asked for: a map, background, tileset or document by id; "all" means everything publishable
-        var targets = ids ?? EligibleIds(p).Concat(p.Maps.Keys).Concat(p.Backgrounds.Keys).Concat(p.Tilesets.Keys).Distinct().ToList();
-        foreach (var id in targets) if (!p.Maps.ContainsKey(id) && !p.Backgrounds.ContainsKey(id) && !p.Tilesets.ContainsKey(id)) p.GetDocument(id);
+        var targets = ids ?? EligibleIds(p).Concat(p.Maps.Keys).Concat(p.Backgrounds.Keys).Concat(p.Tilesets.Keys).Concat(p.Characters.Keys).Distinct().ToList();
+        foreach (var id in targets) if (!p.Maps.ContainsKey(id) && !p.Backgrounds.ContainsKey(id) && !p.Tilesets.ContainsKey(id) && !p.Characters.ContainsKey(id)) p.GetDocument(id);
         var report = new PublishReport([], [], [], dryRun, targets.ToList());
 
         // what is already there and ours
@@ -235,9 +247,10 @@ public static class PackPublisher
         }
         foreach (var f in p.Publish.Runtime.Keys) owned.Add(f);
 
-        var built = new List<Built>(); var tilesetsDone = new HashSet<string>();
+        var built = new List<Built>(); var tilesetsDone = new HashSet<string>(); var charIds = new List<string>();
         foreach (var id in targets)
         {
+            if (p.Characters.ContainsKey(id) && !p.Documents.ContainsKey(id)) { charIds.Add(id); continue; }
             if (p.Maps.TryGetValue(id, out var map))
             {
                 var tid = TiledExport.Build(p, map).TilesetId;
@@ -248,6 +261,9 @@ public static class PackPublisher
             else if (p.Tilesets.ContainsKey(id)) { if (tilesetsDone.Add(id)) built.AddRange(BuildTileset(p, id)); }
             else built.Add(Build(p, p.GetDocument(id)));
         }
+        if (charIds.Count > 0)
+            foreach (var la in LayeredExport.Build(p, charIds.Select(i => p.Characters[i]).ToList()))
+                built.Add(new Built { Id = la.Id, Type = la.Type, Files = la.Files, Entry = la.Entry });
         var dup = built.GroupBy(b => b.Id).FirstOrDefault(g => g.Count() > 1 && g.Select(x => x.Type).Distinct().Count() > 1);
         if (dup != null) throw new CommandException($"id: '{dup.Key}' would be published as both {string.Join(" and ", dup.Select(x => x.Type).Distinct())}. Rename one so asset ids stay unique.");
         built = built.GroupBy(b => b.Id + "|" + b.Type).Select(g => g.First()).ToList();
@@ -283,7 +299,7 @@ public static class PackPublisher
         foreach (var e in entries) { string id = e["id"]!.GetValue<string>(); if (p.Documents.TryGetValue(id, out var dd)) tags[id] = (dd.Def.Tags ?? []).Select(t => t.Name).ToList(); }
         var runtime = new Dictionary<string, byte[]>
         {
-            ["loader.ts"] = Embedded("loader.ts"), ["screen.ts"] = Embedded("screen.ts"), ["world.ts"] = Embedded("world.ts"), ["autotile.ts"] = Embedded("autotile.ts"), ["LICENSE.txt"] = LicenseText(),
+            ["loader.ts"] = Embedded("loader.ts"), ["characters.ts"] = Embedded("characters.ts"), ["screen.ts"] = Embedded("screen.ts"), ["world.ts"] = Embedded("world.ts"), ["autotile.ts"] = Embedded("autotile.ts"), ["LICENSE.txt"] = LicenseText(),
             ["ids.ts"] = IdsTs(p, entries, tags), ["palettes.json"] = Palettes(p), ["README.md"] = Readme(p, entries, tags),
         };
         foreach (var (name, bytes) in runtime)
@@ -311,7 +327,7 @@ public static class PackPublisher
                     {
                         ["s"] = new JsonArray("hair.back", "body", "outfit", "accessory", "hair"), ["n"] = new JsonArray("body", "outfit", "hair.back", "hair", "accessory"),
                     },
-                    ["rules"] = new JsonObject(),
+                    ["rules"] = RulesJson(p),
                 },
             };
             report.Written.Add("pack.json");

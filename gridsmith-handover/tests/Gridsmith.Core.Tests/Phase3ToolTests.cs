@@ -332,6 +332,8 @@ public class ToolErrorPathTests
         ["set_timing", "{\"documentId\":\"nope\",\"animation\":\"field_walk\",\"ms\":[100]}", "not_found", "nope"],
         ["preview_animation", "{\"documentId\":\"nope\",\"animation\":\"field_walk\"}", "not_found", "nope"],
         ["check_animation", "{\"documentId\":\"nope\",\"animation\":\"field_walk\"}", "not_found", "nope"],
+        ["set_generation_rules", "{\"kind\":\"giant\",\"rules\":{}}", "invalid_argument", "kind"],
+        ["preview_random_characters", "{\"kind\":\"townsfolk\",\"count\":0}", "out_of_range", "1 to 64"],
         ["get_palette", "{\"documentId\":\"zzz\"}", "not_found", "zzz"],
         ["edit_palette", "{}", "invalid_argument", "one of changes"],
         ["quantize", "{\"documentId\":\"a\",\"count\":0}", "out_of_range", "1 to 255"],

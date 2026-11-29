@@ -34,6 +34,8 @@ public sealed class Project
     public SortedDictionary<string, CharacterFile> Characters { get; } = new(StringComparer.Ordinal);
     /// <summary>Adjusted motions, one per character animation (motion/&lt;character&gt;.&lt;animation&gt;.motion.json). Without one the shipped template is used.</summary>
     public SortedDictionary<string, MotionFile> Motions { get; } = new(StringComparer.Ordinal);
+    /// <summary>characters.json: how random characters are made and the swatches the game can swap in.</summary>
+    public CharacterRulesFile? CharacterRules { get; set; }
     public StyleSheet Style => StyleSheet.From(Info.Style);
 
     /// <summary>A project recipe, else a starter-library recipe.</summary>
@@ -80,6 +82,7 @@ public sealed class Project
         foreach (var (rid, rg) in Rigs) files[$"rigs/{rid}.rig.json"] = GsJson.ToBytes(rg);
         foreach (var (cid, ch) in Characters) files[$"characters/{cid}.character.json"] = GsJson.ToBytes(ch);
         foreach (var (mid, mo) in Motions) files[$"motion/{mid}.motion.json"] = GsJson.ToBytes(mo);
+        if (CharacterRules != null) files["characters.json"] = GsJson.ToBytes(CharacterRules);
         if (!Publish.IsEmpty) files["publish.json"] = GsJson.ToBytes(Publish);
         foreach (var doc in Documents.Values)
         {
@@ -151,6 +154,7 @@ public sealed class Project
             else if (path.StartsWith("rigs/") && path.EndsWith(".rig.json")) { var rf2 = GsJson.Read<RigFile>(bytes, "rig", 1, path); proj.Rigs[rf2.Id] = rf2; }
             else if (path.StartsWith("motion/") && path.EndsWith(".motion.json")) { var mo = GsJson.Read<MotionFile>(bytes, "motion", 1, path); proj.Motions[mo.Id] = mo; }
             else if (path.StartsWith("characters/") && path.EndsWith(".character.json")) { var cf = GsJson.Read<CharacterFile>(bytes, "character", 1, path); proj.Characters[cf.Id] = cf; }
+        if (files.TryGetValue("characters.json", out var crBytes)) proj.CharacterRules = GsJson.Read<CharacterRulesFile>(crBytes, "characters", 1, "characters.json");
         if (files.TryGetValue("publish.json", out var pubBytes)) proj.Publish = GsJson.Read<PublishFile>(pubBytes, "publish", 1, "publish.json");
         foreach (var (path, bytes) in files)
             if (path.StartsWith("sources/") || path.StartsWith("masks/")) proj.Assets[path] = bytes;
@@ -222,6 +226,7 @@ public sealed class Project
         if (!themeFull.StartsWith(Path.GetFullPath(dir), StringComparison.OrdinalIgnoreCase)) throw new FormatException2("project.json: theme path leaves the project folder.");
         if (File.Exists(themeFull)) files[themeRel] = File.ReadAllBytes(themeFull);
         if (File.Exists(Path.Combine(dir, "publish.json"))) files["publish.json"] = File.ReadAllBytes(Path.Combine(dir, "publish.json"));
+        if (File.Exists(Path.Combine(dir, "characters.json"))) files["characters.json"] = File.ReadAllBytes(Path.Combine(dir, "characters.json"));
         foreach (var sub in DocFolders.Concat(["sources"]).Concat(OwnedFolders).Distinct())
         {
             string root = Path.Combine(dir, sub);

@@ -126,6 +126,12 @@ public static class Animator
     /// <summary>One frame of one facing of a character, built from its parts by the motion's frame.</summary>
     public static Img Frame(Project p, CharacterFile c, string facing, MotionFile m, int index, Composed? composed = null)
     {
+        var (fw, fh) = CharacterRenderer.FrameSizeFor(p, c); return FrameComposed(p, c, facing, m, index, composed).Flatten(fw, fh);
+    }
+
+    /// <summary>The same frame with its layers kept apart (body, each piece, back layers), each moved by the motion, for layered export.</summary>
+    public static Composed FrameComposed(Project p, CharacterFile c, string facing, MotionFile m, int index, Composed? composed = null)
+    {
         Facing.Require(facing);
         string src = Facing.Source(facing); bool flip = Facing.IsMirrored(facing) || (facing == "w" && c.Source != null);
         var frames = m.Facings.TryGetValue(src, out var f) ? f : m.Facings.TryGetValue("default", out var d) ? d : throw new CommandException($"motion '{m.Id}': no frames for '{src}'.");
@@ -205,7 +211,7 @@ public static class Animator
         }
         var outComp = new Composed { Body = comp.Body, OffX = comp.OffX, OffY = comp.OffY, Facing = facing };
         outComp.Layers.AddRange(layers);
-        return outComp.Flatten(fw, fh);
+        return outComp;
     }
 
     private static Img Shear(Img s, int amp, int top, int bottom)

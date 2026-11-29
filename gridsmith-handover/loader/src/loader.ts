@@ -4,6 +4,7 @@
 // no relighting. Facings are baked into the sheets.
 import Phaser from 'phaser';
 import { queueWorld } from './world';
+import type { Palettes } from './characters';
 
 export interface PackFile { path: string; hash: string }
 export interface PackEvent { tag: string; frame: number; name: string }
@@ -30,8 +31,10 @@ export interface Pack {
 
 export { loadMap, loadBackground } from './world';
 export type { LoadedMap, LoadedBackground, MapMarker, MapRect } from './world';
+export { composeCharacter, characterSprite, randomCharacter, Pcg32 } from './characters';
+export type { CharacterSpec, ComposedCharacter, Palettes } from './characters';
 
-export interface LoadedPack { pack: Pack; baseUrl: string; byId: Map<string, PackAsset> }
+export interface LoadedPack { pack: Pack; baseUrl: string; byId: Map<string, PackAsset>; palettes: Palettes }
 
 const versioned = (baseUrl: string, f: PackFile) => `${baseUrl}${f.path}?v=${f.hash.replace('sha256:', '').slice(0, 12)}`;
 const pairOf = (a: PackAsset) => {
@@ -51,8 +54,21 @@ export async function loadPack(scene: Phaser.Scene, baseUrl: string): Promise<Lo
   const pack = (await res.json()) as Pack;
   if (!pack.format.startsWith('pack/1')) throw new Error(`Unsupported pack format ${pack.format}`);
   const byId = new Map<string, PackAsset>();
+  const palRes = await fetch(`${baseUrl}${pack.palettes}`, { cache: 'no-cache' });
+  const palettes = (palRes.ok ? await palRes.json() : { format: 'palettes/1', keys: {}, swatches: {} }) as Palettes;
   for (const a of pack.assets) {
     byId.set(a.id, a);
+    if (a.type === 'layer') {
+      // layer sheets: one per body and set, registered as <id>|<body>|<set> (and |back for a back sheet); composeCharacter draws them together
+      const sheets = (a as any).sheets as Record<string, Record<string, { image: string; data: string; back?: { image: string; data: string } }>> | undefined;
+      for (const [body, sets] of Object.entries(sheets ?? {})) for (const [set, sh] of Object.entries(sets)) {
+        const hash = (p: string) => a.files.find((f) => f.path === p)?.hash ?? '';
+        const v = (p: string) => `${baseUrl}${p}?v=${hash(p).replace('sha256:', '').slice(0, 12)}`;
+        scene.load.aseprite(`${a.id}|${body}|${set}`, v(sh.image), v(sh.data));
+        if (sh.back) scene.load.aseprite(`${a.id}|${body}|${set}|back`, v(sh.back.image), v(sh.back.data));
+      }
+      continue;
+    }
     const pair = pairOf(a);
     if (pair && (a.type === 'character' || a.type === 'mob' || a.type === 'image')) {
       scene.load.aseprite(a.id, versioned(baseUrl, pair.png), versioned(baseUrl, pair.json));
@@ -65,7 +81,7 @@ export async function loadPack(scene: Phaser.Scene, baseUrl: string): Promise<Lo
     scene.load.once('loaderror', (f: Phaser.Loader.File) => reject(new Error(`Failed to load ${f.url}`)));
     scene.load.start();
   });
-  return { pack, baseUrl, byId };
+  return { pack, baseUrl, byId, palettes };
 }
 
 /**

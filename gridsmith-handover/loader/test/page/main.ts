@@ -1,6 +1,6 @@
 // Test page: loads a published pack with the real loader. Modes: sheet (play a tag), map (build a map), background.
 import Phaser from 'phaser';
-import { loadPack, spriteFor, playTag, loadMap, loadBackground } from '../../src/loader.ts';
+import { loadPack, spriteFor, playTag, loadMap, loadBackground, randomCharacter, composeCharacter, characterSprite } from '../../src/loader.ts';
 import { computeScreen } from '../../src/screen.ts';
 
 const params = new URLSearchParams(location.search);
@@ -9,6 +9,7 @@ const assetId = params.get('asset') ?? 'hero';
 const tag = params.get('tag') ?? 'field_walk_s';
 const still = params.get('still') === '1';
 const withObjects = params.get('objects') !== '0';
+const kind = params.get('kind') ?? 'townsfolk', seedN = Number(params.get('seed') ?? 1);
 const width = Number(params.get('w') ?? 480), height = Number(params.get('h') ?? 270);
 
 declare global { interface Window { __gs: Record<string, unknown>; game: Phaser.Game } }
@@ -33,6 +34,20 @@ class Main extends Phaser.Scene {
       } else if (mode === 'background') {
         const b = loadBackground(this, loaded, assetId);
         window.__gs.background = { layers: b.layers.length, positions: b.positions, safe: b.safe };
+      } else if (mode === 'character') {
+        const spec = randomCharacter(loaded, kind, seedN);
+        const again = randomCharacter(loaded, kind, seedN);
+        const composed = composeCharacter(this, loaded, spec);
+        const canvas = composed.canvases['field'];
+        const px = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+        const keys = new Set<number>(); for (const ks of Object.values(loaded.palettes.keys)) for (const k of ks) keys.add(parseInt(k.slice(1), 16));
+        const seen = new Map<number, number>(); let keyLeft = 0;
+        for (let i = 0; i < px.length; i += 4) { if (px[i + 3] === 0) continue; const c = (px[i] << 16) | (px[i + 1] << 8) | px[i + 2]; if (keys.has(c)) keyLeft++; seen.set(c, (seen.get(c) ?? 0) + 1); }
+        const swatchHits: Record<string, number> = {};
+        for (const [role, name] of Object.entries(spec.swatches)) { const cols = loaded.palettes.swatches[role]?.[name] ?? []; swatchHits[`${role}:${name}`] = cols.reduce((n, h) => n + (seen.get(parseInt(h.slice(1), 16)) ?? 0), 0); }
+        window.__gs.character = { spec, same: JSON.stringify(spec) === JSON.stringify(again), keyLeft, swatchHits, sets: Object.keys(composed.textures), colours: seen.size };
+        this.sprite = characterSprite(this, composed, 'field', 240, 200);
+        playTag(this.sprite, tag);
       } else {
         this.sprite = spriteFor(this, loaded, assetId, 240, 200);
         playTag(this.sprite, tag);
