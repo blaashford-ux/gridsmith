@@ -87,19 +87,22 @@ Natural requests such as "autumn, no water, add a cabin" are Claude's job: it ex
 ## Rig, directions and pieces (phase 7)
 | Tool | Arguments |
 | --- | --- |
-| suggest_rig | documentId, bodyType? → rig, part preview |
-| set_parts | documentId, parts[{name, pixels or rect, pivot?, order?}] |
+| suggest_rig | documentId, bodyType? → saves the rig, returns it and a colour-coded part map |
+| set_parts | documentId, parts[{name, pixels or rect, pivot?, order?}], facing? |
 | set_surface_rules | documentId, regions[{color, rule: wrap/front_only/back_detail}] |
-| set_has_weapon | documentId, value |
-| build_directions | documentId, facings?, bodyId? → preview of all, warnings |
-| spin_sprite | documentId, angles (8/16/32) |
-| list_bodies / create_body / import_body | — / id, from / paths |
-| list_pieces / create_piece | slot? / id, slot, kind |
-| set_piece_anchor | pieceId, facing, point, order? |
+| set_has_weapon | documentId (character or sprite), value |
+| build_directions | documentId, facings?, bodyId?, into? → a character id: draws all facings into `<id>_facings`. A sprite with a rig: transfers its colours onto bodyId (default male), makes `<id>_body` and a character, then builds. Returns a sheet to review |
+| spin_sprite | documentId, angles (8/16/32), id? |
+| list_bodies / create_body / import_body | — / id, from? / id, artPath+partsPath or jsonPath, replace? |
+| list_pieces / create_piece | slot? / id, from? ("starter:<name>") or slot, kind?, facings?, size?, bodies?, oneSided? |
+| set_piece_anchor | pieceId, facing, point?, order?, copyFrom? |
 | fit_piece | pieceId, bodyId |
 | preview_piece | pieceId, bodyId, facings?, animation? |
+| create_character | id, body?, kind?, hasWeapon?, pieces?, swatches?, replace? |
+| check_character | characterId → missing_facing, skin_through, stray_pixels, leaves_frame |
 
 Piece art is painted with draw, using `documentId: "piece:<id>:<facing>"`, layer "art", frame 0.
+`create_character` and `check_character` are additions: a character (body, pieces worn, swatches) is the thing the directions and animations are built for. Starter pieces: short_hair, sword, axe, pickaxe, watering_can, tunic, trousers.
 
 ## Animation (phase 8)
 | Tool | Arguments |

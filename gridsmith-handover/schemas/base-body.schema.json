@@ -38,6 +38,13 @@
     "pattern": "^#[0-9a-fA-F]{6}$"
    }
   },
+  "roles": {
+   "type": "object",
+   "description": "pixel character to a theme colour id; makes skin and clothing swappable",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
   "parts": {
    "type": "object",
    "additionalProperties": {

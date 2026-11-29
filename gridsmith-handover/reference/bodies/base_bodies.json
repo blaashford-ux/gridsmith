@@ -20,6 +20,18 @@
   "e": "#2b2038",
   "m": "#b96a5c"
  },
+ "roles": {
+  "o": "outline.0",
+  "s": "skin.2",
+  "S": "skin.1",
+  "h": "skin.3",
+  "d": "skin.0",
+  "c": "cloth.2",
+  "C": "cloth.1",
+  "l": "cloth.3",
+  "e": "outline.0",
+  "m": "red.0"
+ },
  "parts": {
   "H": "head",
   "T": "torso",
@@ -106,7 +118,29 @@
      "....LLLLRRRR....",
      "...LLLLLRRRRR...",
      "...LLLL..RRRR..."
-    ]
+    ],
+    "anchors": {
+     "feet": [
+      8,
+      31
+     ],
+     "head": [
+      8,
+      2
+     ],
+     "back": [
+      8,
+      15
+     ],
+     "hand_near": [
+      3,
+      22
+     ],
+     "hand_far": [
+      12,
+      22
+     ]
+    }
    },
    "SE": {
     "pixels": [
@@ -176,7 +210,29 @@
      "....LLLLRRRR....",
      "....LLLLRRRRRR..",
      "....LLLL.RRRRR.."
-    ]
+    ],
+    "anchors": {
+     "feet": [
+      8,
+      31
+     ],
+     "head": [
+      8,
+      2
+     ],
+     "back": [
+      8,
+      15
+     ],
+     "hand_near": [
+      4,
+      22
+     ],
+     "hand_far": [
+      12,
+      22
+     ]
+    }
    },
    "E": {
     "pixels": [
@@ -246,7 +302,25 @@
      "......LLLLL.....",
      "......LLLLLLL...",
      "......LLLLLLL..."
-    ]
+    ],
+    "anchors": {
+     "feet": [
+      8,
+      31
+     ],
+     "head": [
+      8,
+      2
+     ],
+     "back": [
+      8,
+      15
+     ],
+     "hand_near": [
+      8,
+      22
+     ]
+    }
    },
    "NE": {
     "pixels": [
@@ -316,7 +390,29 @@
      "....LLLLRRRR....",
      "....LLLLRRRRRR..",
      "....LLLL.RRRRR.."
-    ]
+    ],
+    "anchors": {
+     "feet": [
+      8,
+      31
+     ],
+     "head": [
+      8,
+      2
+     ],
+     "back": [
+      8,
+      15
+     ],
+     "hand_near": [
+      4,
+      22
+     ],
+     "hand_far": [
+      12,
+      22
+     ]
+    }
    },
    "N": {
     "pixels": [
@@ -386,7 +482,29 @@
      "....LLLLRRRR....",
      "...LLLLLRRRRR...",
      "...LLLL..RRRR..."
-    ]
+    ],
+    "anchors": {
+     "feet": [
+      8,
+      31
+     ],
+     "head": [
+      8,
+      2
+     ],
+     "back": [
+      8,
+      15
+     ],
+     "hand_near": [
+      3,
+      22
+     ],
+     "hand_far": [
+      12,
+      22
+     ]
+    }
    }
   },
   "female": {
@@ -458,7 +576,29 @@
      "....LLLLRRRR....",
      "....LLLLRRRR....",
      "....LLL..RRR...."
-    ]
+    ],
+    "anchors": {
+     "feet": [
+      8,
+      31
+     ],
+     "head": [
+      8,
+      2
+     ],
+     "back": [
+      8,
+      15
+     ],
+     "hand_near": [
+      4,
+      22
+     ],
+     "hand_far": [
+      12,
+      22
+     ]
+    }
    },
    "SE": {
     "pixels": [
@@ -528,7 +668,29 @@
      "....LLLLRRRR....",
      "....LLLLRRRRR...",
      "....LLLL.RRRR..."
-    ]
+    ],
+    "anchors": {
+     "feet": [
+      8,
+      31
+     ],
+     "head": [
+      8,
+      2
+     ],
+     "back": [
+      8,
+      15
+     ],
+     "hand_near": [
+      4,
+      22
+     ],
+     "hand_far": [
+      12,
+      22
+     ]
+    }
    },
    "E": {
     "pixels": [
@@ -598,7 +760,25 @@
      "......LLLLL.....",
      "......LLLLLL....",
      "......LLLLLL...."
-    ]
+    ],
+    "anchors": {
+     "feet": [
+      8,
+      31
+     ],
+     "head": [
+      8,
+      2
+     ],
+     "back": [
+      9,
+      15
+     ],
+     "hand_near": [
+      8,
+      22
+     ]
+    }
    },
    "NE": {
     "pixels": [
@@ -668,7 +848,29 @@
      "....LLLLRRRR....",
      "....LLLLRRRRR...",
      "....LLLL.RRRR..."
-    ]
+    ],
+    "anchors": {
+     "feet": [
+      8,
+      31
+     ],
+     "head": [
+      8,
+      2
+     ],
+     "back": [
+      8,
+      15
+     ],
+     "hand_near": [
+      4,
+      22
+     ],
+     "hand_far": [
+      12,
+      22
+     ]
+    }
    },
    "N": {
     "pixels": [
@@ -738,7 +940,29 @@
      "....LLLLRRRR....",
      "....LLLLRRRR....",
      "....LLL..RRR...."
-    ]
+    ],
+    "anchors": {
+     "feet": [
+      8,
+      31
+     ],
+     "head": [
+      8,
+      2
+     ],
+     "back": [
+      8,
+      15
+     ],
+     "hand_near": [
+      4,
+      22
+     ],
+     "hand_far": [
+      12,
+      22
+     ]
+    }
    }
   }
  }

@@ -81,6 +81,22 @@ public sealed partial class ToolHost
         "create_background" => CreateBackground(a),
         "set_battle_positions" => SetBattlePositions(a),
         "delete_asset" => DeleteAsset(a),
+        "suggest_rig" => SuggestRigTool(a),
+        "set_parts" => SetPartsTool(a),
+        "set_surface_rules" => SetSurfaceRulesTool(a),
+        "set_has_weapon" => SetHasWeaponTool(a),
+        "build_directions" => BuildDirectionsTool(a),
+        "spin_sprite" => SpinSpriteTool(a),
+        "list_bodies" => ListBodiesTool(),
+        "create_body" => CreateBodyTool(a),
+        "import_body" => ImportBodyTool(a),
+        "list_pieces" => ListPiecesTool(a),
+        "create_piece" => CreatePieceTool(a),
+        "set_piece_anchor" => SetPieceAnchorTool(a),
+        "fit_piece" => FitPieceTool(a),
+        "preview_piece" => PreviewPieceTool(a),
+        "create_character" => CreateCharacterTool(a),
+        "check_character" => CheckCharacterTool(a),
         _ => throw new ToolError("not_found", $"tool '{tool}' does not exist in this version.", "tool", ToolNames),
     };
 
@@ -96,6 +112,7 @@ public sealed partial class ToolHost
         "list_blueprints", "get_blueprint", "save_blueprint", "plan_set", "generate_set", "job_status", "cancel_job", "regenerate_item", "check_set", "generate_sample_map",
         "edit_tileset", "define_terrain", "build_autotile", "create_object", "set_footprint", "assemble_building", "check_tiles", "set_slices",
         "create_map", "edit_tilemap", "place_object", "set_markers", "preview_map", "check_map", "create_background", "set_battle_positions", "delete_asset",
+        "suggest_rig", "set_parts", "set_surface_rules", "set_has_weapon", "build_directions", "spin_sprite", "list_bodies", "create_body", "import_body", "list_pieces", "create_piece", "set_piece_anchor", "fit_piece", "preview_piece", "create_character", "check_character",
     ];
 
     // ---------- helpers ----------
@@ -103,6 +120,7 @@ public sealed partial class ToolHost
     internal Document Doc(Args a, string key = "documentId")
     {
         var s = Need(); string id = a.Str(key);
+        if (id.StartsWith("piece:")) { var parts = id.Split(':'); if (parts.Length == 3) id = parts[1] + "." + parts[2]; }
         if (!s.Project.Documents.TryGetValue(id, out var d))
             throw new ToolError("not_found", $"{key}: document '{id}' does not exist. Documents: {(s.Project.Documents.Count == 0 ? "(none)" : string.Join(", ", s.Project.Documents.Keys))}.", key, s.Project.Documents.Keys);
         return d;

@@ -6,7 +6,7 @@ namespace Gridsmith.Core.Commands;
 
 public static class DocKinds
 {
-    public static readonly string[] All = ["sprite", "portrait", "tileset", "map_object", "background", "canvas"];
+    public static readonly string[] All = ["sprite", "portrait", "tileset", "map_object", "background", "canvas", "piece_art"];
 }
 
 public sealed class CreateDocumentCommand(string id, string kind, int width, int height, int frames = 1, int frameMs = 100) : Command

@@ -1,3 +1,4 @@
+using Gridsmith.Core.Characters;
 using Gridsmith.Core.Conversion;
 using Gridsmith.Core.Documents;
 using Gridsmith.Core.Export;
@@ -26,6 +27,11 @@ public sealed class Project
     public SortedDictionary<string, MapFile> Maps { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, BackgroundFile> Backgrounds { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, BlueprintFile> Blueprints { get; } = new(StringComparer.Ordinal);
+    /// <summary>User bodies (bodies/&lt;id&gt;.body.json, one body per file). The built-in male and female ship with the app, read-only.</summary>
+    public SortedDictionary<string, BodyFile> Bodies { get; } = new(StringComparer.Ordinal);
+    public SortedDictionary<string, PieceFile> Pieces { get; } = new(StringComparer.Ordinal);
+    public SortedDictionary<string, RigFile> Rigs { get; } = new(StringComparer.Ordinal);
+    public SortedDictionary<string, CharacterFile> Characters { get; } = new(StringComparer.Ordinal);
     public StyleSheet Style => StyleSheet.From(Info.Style);
 
     /// <summary>A project recipe, else a starter-library recipe.</summary>
@@ -67,6 +73,10 @@ public sealed class Project
         foreach (var (mid, m) in Maps) files[$"maps/{mid}.map.json"] = GsJson.ToBytes(m);
         foreach (var (bid, b) in Backgrounds) files[$"backgrounds/{bid}.background.json"] = GsJson.ToBytes(b);
         foreach (var (bpid, bp) in Blueprints) files[$"blueprints/{bpid}.blueprint.json"] = GsJson.ToBytes(bp);
+        foreach (var (bid, b) in Bodies) files[$"bodies/{bid}.body.json"] = GsJson.ToBytes(b);
+        foreach (var (pid, pc) in Pieces) files[$"pieces/{pid}.piece.json"] = GsJson.ToBytes(pc);
+        foreach (var (rid, rg) in Rigs) files[$"rigs/{rid}.rig.json"] = GsJson.ToBytes(rg);
+        foreach (var (cid, ch) in Characters) files[$"characters/{cid}.character.json"] = GsJson.ToBytes(ch);
         if (!Publish.IsEmpty) files["publish.json"] = GsJson.ToBytes(Publish);
         foreach (var doc in Documents.Values)
         {
@@ -98,12 +108,14 @@ public sealed class Project
     public static string NormalizePath(string p) => p.Replace('\\', '/');
 
     /// <summary>Folders that hold document files (a .doc.json plus a folder of cel PNGs). "documents" is the old single folder, still read and migrated on save.</summary>
-    public static readonly string[] DocFolders = ["sprites", "tiles", "portraits", "canvases", "objects", "tilesets", "documents"];
+    public static readonly string[] DocFolders = ["sprites", "tiles", "portraits", "canvases", "objects", "tilesets", "pieces", "documents"];
+    /// <summary>Other folders the project owns: files here are written and removed with the project, never touched by anything else.</summary>
+    public static readonly string[] OwnedFolders = ["masks", "recipes", "maps", "backgrounds", "blueprints", "bodies", "rigs", "characters", "motion"];
 
     /// <summary>The folder a document is stored in: by what it is. The art sheet of a tileset sits beside the tileset's own file.</summary>
     public string FolderOf(DocumentFile d) => Tilesets.ContainsKey(d.Id) ? "tilesets" : d.Kind switch
     {
-        "sprite" => "sprites", "tileset" => "tiles", "portrait" => "portraits", "canvas" => "canvases", "map_object" => "objects", _ => "documents",
+        "sprite" => "sprites", "tileset" => "tiles", "portrait" => "portraits", "canvas" => "canvases", "map_object" => "objects", "piece_art" => "pieces", _ => "documents",
     };
 
     /// <summary>True if a project file belongs to the document with this id (its .doc.json or one of its cel PNGs), wherever it is stored.</summary>
@@ -131,6 +143,10 @@ public sealed class Project
             else if (path.StartsWith("backgrounds/") && path.EndsWith(".background.json")) { var b = TileJson.ReadBackground(bytes, path); proj.Backgrounds[b.Id] = b; }
             else if (path.StartsWith("backgrounds/") && path.EndsWith(".png")) proj.Assets[path] = bytes;
             else if (path.StartsWith("blueprints/") && path.EndsWith(".blueprint.json")) { var bp = TileJson.ReadBlueprint(bytes, path); proj.Blueprints[bp.Id] = bp; }
+            else if (path.StartsWith("bodies/") && path.EndsWith(".body.json")) { var bf = GsJson.Read<BodyFile>(bytes, "base-body", 1, path); string bid = Path.GetFileName(path)[..^".body.json".Length]; if (!bf.Bodies.ContainsKey(bid)) throw new FormatException2($"{path}: holds no body named '{bid}'."); proj.Bodies[bid] = bf; }
+            else if (path.StartsWith("pieces/") && path.EndsWith(".piece.json")) { var pf = GsJson.Read<PieceFile>(bytes, "piece", 1, path); proj.Pieces[pf.Id] = pf; }
+            else if (path.StartsWith("rigs/") && path.EndsWith(".rig.json")) { var rf2 = GsJson.Read<RigFile>(bytes, "rig", 1, path); proj.Rigs[rf2.Id] = rf2; }
+            else if (path.StartsWith("characters/") && path.EndsWith(".character.json")) { var cf = GsJson.Read<CharacterFile>(bytes, "character", 1, path); proj.Characters[cf.Id] = cf; }
         if (files.TryGetValue("publish.json", out var pubBytes)) proj.Publish = GsJson.Read<PublishFile>(pubBytes, "publish", 1, "publish.json");
         foreach (var (path, bytes) in files)
             if (path.StartsWith("sources/") || path.StartsWith("masks/")) proj.Assets[path] = bytes;
@@ -202,7 +218,7 @@ public sealed class Project
         if (!themeFull.StartsWith(Path.GetFullPath(dir), StringComparison.OrdinalIgnoreCase)) throw new FormatException2("project.json: theme path leaves the project folder.");
         if (File.Exists(themeFull)) files[themeRel] = File.ReadAllBytes(themeFull);
         if (File.Exists(Path.Combine(dir, "publish.json"))) files["publish.json"] = File.ReadAllBytes(Path.Combine(dir, "publish.json"));
-        foreach (var sub in DocFolders.Concat(["sources", "masks", "recipes", "maps", "backgrounds", "blueprints"]).Distinct())
+        foreach (var sub in DocFolders.Concat(["sources"]).Concat(OwnedFolders).Distinct())
         {
             string root = Path.Combine(dir, sub);
             if (Directory.Exists(root))
@@ -224,14 +240,14 @@ public sealed class Project
             if (rel.StartsWith("sources/") && File.Exists(full)) continue; // imported originals are never rewritten
             GsJson.WriteAtomic(full, bytes);
         }
-        foreach (var owned in DocFolders.Concat(["masks", "recipes", "maps", "backgrounds", "blueprints"]).Distinct())
+        foreach (var owned in DocFolders.Concat(OwnedFolders).Distinct())
         {
             string od = Path.Combine(dir, owned);
             if (Directory.Exists(od))
                 foreach (var f in Directory.EnumerateFiles(od, "*", SearchOption.AllDirectories).ToList())
                     if (!files.ContainsKey(NormalizePath(Path.GetRelativePath(dir, f)))) File.Delete(f);
         }
-        foreach (var owned in DocFolders.Concat(["masks", "recipes", "maps", "backgrounds", "blueprints"]).Distinct())
+        foreach (var owned in DocFolders.Concat(OwnedFolders).Distinct())
         {
             string od = Path.Combine(dir, owned);
             if (!Directory.Exists(od)) continue;

@@ -6,5 +6,6 @@
     <EmbeddedResource Include="Recipes\Library\*.recipe.json" LogicalName="recipes/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Blueprints\*.blueprint.json" LogicalName="blueprints/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\reference\bodies\base_bodies.json" LogicalName="bodies/base_bodies.json" />
+    <EmbeddedResource Include="Characters\starter_pieces.json" LogicalName="characters/starter_pieces.json" />
   </ItemGroup>
 </Project>

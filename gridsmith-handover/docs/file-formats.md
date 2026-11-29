@@ -14,7 +14,8 @@ MyProject/
   blueprints/<id>.blueprint.json
   rigs/<id>.rig.json           motion/<id>.motion.json
   bodies/  busts/              user bodies and busts (built-ins ship read-only in the app)
-  pieces/<id>.piece.json       + PNGs
+  pieces/<id>.piece.json       schema: piece. Its art is documents named <id>.<facing> (kind piece_art, layer "art") beside it
+  characters/<id>.character.json   body, pieces worn, Has weapon, swatches (character/1; no schema yet)
   maps/<id>.map.json           schema: map
   backgrounds/<id>.background.json + PNGs
   characters.json              random generation rules (same shape as pack.characters.rules)

@@ -91,6 +91,27 @@
      "maxItems": 2
     }
    }
+  },
+  "maps": {
+   "type": "object",
+   "description": "facing to rows of part keys, for a sprite document",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   }
+  },
+  "surface": {
+   "type": "object",
+   "description": "colour id to wrap, front_only or back_detail",
+   "additionalProperties": {
+    "enum": [
+     "wrap",
+     "front_only",
+     "back_detail"
+    ]
+   }
   }
  },
  "additionalProperties": false

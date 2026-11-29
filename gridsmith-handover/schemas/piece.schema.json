@@ -172,6 +172,16 @@
     }
    },
    "additionalProperties": false
+  },
+  "fits": {
+   "type": "object",
+   "description": "body id to facing to document holding the piece refitted to that body",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "string"
+    }
+   }
   }
  },
  "additionalProperties": false
