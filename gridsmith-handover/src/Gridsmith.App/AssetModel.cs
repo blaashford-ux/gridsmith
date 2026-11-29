@@ -2,7 +2,7 @@ using Gridsmith.Core.Projects;
 namespace Gridsmith.App;
 
 /// <summary>Everything the project holds is an asset of one of these kinds. Each kind has a folder (the same name on disk), an editor, and a New entry.</summary>
-public enum AssetKind { Sprite, Tile, Portrait, Canvas, Object, Tileset, Map, Background, Recipe, Source }
+public enum AssetKind { Sprite, Tile, Portrait, Canvas, Object, Rig, Body, Piece, Character, Animation, Face, Tileset, Map, Background, Recipe, Source }
 
 public sealed record AssetRef(AssetKind Kind, string Id)
 {
@@ -11,23 +11,29 @@ public sealed record AssetRef(AssetKind Kind, string Id)
 
 public static class AssetModel
 {
-    public static readonly AssetKind[] Order = [AssetKind.Sprite, AssetKind.Tile, AssetKind.Portrait, AssetKind.Canvas, AssetKind.Object, AssetKind.Tileset, AssetKind.Map, AssetKind.Background, AssetKind.Recipe, AssetKind.Source];
+    public static readonly AssetKind[] Order = [AssetKind.Sprite, AssetKind.Tile, AssetKind.Portrait, AssetKind.Canvas, AssetKind.Object, AssetKind.Rig, AssetKind.Body, AssetKind.Piece, AssetKind.Character, AssetKind.Animation, AssetKind.Face, AssetKind.Tileset, AssetKind.Map, AssetKind.Background, AssetKind.Recipe, AssetKind.Source];
 
     /// <summary>The folder name in the project (and in the browser tree).</summary>
     public static string Folder(AssetKind k) => k switch
     {
         AssetKind.Sprite => "sprites", AssetKind.Tile => "tiles", AssetKind.Portrait => "portraits", AssetKind.Canvas => "canvases", AssetKind.Object => "objects",
-        AssetKind.Tileset => "tilesets", AssetKind.Map => "maps", AssetKind.Background => "backgrounds", AssetKind.Recipe => "recipes", _ => "sources",
+        AssetKind.Tileset => "tilesets", AssetKind.Map => "maps", AssetKind.Background => "backgrounds", AssetKind.Recipe => "recipes",
+        AssetKind.Rig => "rigs", AssetKind.Body => "bodies", AssetKind.Piece => "pieces", AssetKind.Character => "characters", AssetKind.Animation => "animations", AssetKind.Face => "faces", _ => "sources",
     };
-    public static string Label(AssetKind k) => k.ToString();
-    public static string Plural(AssetKind k) => k switch { AssetKind.Canvas => "Canvases", AssetKind.Source => "Sources", AssetKind.Sprite => "Sprites", _ => k + "s" };
+    public static string Label(AssetKind k) => k switch { AssetKind.Face => "Character portrait", _ => k.ToString() };
+    public static string Plural(AssetKind k) => k switch { AssetKind.Canvas => "Canvases", AssetKind.Source => "Sources", AssetKind.Sprite => "Sprites", AssetKind.Body => "Bodies", AssetKind.Face => "Character portraits", _ => k + "s" };
+    /// <summary>The kinds whose editor is a studio for a character, rig or body rather than a picture.</summary>
+    public static bool IsStudio(AssetKind k) => k is AssetKind.Rig or AssetKind.Body or AssetKind.Piece or AssetKind.Character or AssetKind.Animation or AssetKind.Face;
 
     /// <summary>The prefix for names of new assets, e.g. sprite_1.</summary>
-    public static string Stem(AssetKind k) => k.ToString().ToLowerInvariant();
+    public static string Stem(AssetKind k) => k switch { AssetKind.Face => "face", _ => k.ToString().ToLowerInvariant() };
 
     public static AssetKind? KindOfDocument(Project p, Core.Documents.Document d)
     {
         if (p.Tilesets.ContainsKey(d.Id)) return null;            // the art sheet of a tileset belongs to the tileset
+        if (d.Def.Kind == "piece_art") return null;               // a piece's art belongs to the piece
+        int dot = d.Id.IndexOf('.');
+        if (dot > 0 && d.Def.Kind == "sprite" && p.Characters.ContainsKey(d.Id[..dot]) && Core.Characters.Animations.All.Any(a => a.Name == d.Id[(dot + 1)..])) return null; // an animation's frames belong to the character's animation studio
         return d.Def.Kind switch
         {
             "sprite" => AssetKind.Sprite, "tileset" => AssetKind.Tile, "portrait" => AssetKind.Portrait, "map_object" => AssetKind.Object, _ => AssetKind.Canvas,
@@ -46,7 +52,8 @@ public static class AssetModel
     public static string NewId(Project p, AssetKind k)
     {
         string stem = Stem(k); int n = 1;
-        bool Taken(string id) => p.Documents.ContainsKey(id) || p.Tilesets.ContainsKey(id) || p.Maps.ContainsKey(id) || p.Backgrounds.ContainsKey(id) || p.Recipes.ContainsKey(id);
+        bool Taken(string id) => p.Documents.ContainsKey(id) || p.Tilesets.ContainsKey(id) || p.Maps.ContainsKey(id) || p.Backgrounds.ContainsKey(id) || p.Recipes.ContainsKey(id)
+            || p.Bodies.ContainsKey(id) || p.Pieces.ContainsKey(id) || p.Characters.ContainsKey(id) || p.Rigs.ContainsKey(id) || Core.Characters.BodyLibrary.BuiltInIds.Contains(id);
         while (Taken($"{stem}_{n}")) n++;
         return $"{stem}_{n}";
     }
@@ -58,6 +65,10 @@ public static class AssetModel
         AssetKind.Background => p.Backgrounds.ContainsKey(r.Id),
         AssetKind.Recipe => p.FindRecipe(r.Id) != null,
         AssetKind.Source => p.Assets.ContainsKey(r.Id),
+        AssetKind.Rig => p.Rigs.ContainsKey(r.Id),
+        AssetKind.Body => Core.Characters.BodyLibrary.Find(p, r.Id) != null,
+        AssetKind.Piece => p.Pieces.ContainsKey(r.Id),
+        AssetKind.Character or AssetKind.Animation or AssetKind.Face => p.Characters.ContainsKey(r.Id),
         _ => p.Documents.ContainsKey(r.Id),
     };
 
@@ -69,6 +80,10 @@ public static class AssetModel
         AssetKind.Background => $"backgrounds/{r.Id}.background.json",
         AssetKind.Recipe => p.Recipes.ContainsKey(r.Id) ? $"recipes/{r.Id}.recipe.json" : "(built in)",
         AssetKind.Source => r.Id,
+        AssetKind.Rig => $"rigs/{r.Id}.rig.json",
+        AssetKind.Body => p.Bodies.ContainsKey(r.Id) ? $"bodies/{r.Id}.body.json" : "(built in)",
+        AssetKind.Piece => $"pieces/{r.Id}.piece.json",
+        AssetKind.Character or AssetKind.Animation or AssetKind.Face => $"characters/{r.Id}.character.json",
         _ => p.Documents.TryGetValue(r.Id, out var d) ? $"{p.FolderOf(d.Def)}/{r.Id}.doc.json" : "",
     };
 

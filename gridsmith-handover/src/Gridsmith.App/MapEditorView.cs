@@ -28,19 +28,19 @@ public sealed class MapEditorView : UserControl
     private readonly string _mapId;
     private readonly MapCanvas _canvas = new();
     private readonly TextBlock _info = new() { TextWrapping = TextWrapping.Wrap, Width = 250 };
-    private readonly ComboBox _terrain = new() { MinWidth = 200 };
-    private readonly ComboBox _object = new() { MinWidth = 200 };
+    private readonly PickerButton _terrain = new() { MinWidth = 200, Heading = "Terrain to paint with" };
+    private readonly PickerButton _object = new() { MinWidth = 200, Heading = "Object to place" };
     private readonly WrapPanel _tilePalette = new() { Orientation = Orientation.Horizontal, MaxHeight = 200 };
-    private readonly ComboBox _tileMode = new() { ItemsSource = new[] { "Brush", "Rectangle", "Erase" }, SelectedIndex = 0, MinWidth = 110 };
-    private readonly ComboBox _tileLayer = new() { ItemsSource = new[] { "ground_detail", "ground", "overhead" }, SelectedIndex = 0, MinWidth = 130 };
+    private readonly PickerButton _tileMode = new() { Heading = "Tile tool", Items = AssetPreviews.Choices(("Brush", "Paint the chosen tile on the cells you drag over."), ("Rectangle", "Drag a box and fill it with the chosen tile."), ("Erase", "Clear tiles from the cells you drag over.")), SelectedIndex = 0, MinWidth = 110 };
+    private readonly PickerButton _tileLayer = new() { Heading = "Tile layer", Items = AssetPreviews.Choices(("ground_detail", "Small details drawn on top of the ground (flowers, cracks, puddles)."), ("ground", "The ground itself, under everything."), ("overhead", "Drawn over characters: treetops, roofs, arches.")), SelectedIndex = 0, MinWidth = 130 };
     private readonly StackPanel _tilePanel = new() { Spacing = 4, IsVisible = false };
     private string? _pickedTile; private string _paletteKey = "";
-    private readonly ComboBox _blocksPick = new() { ItemsSource = new[] { "Follow the object", "Blocks movement", "Walk through" }, SelectedIndex = 0, MinWidth = 180 };
+    private readonly PickerButton _blocksPick = new() { Heading = "Does it block walking?", Items = AssetPreviews.Choices(("Follow the object", "Use what the object itself says (trees block, flowers do not)."), ("Blocks movement", "Characters cannot walk through this one."), ("Walk through", "Characters can walk through this one.")), SelectedIndex = 0, MinWidth = 180 };
     private readonly TextBlock _selLabel = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel _inspectPanel = new() { Spacing = 4, IsVisible = false };
     private string? _selObject; private bool _fillingBlocks;
     private readonly TextBlock _mapSets = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly ComboBox _setPick = new() { MinWidth = 140 };
+    private readonly PickerButton _setPick = new() { MinWidth = 140, Heading = "Tileset to add" };
     private readonly CheckBox _collision = new() { Content = "Show blocked cells" };
     private readonly CheckBox _body = new() { Content = "Female body", IsVisible = false };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(33) };
@@ -134,10 +134,13 @@ public sealed class MapEditorView : UserControl
     {
         if (!_s.Project.Maps.TryGetValue(_mapId, out var map)) return;
         var sets = _s.Project.Tilesets.Values.Where(t => map.Tilesets.Contains(t.Id)).ToList();
-        void Fill(ComboBox cb, List<string> items) { var was = cb.SelectedItem as string; cb.ItemsSource = items; cb.SelectedItem = was != null && items.Contains(was) ? was : items.FirstOrDefault(); }
-        Fill(_terrain, sets.SelectMany(t => t.Terrains.Select(x => x.Id).Concat(t.Cliffs.Select(c => c.Id))).Distinct().ToList());
-        Fill(_object, sets.SelectMany(t => t.Objects.Select(o => o.Id)).OrderBy(x => x, StringComparer.Ordinal).ToList());
-        Fill(_setPick, _s.Project.Tilesets.Keys.Where(k => !map.Tilesets.Contains(k)).ToList());
+        void Fill(PickerButton cb, List<PickItem> items) { var was = cb.SelectedItem as string; cb.Items = items; cb.SelectedItem = was != null && items.Any(i => i.Id == was) ? was : items.FirstOrDefault()?.Id; }
+        var proj = _s.Project;
+        Fill(_terrain, sets.SelectMany(t => t.Terrains.Select(x => (Id: x.Id, Set: t.Id, Kind: "terrain")).Concat(t.Cliffs.Select(c => (Id: c.Id, Set: t.Id, Kind: "cliff")))).GroupBy(x => x.Id).Select(g => g.First())
+            .Select(x => new PickItem(x.Id, x.Id, $"{x.Kind} from tileset {x.Set}", null, () => AssetPreviews.DocPreview(proj, x.Set))).ToList());
+        Fill(_object, sets.SelectMany(t => t.Objects.Select(o => (o.Id, o.Document, Set: t.Id))).OrderBy(x => x.Id, StringComparer.Ordinal)
+            .Select(x => new PickItem(x.Id, x.Id, $"from tileset {x.Set}", null, () => x.Document == null ? null : AssetPreviews.DocPreview(proj, x.Document))).ToList());
+        Fill(_setPick, AssetPreviews.Tilesets(proj, k => !map.Tilesets.Contains(k)));
         _mapSets.Text = string.Join(", ", map.Tilesets);
         BuildPalette(map, sets);
     }

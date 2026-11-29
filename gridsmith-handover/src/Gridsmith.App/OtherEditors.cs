@@ -27,14 +27,14 @@ public sealed class BackgroundEditorView : UserControl
     private readonly ProjectSession _s; private readonly string _id;
     private readonly Image _img = new() { Stretch = Stretch.None, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
     private readonly CheckBox _overlay = new() { Content = "Show safe frame and ground line", IsChecked = true };
-    private readonly ComboBox _scene = new() { ItemsSource = BackgroundBuilder.Scenes, SelectedIndex = 0, MinWidth = 160 };
+    private readonly PickerButton _scene = new() { SelectedIndex = 0, MinWidth = 160, Heading = "Scene" };
     private readonly NumericUpDown _seed = new() { Value = 1, Minimum = 0, Maximum = 99999, Increment = 1, FormatString = "0" };
     private readonly TextBlock _info = EditorKit.Wrap(); private readonly TextBlock _msg = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange };
     private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromMilliseconds(200) };
 
     public BackgroundEditorView(ProjectSession s, string id)
     {
-        _s = s; _id = id;
+        _s = s; _id = id; _scene.Items = AssetPreviews.Scenes(s.Project); _scene.SelectedIndex = 0;
         var regen = new Button { Content = "Regenerate this scene" }; regen.Click += (_, _) => Regenerate();
         _overlay.IsCheckedChanged += (_, _) => Draw();
         var side = new StackPanel { Margin = new Thickness(12), Spacing = 6, Width = 280 };

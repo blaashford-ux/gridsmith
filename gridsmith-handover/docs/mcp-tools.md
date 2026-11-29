@@ -96,6 +96,10 @@ Natural requests such as "autumn, no water, add a cabin" are Claude's job: it ex
 | list_bodies / create_body / import_body | — / id, from? / id, artPath+partsPath or jsonPath, replace? |
 | list_pieces / create_piece | slot? / id, from? ("starter:<name>") or slot, kind?, facings?, size?, bodies?, oneSided? |
 | set_piece_anchor | pieceId, facing, point?, order?, copyFrom? |
+| add_piece_portrait | pieceId, back? |
+| set_piece | pieceId, name?, bodies?, oneSided?, gripPoint?, gripAngles?, hides?, roles? |
+| edit_body | bodyId, facing, pixels?, parts?, anchors? |
+| delete_character_asset | kind (body, piece, character, rig, motion), id |
 | fit_piece | pieceId, bodyId |
 | preview_piece | pieceId, bodyId, facings?, animation? |
 | create_character | id, body?, kind?, hasWeapon?, pieces?, swatches?, replace? |

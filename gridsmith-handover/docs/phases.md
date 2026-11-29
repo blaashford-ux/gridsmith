@@ -76,6 +76,7 @@ Schema: base-bust. Reference: reference/portraits.
 
 ## Build status
 Phases 1 to 10 have engine, MCP tools and tests. What is not built, and why it matters for the "Done when" lines:
-- **Windows for phases 7 to 9:** rig and part painting, the piece editor with ghost body, the animation studio timeline with onion skin, and the portrait workspace exist only as commands, MCP tools and previews so far, not as app windows.
+- **Windows for phases 7 to 9:** built as app windows opened from the asset browser and the New menu: Body, Rig, Piece (ghost body, live preview), Character, Animation studio (timeline, onion skin, motion settings, pose and timing) and Portrait studio. They save as you work and use the same commands as the MCP tools (four tools were added so Claude can do everything a window can: set_piece, edit_body, delete_character_asset, add_piece_portrait). Not in them yet: painting a piece's hide masks and back layers per facing, and renaming characters, pieces and bodies.
+- **Pickers:** every drop-down was replaced by a modal picker with search and preview (the operating system's own file and folder dialogs are still used for files on disk).
 - **Phase 10:** the portable zip builds and starts without .NET on PATH (tools/package.ps1); the installer script (installer/gridsmith.iss) is written but needs Inno Setup and has not been run, and no clean Windows machine has been tried. The installer has no licence page because the app's licence is undecided.
 - **Art:** the base bodies, starter pieces, motions and busts are drafts to be judged by eye; flowing pieces, pose-sheet import beyond the existing multi-box conversion, hide-mask sheets in the layered export, and the command palette are not done.

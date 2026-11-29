@@ -37,7 +37,7 @@ public sealed class ConvertWindow : Window
     private (double X, double Y, double W, double H)? _crop;
     private string? _fixColor;           // null = transparent
     private bool _busy;
-    private ComboBox _sampling = null!, _dither = null!, _fit = null!, _outline = null!;
+    private PickerButton _sampling = null!, _dither = null!, _fit = null!, _outline = null!;
     private CheckBox _linear = null!, _stray = null!, _smooth = null!;
     private Slider _tol = null!, _brush = null!, _strength = null!, _contrast = null!, _saturation = null!, _sharpen = null!, _brightness = null!;
 
@@ -85,24 +85,24 @@ public sealed class ConvertWindow : Window
         _brush.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty) _src.BrushRadius = _brush.Value; };
         _src.BrushRadius = 12;
 
-        _fit = new ComboBox { ItemsSource = new[] { "fit", "fill", "stretch" }, SelectedIndex = 0, MinWidth = 120 };
+        _fit = new PickerButton { Heading = "Fit", Items = AssetPreviews.Choices(("fit", "The whole box stays inside the grid."), ("fill", "The grid is completely covered; the edges of the box are cut."), ("stretch", "The box fills the grid exactly; pixels may become non-square.")), SelectedIndex = 0, MinWidth = 120 };
         ToolTip.SetTip(_fit, "fit: whole box inside the grid. fill: grid completely covered (edges cut). stretch: box fills the grid exactly, pixels may become non-square.");
         _fit.SelectionChanged += (_, _) => { if (!_busy) ApplyFit(); };
         var fitAll = new Button { Content = "Fit whole image" }; fitAll.Click += (_, _) => { _crop = null; ApplyFit(); };
         var resetView = new Button { Content = "Reset view" }; resetView.Click += (_, _) => _src.ResetView();
 
-        _sampling = new ComboBox { ItemsSource = SamplingMethods.All, MinWidth = 180 };
+        _sampling = new PickerButton { Heading = "How each pixel is sampled", Items = AssetPreviews.Choices(("average", "Mean colour of the source cell. Smooth, can look muddy."), ("median", "Middle colour of the cell. Ignores stray specks."), ("dominant", "The most common colour in the cell. Keeps flat areas clean."), ("center_weighted", "Average that trusts the middle of the cell more than its edge."), ("darkest_feature", "Picks the darkest colour: keeps outlines and fine dark detail."), ("lightest_feature", "Picks the lightest colour: keeps highlights and sparkles.")), MinWidth = 180 };
         _sampling.SelectionChanged += (_, _) => { if (!_busy && _sampling.SelectedItem is string m && m != _live.Sampling) Commit(ConversionEdits.SetSampling(_docId, _layerId, m)); };
         _linear = new CheckBox { Content = "Linear-light average" };
         _linear.IsCheckedChanged += (_, _) => { if (!_busy) Commit(ConversionEdits.SetSampling(_docId, _layerId, linearLight: _linear.IsChecked == true)); };
-        _dither = new ComboBox { ItemsSource = DitherModes.All, MinWidth = 180 };
+        _dither = new PickerButton { Heading = "Dither", Items = AssetPreviews.Choices(("none", "Each pixel takes its nearest theme colour. Flat and clean."), ("bayer2", "Coarse ordered pattern (2x2)."), ("bayer4", "Ordered pattern (4x4): the classic console look."), ("bayer8", "Fine ordered pattern (8x8): smooth gradients."), ("floyd_steinberg", "Error spreading: natural, noisy gradients."), ("atkinson", "Lighter error spreading: crisp with a hand-made feel.")), MinWidth = 180 };
         _dither.SelectionChanged += (_, _) => { if (!_busy) CommitQuantize(); };
         _strength = new Slider { Minimum = 0, Maximum = 1, Value = 1, Width = 200 };
         _strength.PointerReleased += (_, _) => { if (!_busy) CommitQuantize(); };
 
         _stray = new CheckBox { Content = "Remove stray pixels" };
         _smooth = new CheckBox { Content = "Smooth jagged edges" };
-        _outline = new ComboBox { ItemsSource = new[] { "no outline", "outer outline", "inner outline" }, SelectedIndex = 0, MinWidth = 180 };
+        _outline = new PickerButton { Heading = "Outline", Items = AssetPreviews.Choices(("no outline", "Leave the edges as they are."), ("outer outline", "Draw a dark line just outside the shape."), ("inner outline", "Darken the outermost ring of the shape.")), SelectedIndex = 0, MinWidth = 180 };
         _stray.IsCheckedChanged += (_, _) => { if (!_busy) CommitCleanup(); };
         _smooth.IsCheckedChanged += (_, _) => { if (!_busy) CommitCleanup(); };
         _outline.SelectionChanged += (_, _) => { if (!_busy) CommitCleanup(); };

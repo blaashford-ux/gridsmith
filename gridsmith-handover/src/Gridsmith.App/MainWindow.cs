@@ -2,11 +2,13 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Media.Imaging;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Gridsmith.Core.Api;
+using Gridsmith.Core.Characters;
 using Gridsmith.Core.Commands;
 using Gridsmith.Ipc;
 using Gridsmith.Core.Projects;
@@ -263,8 +265,12 @@ public sealed class MainWindow : Window
     private async void OpenProject()
     {
         if (!await EnsureProjectsFolder()) return;
-        var folder = await new ProjectPickerDialog(_settings).ShowDialog<string?>(this);
-        if (folder == null) return;
+        var items = _settings.ListProjects().Select(e => new PickItem(e.Folder, e.Name, $"changed {e.Modified:yyyy-MM-dd HH:mm}", null, () => AssetPreviews.ProjectPreview(e.Folder))).ToList();
+        items.Add(new PickItem("\0browse", "Browse for a project folder elsewhere...", "A project stored outside your projects folder", "Other", () => PickPreview.Text("Opens a folder chooser. Pick the folder that contains project.json.")));
+        var pick = await PickerDialog.One(this, "Open project", items, hint: _settings.ProjectsFolder == null ? "No projects folder set." : "Projects in " + _settings.ProjectsFolder);
+        if (pick == null) return;
+        string? folder = pick;
+        if (pick == "\0browse") { var f = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Open project folder" }); if (f.Count == 0) return; folder = f[0].Path.LocalPath; }
         OpenFolder(folder);
     }
 
@@ -309,7 +315,7 @@ public sealed class MainWindow : Window
     {
         if (!ReferenceEquals(_session, s)) { SaveIfDirty(); _session?.Dispose(); }
         if (!fromHost) _host.AttachSession(s, disposeOld: false);
-        _session = s;
+        _session = s; AssetPreviews.Current = s.Project;
         _canvas.Session = s;
         s.Bus.Changed += _ => Dispatcher.UIThread.Post(Rebuild);
         _autosave?.Stop();
@@ -345,6 +351,8 @@ public sealed class MainWindow : Window
         var d = CurrentDoc();
         _editorTitle.Text = d != null ? $"Editing {AssetModel.Label(r.Kind).ToLowerInvariant()}: {d.Id}  ({d.Width}x{d.Height})"
             : r.Kind == AssetKind.Source ? "Source image: " + Path.GetFileName(r.Id)
+            : r.Kind == AssetKind.Animation ? "Animation studio: " + r.Id
+            : r.Kind == AssetKind.Face ? "Portrait studio: " + r.Id
             : $"Editing {AssetModel.Label(r.Kind).ToLowerInvariant()}: {r.Id}";
     }
 
@@ -363,6 +371,12 @@ public sealed class MainWindow : Window
             case AssetKind.Background: _editorHost.Content = new BackgroundEditorView(_session, r.Id); break;
             case AssetKind.Recipe: _editorHost.Content = new RecipeEditorView(_session, r.Id); break;
             case AssetKind.Source: _editorHost.Content = new SourceEditorView(_session, r.Id, ConvertSource); break;
+            case AssetKind.Body: _editorHost.Content = Studio(new BodyEditorView(_session, r.Id)); break;
+            case AssetKind.Rig: _editorHost.Content = Studio(new RigEditorView(_session, r.Id)); break;
+            case AssetKind.Piece: _editorHost.Content = Studio(new PieceEditorView(_session, r.Id)); break;
+            case AssetKind.Character: _editorHost.Content = Studio(new CharacterEditorView(_session, r.Id)); break;
+            case AssetKind.Animation: _editorHost.Content = Studio(new AnimationStudioView(_session, r.Id)); break;
+            case AssetKind.Face: _editorHost.Content = Studio(new FaceStudioView(_session, r.Id)); break;
             default:
                 _editorHost.Content = _pixelEditor; _canvas.DocumentId = r.Id; _frame = 0;
                 _layerId = CurrentDoc()?.Def.Layers.LastOrDefault(l => l.Type == "pixel")?.Id;
@@ -371,12 +385,16 @@ public sealed class MainWindow : Window
         ShowEditorTitle(); _browser?.Select(r);
     }
 
+    /// <summary>The character-family windows can open another asset (a character's animations, a piece in its list...).</summary>
+    private StudioView Studio(StudioView v) { v.OpenAsset = ShowAsset; return v; }
+
     /// <summary>New menu: makes a blank asset of the kind and opens its editor.</summary>
     private async void CreateNew(AssetKind kind)
     {
         if (_session == null) { SetStatus("Open or create a project first."); return; }
         SaveIfDirty();
         if (kind == AssetKind.Source) { await ImportSource(); return; }
+        if (AssetModel.IsStudio(kind)) { await CreateStudioAsset(kind); return; }
         Do(() =>
         {
             var p = _session.Project; string id = AssetModel.NewId(p, kind);
@@ -403,6 +421,82 @@ public sealed class MainWindow : Window
             ShowAsset(new(kind, id));
             if (_current?.IsDocument == true) _canvas.FitToView();
         });
+    }
+
+    /// <summary>New body / rig / piece / character, and opening the animation or portrait studio of a character. Every choice is made in a picker with search and preview.</summary>
+    private async Task CreateStudioAsset(AssetKind kind)
+    {
+        var p = _session!.Project; string id = AssetModel.NewId(p, kind);
+        switch (kind)
+        {
+            case AssetKind.Body:
+            {
+                var from = await PickerDialog.One(this, "Make a body from which one?", AssetPreviews.Bodies(p), "male", hint: "You get your own editable copy to paint."); if (from == null) return;
+                var name = await new PromptDialog("New body", "Name of the new body", id, "Create").ShowDialog<string?>(this); if (name == null) return;
+                Do(() => { _session.Execute(new SaveBodyCommand(name, BodyLibrary.Copy(BodyLibrary.Get(p, from), name))); ShowAsset(new(AssetKind.Body, name)); }); break;
+            }
+            case AssetKind.Rig:
+            {
+                var sprites = AssetPreviews.Documents(p, d => d.Def.Kind == "sprite" && !p.Rigs.ContainsKey(d.Id) && AssetModel.KindOfDocument(p, d) == AssetKind.Sprite);
+                if (sprites.Count == 0) { SetStatus("Every sprite is already rigged, or there are no sprites yet: draw one with New > Sprite first."); return; }
+                var spr = await PickerDialog.One(this, "Rig which sprite?", sprites, hint: "A rig says which body part each pixel is, so the sprite can be turned and animated."); if (spr == null) return;
+                var type = await PickerDialog.One(this, "What kind of body is it?", AssetPreviews.Choices(Rigging.BodyTypes.Select(t => (t, t switch { "humanoid" => "Head, torso, two arms, hips and two legs.", "quadruped" => "Four-legged creature.", "bird" => "Head, body, wings, tail and legs.", "blob" => "A single soft body.", _ => "An object or prop that moves as one piece." })).ToArray()), "humanoid"); if (type == null) return;
+                Do(() =>
+                {
+                    var d = p.GetDocument(spr); var (rig, _) = Rigging.Suggest(d, type, d.Id);
+                    _session.Execute(new BatchCommand($"Suggest rig for {d.Id}", [new SaveRigCommand(rig), new SetSpriteInfoCommand(d.Id, x => x.Rig = rig.Id, "Set rig")]));
+                    ShowAsset(new(AssetKind.Rig, rig.Id)); SetStatus("Parts suggested from the sprite's shape. Fix any that are wrong by painting them.");
+                }); break;
+            }
+            case AssetKind.Piece:
+            {
+                var items = new List<PickItem>();
+                foreach (var sid in StarterPieces.Ids) items.Add(new PickItem("starter:" + sid, sid.Replace('_', ' '), "Starter piece, ready to wear and change", "Starter pieces", () => StarterPreview(p, sid)));
+                foreach (var slot in Slots.All) items.Add(new PickItem("blank:" + slot, $"Blank {slot} piece", slot is "torso" or "legs" or "feet" ? "Fitted: drawn over the whole body" : "Rigid: drawn small, hangs from an anchor", "Start from nothing", () => PickPreview.Text($"A new {slot} piece with a blank drawing to paint over the ghost body.")));
+                var pick = await PickerDialog.One(this, "New piece", items, hint: "Start from a starter piece, or from a blank one for a slot."); if (pick == null) return;
+                string suggested = pick.StartsWith("starter:") && !p.Pieces.ContainsKey(pick[8..]) && !p.Documents.Keys.Any(k => k.StartsWith(pick[8..] + ".")) ? pick[8..] : id;
+                var name = await new PromptDialog("New piece", "Name of the piece", suggested, "Create").ShowDialog<string?>(this); if (name == null) return;
+                Do(() =>
+                {
+                    if (pick.StartsWith("starter:")) _session.Execute(StarterPieces.Create(p, pick[8..], name));
+                    else _session.Execute(BlankPiece(p, name, pick[6..]));
+                    ShowAsset(new(AssetKind.Piece, name));
+                }); break;
+            }
+            case AssetKind.Character:
+            {
+                var made = await new NewCharacterDialog(p).ShowDialog<CharacterFile?>(this); if (made == null) return;
+                Do(() => { _session.Execute(new SaveCharacterCommand(made, replace: false)); ShowAsset(new(AssetKind.Character, made.Id)); }); break;
+            }
+            default:
+            {
+                var chars = AssetPreviews.Characters(p);
+                if (chars.Count == 0) { SetStatus("Make a character first (New > Character)."); return; }
+                var pick = await PickerDialog.One(this, kind == AssetKind.Animation ? "Animate which character?" : "Portrait of which character?", chars); if (pick == null) return;
+                ShowAsset(new(kind, pick)); break;
+            }
+        }
+    }
+
+    /// <summary>A starter piece shown on the standard male body, made in a throw-away project that has this project's colours.</summary>
+    private static Control? StarterPreview(Core.Projects.Project p, string starter)
+    {
+        try
+        {
+            var tmp = Core.Projects.Project.Create("preview", "preview", p.Theme.File, i => { i.Character = p.Info.Character; i.Style = p.Info.Style; });
+            new CommandBus(tmp).Execute(StarterPieces.Create(tmp, starter, starter));
+            return AssetPreviews.PiecePreview(tmp, starter, "male");
+        }
+        catch (Exception e) when (e is CommandException or InvalidOperationException) { return PickPreview.Text("No preview: " + e.Message); }
+    }
+
+    /// <summary>A new, empty piece for a slot: fitted pieces are drawn over the whole body frame, the others small with an anchor taken from the body.</summary>
+    private static Command BlankPiece(Core.Projects.Project p, string id, string slot)
+    {
+        string kind = slot is "torso" or "legs" or "feet" ? "fitted" : "rigid"; var (fw, fh) = CharacterRenderer.FrameSize(p);
+        var pc = new PieceFile { Id = id, Slot = slot, Kind = kind, Bodies = ["male", "female"], OneSided = slot is "hand_near" or "hand_far" };
+        foreach (var f in slot is "hand_near" or "hand_far" ? new[] { "s" } : new[] { "s" }) pc.Facings[f] = new PieceFacing { Image = "", Anchor = kind == "rigid" ? BodyLibrary.Get(p, "male").AnchorOf(Slots.AnchorName(slot), Facing.Source(f)) : null };
+        return new CreatePieceCommand(pc, kind == "fitted" ? [fw, fh] : [24, 24], null, null);
     }
 
     /// <summary>An empty map on the first tileset (a blank tileset is made too if the project has none yet).</summary>
@@ -571,7 +665,7 @@ public sealed class MainWindow : Window
             foreach (var sc in Shortcuts.Commands) if (_shortcuts.Gesture(sc.Id) != null && !_commands.ContainsKey(sc.Id)) throw new Exception($"shortcut {sc.Id} is not bound to a command");
 
             // New menu: every kind makes a blank asset and opens its editor
-            foreach (var kind in AssetModel.Order.Where(k => k != AssetKind.Source))
+            foreach (var kind in AssetModel.Order.Where(k => k != AssetKind.Source && !AssetModel.IsStudio(k)))
             {
                 CreateNew(kind);
                 if (_current?.Kind != kind) throw new Exception($"New {kind} did not open its editor (status: {_status.Text})");
@@ -589,10 +683,55 @@ public sealed class MainWindow : Window
             var mv = _editorHost.Content as MapEditorView ?? throw new Exception("map editor did not open");
             mv.Exercise();
             await Task.Delay(1500);
+            await CharacterSelfTest();
             File.WriteAllText(resultFile, "ok");
         }
         catch (Exception e) { File.WriteAllText(resultFile, "FAILED: " + e); }
         Close();
+    }
+
+    /// <summary>With GRIDSMITH_SHOTS=<folder>, writes a picture of the window (and of any dialog) there, for looking at the layout.</summary>
+    private void Shot(string name, Window? w = null)
+    {
+        if (Environment.GetEnvironmentVariable("GRIDSMITH_SHOTS") is not { Length: > 0 } dir) return;
+        Directory.CreateDirectory(dir); w ??= this; var size = new PixelSize(Math.Max(1, (int)w.Bounds.Width), Math.Max(1, (int)w.Bounds.Height));
+        var rtb = new RenderTargetBitmap(size, new Vector(96, 96)); rtb.Render(w); rtb.Save(Path.Combine(dir, name + ".png"));
+    }
+
+    /// <summary>Opens every character-family window on real content (a rigged sprite, a body, pieces, a character with animations and a portrait) and a picker, and throws if anything fails.</summary>
+    private async Task CharacterSelfTest()
+    {
+        var p = _session!.Project;
+        // a small humanoid sprite to rig
+        _session.Execute(new CreateDocumentCommand("figure", "sprite", 16, 32));
+        var fd = p.Documents["figure"]; string layer = fd.Def.Layers[0].Id; string col = p.Theme.File.Colors[3].Id;
+        var pts = new List<Core.Documents.Pt>();
+        void Box(int x0, int y0, int w, int h) { for (int y = y0; y < y0 + h; y++) for (int x = x0; x < x0 + w; x++) pts.Add(new Core.Documents.Pt(x, y)); }
+        Box(5, 2, 6, 6); Box(4, 8, 8, 9); Box(2, 8, 2, 8); Box(12, 8, 2, 8); Box(4, 17, 3, 11); Box(9, 17, 3, 11);
+        _session.Execute(new PaintCommand("figure", layer, 0, pts, col, "Pencil"));
+        var (rig, _) = Rigging.Suggest(p.Documents["figure"], "humanoid", "figure");
+        _session.Execute(new BatchCommand("rig", [new SaveRigCommand(rig), new SetSpriteInfoCommand("figure", x => x.Rig = rig.Id, "Set rig")]));
+        _session.Execute(new SaveBodyCommand("guard", BodyLibrary.Copy(BodyLibrary.Get(p, "male"), "guard")));
+        foreach (var sp in new[] { "short_hair", "tunic", "trousers", "sword" }) _session.Execute(StarterPieces.Create(p, sp, sp));
+        _session.Execute(new SaveCharacterCommand(new CharacterFile { Id = "tester", Kind = "player", Body = "male", HasWeapon = true, Pieces = ["short_hair", "tunic", "trousers", "sword"] }));
+        _session.Execute(new AnimateCommand("tester", ["field_idle", "field_walk", "battle_attack"]));
+        _session.Execute(new SetGenerationRulesCommand(GenerationRulesDialog.Starter(p)));
+        // body edits through the same command as the window
+        var gb = new Body("guard", p.Bodies["guard"], false); _session.Execute(new EditBodyCommand("guard", new BodyEdit("s", Pixels: [(4, 10, gb.File.Palette.Keys.First()[0], null)], Anchors: new() { ["head"] = [8, 5] })));
+        int n = 0;
+        foreach (var r in new AssetRef[] { new(AssetKind.Body, "male"), new(AssetKind.Body, "guard"), new(AssetKind.Rig, "figure"), new(AssetKind.Piece, "short_hair"), new(AssetKind.Piece, "tunic"), new(AssetKind.Piece, "sword"), new(AssetKind.Character, "tester"), new(AssetKind.Animation, "tester"), new(AssetKind.Face, "tester") })
+        {
+            ShowAsset(r); if (_current != r) throw new Exception($"{r.Kind} {r.Id} did not open (status: {_status.Text})");
+            await Task.Delay(700); Shot("studio_" + r.Kind.ToString().ToLowerInvariant() + "_" + r.Id); n++;
+        }
+        // every New entry of the studio kinds is listed, and the browser opens each of them
+        if (_browser!.Exercise(k => AssetModel.IsStudio(k)) < 8) throw new Exception("the browser did not list the character assets");
+        // the picker window, with search and a preview
+        var dlg = new PickerDialog("Pick a piece", AssetPreviews.Pieces(p), ["tunic"]); dlg.Show(this); await Task.Delay(1500); Shot("picker_pieces", dlg);
+        var themes = new PickerDialog("Colour theme", AssetPreviews.Themes(), ["endesga32"]); themes.Show(this); await Task.Delay(800); Shot("picker_themes", themes); themes.Close();
+        // the animation studio plays and the face studio composes without throwing
+        if (!(_editorHost.Content is FaceStudioView)) throw new Exception("the portrait studio did not open last");
+        _ = n;
     }
 
     /// <summary>Saves the .mcpb bundle: drop it into Claude Desktop (Settings > Extensions) or double-click it to install.</summary>

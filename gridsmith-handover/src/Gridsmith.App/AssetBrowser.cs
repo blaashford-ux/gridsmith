@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Gridsmith.Core.Characters;
 using Gridsmith.Core.Commands;
 using Gridsmith.Core.Projects;
 using Gridsmith.Core.Recipes;
@@ -24,7 +25,7 @@ public sealed class AssetBrowser : UserControl
     private readonly TextBlock _name = new() { FontWeight = FontWeight.Bold, FontSize = 14, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _details = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _msg = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange };
-    private readonly ComboBox _tilesetPick = new() { MinWidth = 140 };
+    private readonly PickerButton _tilesetPick = new() { MinWidth = 140, Heading = "Add to which tileset?" };
     private readonly Button _addToSet = new() { Content = "Add to Tileset" };
     private readonly StackPanel _addRow = new() { Orientation = Orientation.Horizontal, Spacing = 6, IsVisible = false };
     private readonly Button _delete = new() { Content = "Delete" };
@@ -120,21 +121,28 @@ public sealed class AssetBrowser : UserControl
                 case AssetKind.Background: foreach (var b in p.Backgrounds.Values) entries.Add((new(kind, b.Id), $"{b.Size[0]}x{b.Size[1]}")); break;
                 case AssetKind.Recipe: foreach (var r in p.Recipes.Values) entries.Add((new(kind, r.Id), r.Output.Kind)); break;
                 case AssetKind.Source: foreach (var k in p.Assets.Keys.Where(k => k.StartsWith("sources/"))) entries.Add((new(kind, k), null)); break;
+                case AssetKind.Rig: foreach (var r in p.Rigs.Values) entries.Add((new(kind, r.Id), $"{r.BodyType} · {r.Parts.Count} parts")); break;
+                case AssetKind.Body: foreach (var b in p.Bodies.Keys) entries.Add((new(kind, b), "yours")); break;
+                case AssetKind.Piece: foreach (var x in p.Pieces.Values) entries.Add((new(kind, x.Id), $"{x.Slot} · {x.Kind}")); break;
+                case AssetKind.Character: foreach (var c in p.Characters.Values) entries.Add((new(kind, c.Id), $"{c.Kind} · {c.Pieces.Count} piece(s)")); break;
+                case AssetKind.Animation: foreach (var c in p.Characters.Values) entries.Add((new(kind, c.Id), $"{BuiltAnimations(p, c)}/{Animations.For(c.Kind).Count} built")); break;
+                case AssetKind.Face: foreach (var c in p.Characters.Values) entries.Add((new(kind, c.Id), c.Expression ?? "neutral")); break;
                 default:
                     foreach (var d in p.Documents.Values)
                         if (AssetModel.KindOfDocument(p, d) == kind) entries.Add((new(kind, d.Id), $"{d.Width}x{d.Height}" + (d.FrameCount > 1 ? $" · {d.FrameCount}f" : "")));
                     break;
             }
             entries = entries.Where(e => Match(e.R.Id)).OrderBy(e => e.R.Id, StringComparer.Ordinal).ToList();
-            var builtIn = kind == AssetKind.Recipe ? RecipeLibrary.Ids().Where(Match).OrderBy(x => x, StringComparer.Ordinal).ToList() : [];
+            var builtIn = kind == AssetKind.Recipe ? RecipeLibrary.Ids().Where(Match).OrderBy(x => x, StringComparer.Ordinal).ToList()
+                : kind == AssetKind.Body ? BodyLibrary.BuiltInIds.Where(Match).OrderBy(x => x, StringComparer.Ordinal).ToList() : [];
             string folderName = AssetModel.Plural(kind);
             var folder = Folder($"{folderName}  ({entries.Count + builtIn.Count})", folderName);
             folder.IsExpanded = filtering ? entries.Count + builtIn.Count > 0 : _expanded.Contains(folderName);
             foreach (var e in entries) folder.Items.Add(Leaf(e.R, e.Extra));
-            if (kind == AssetKind.Recipe && builtIn.Count > 0)
+            if (builtIn.Count > 0)
             {
-                var lib = Folder($"built-in  ({builtIn.Count})", "Recipes/built-in"); lib.IsExpanded = filtering || _expanded.Contains("Recipes/built-in");
-                foreach (var id in builtIn) lib.Items.Add(Leaf(new(AssetKind.Recipe, id), null));
+                var lib = Folder($"built-in  ({builtIn.Count})", folderName + "/built-in"); lib.IsExpanded = filtering || _expanded.Contains(folderName + "/built-in");
+                foreach (var id in builtIn) lib.Items.Add(Leaf(new(kind, id), null));
                 folder.Items.Add(lib);
             }
             var menu = new ContextMenu(); var mi = new MenuItem { Header = $"New {AssetModel.Label(kind).ToLowerInvariant()}" }; AssetKind k2 = kind; mi.Click += (_, _) => CreateRequested?.Invoke(k2); menu.Items.Add(mi);
@@ -184,6 +192,8 @@ public sealed class AssetBrowser : UserControl
         return n;
     }
 
+    private static int BuiltAnimations(Project p, CharacterFile c) => Animations.For(c.Kind).Count(a => p.Documents.ContainsKey($"{c.Id}.{a}"));
+
     // ---------- details ----------
 
     private void ShowDetails()
@@ -198,7 +208,7 @@ public sealed class AssetBrowser : UserControl
             if (_multi.Any(r => r.Kind is AssetKind.Tile or AssetKind.Object or AssetKind.Sprite))
             {
                 var sets = p.Tilesets.Keys.ToList(); var was = _tilesetPick.SelectedItem as string;
-                _tilesetPick.ItemsSource = sets; _tilesetPick.SelectedItem = was != null && sets.Contains(was) ? was : sets.FirstOrDefault(); _addToSet.IsEnabled = sets.Count > 0; _addRow.IsVisible = true;
+                _tilesetPick.Items = AssetPreviews.Tilesets(p); _tilesetPick.SelectedItem = was != null && sets.Contains(was) ? was : sets.FirstOrDefault(); _addToSet.IsEnabled = sets.Count > 0; _addRow.IsVisible = true;
             }
             return;
         }
@@ -234,6 +244,28 @@ public sealed class AssetBrowser : UserControl
                 lines.Add($"{p.Assets[r.Id].Length / 1024} KB · imported originals are never changed");
                 lines.Add("Converted into: " + (users.Count == 0 ? "nothing yet" : string.Join(", ", users))); break;
             }
+            case AssetKind.Rig:
+            {
+                var rg = p.Rigs[r.Id]; lines.Add($"{rg.BodyType} · {rg.Parts.Count} parts: {string.Join(", ", rg.Parts.Select(x => x.Name))}");
+                var chars = p.Characters.Values.Where(c => c.Body == r.Id + "_body").Select(c => c.Id).ToList(); lines.Add("Made characters: " + (chars.Count == 0 ? "none yet" : string.Join(", ", chars))); break;
+            }
+            case AssetKind.Body:
+            {
+                var b = BodyLibrary.Get(p, r.Id); var (chars, pcs) = BodyUsage.Of(p, r.Id);
+                lines.Add($"{b.W}x{b.H} · drawn: {string.Join(", ", b.DrawnFacings.Select(f => f.ToUpperInvariant()))}" + (b.ReadOnly ? " · built in, read-only (copy it to change it)" : ""));
+                lines.Add("Worn by: " + (chars.Count == 0 ? "no characters" : string.Join(", ", chars))); lines.Add("Pieces made for it: " + (pcs.Count == 0 ? "none" : string.Join(", ", pcs))); break;
+            }
+            case AssetKind.Piece:
+            {
+                var x = p.Pieces[r.Id]; lines.Add($"{x.Slot} · {x.Kind}{(x.IsOneSided ? " · one-sided" : "")} · facings: {string.Join(", ", x.Facings.Keys)}");
+                var worn = p.Characters.Values.Where(c => c.Pieces.Contains(r.Id)).Select(c => c.Id).ToList(); lines.Add("Worn by: " + (worn.Count == 0 ? "nobody" : string.Join(", ", worn))); break;
+            }
+            case AssetKind.Character or AssetKind.Animation or AssetKind.Face:
+            {
+                var c = p.Characters[r.Id]; lines.Add($"{c.Kind} · body {c.Source ?? c.Body}{(c.HasWeapon ? " · weapon" : "")} · pieces: {(c.Pieces.Count == 0 ? "none" : string.Join(", ", c.Pieces))}");
+                if (r.Kind == AssetKind.Animation) lines.Add($"{BuiltAnimations(p, c)} of {Animations.For(c.Kind).Count} animations built ({Animations.TotalFrames(c.Kind)} frames when all are).");
+                if (r.Kind == AssetKind.Face) lines.Add("Expression: " + (c.Expression ?? "neutral")); break;
+            }
             default:
             {
                 var d = p.Documents[r.Id];
@@ -244,7 +276,7 @@ public sealed class AssetBrowser : UserControl
                 if (r.Kind is AssetKind.Tile or AssetKind.Object or AssetKind.Sprite)
                 {
                     var sets = p.Tilesets.Keys.ToList(); var was = _tilesetPick.SelectedItem as string;
-                    _tilesetPick.ItemsSource = sets; _tilesetPick.SelectedItem = was != null && sets.Contains(was) ? was : sets.FirstOrDefault();
+                    _tilesetPick.Items = AssetPreviews.Tilesets(p); _tilesetPick.SelectedItem = was != null && sets.Contains(was) ? was : sets.FirstOrDefault();
                     _addToSet.IsEnabled = sets.Count > 0; _addRow.IsVisible = true;
                     if (sets.Count == 0) lines.Add("No tilesets yet: make one with New > Tileset.");
                 }
@@ -252,7 +284,7 @@ public sealed class AssetBrowser : UserControl
             }
         }
         _details.Text = string.Join("\n", lines);
-        _delete.IsVisible = true; _delete.IsEnabled = CanDelete(r); _rename.IsVisible = true; _rename.IsEnabled = CanDelete(r);
+        _delete.IsVisible = true; _delete.IsEnabled = CanDelete(r); _rename.IsVisible = true; _rename.IsEnabled = CanDelete(r) && !AssetModel.IsStudio(r.Kind);
         ToolTip.SetTip(_delete, r.Kind == AssetKind.Source ? "Imported originals are never deleted by Gridsmith." : "Delete this asset. Undo with Ctrl+Z.");
     }
 
@@ -262,7 +294,7 @@ public sealed class AssetBrowser : UserControl
         catch (CommandException e) { _msg.Text = e.Message; }
     }
 
-    private bool CanDelete(AssetRef r) => r.Kind != AssetKind.Source && !(r.Kind == AssetKind.Recipe && !_s.Project.Recipes.ContainsKey(r.Id));
+    private bool CanDelete(AssetRef r) => r.Kind != AssetKind.Source && r.Kind != AssetKind.Face && !(r.Kind == AssetKind.Recipe && !_s.Project.Recipes.ContainsKey(r.Id)) && !(r.Kind == AssetKind.Body && !_s.Project.Bodies.ContainsKey(r.Id));
 
     private void AddToTileset()
     {
@@ -306,6 +338,9 @@ public sealed class AssetBrowser : UserControl
             {
                 AssetKind.Tileset => new DeleteTilesetCommand(r.Id), AssetKind.Map => new Core.Maps.DeleteMapCommand(r.Id),
                 AssetKind.Background => new DeleteBackgroundCommand(r.Id), AssetKind.Recipe => new DeleteRecipeCommand(r.Id),
+                AssetKind.Rig => new DeleteRigCommand(r.Id), AssetKind.Body => new DeleteBodyCommand(r.Id), AssetKind.Piece => new DeletePieceCommand(r.Id),
+                AssetKind.Character => new DeleteCharacterCommand(r.Id),
+                AssetKind.Animation => DeleteAnimations(r.Id),
                 _ => new DeleteDocumentCommand(r.Id),
             })).ToList();
             _s.Execute(cmds.Count == 1 ? cmds[0] : new BatchCommand($"Delete {cmds.Count} assets", cmds));
@@ -314,9 +349,18 @@ public sealed class AssetBrowser : UserControl
         Rebuild();
     }
 
+    /// <summary>Removes the built animations of a character (and any hand adjustments to its motions). The character stays; Animate builds them again.</summary>
+    private Command DeleteAnimations(string characterId)
+    {
+        var p = _s.Project; var cmds = new List<Command>();
+        foreach (var a in Animations.All) { if (p.Documents.ContainsKey($"{characterId}.{a.Name}")) cmds.Add(new DeleteDocumentCommand($"{characterId}.{a.Name}")); if (p.Motions.ContainsKey($"{characterId}.{a.Name}")) cmds.Add(new DeleteMotionCommand($"{characterId}.{a.Name}")); }
+        if (cmds.Count == 0) throw new CommandException($"'{characterId}' has no built animations to delete.");
+        return new BatchCommand($"Delete animations of {characterId}", cmds);
+    }
+
     private async Task RenameSelected()
     {
-        if (_multi.Count != 1 || !CanDelete(_multi[0]) || TopLevel.GetTopLevel(this) is not Window w) return;
+        if (_multi.Count != 1 || !CanDelete(_multi[0]) || AssetModel.IsStudio(_multi[0].Kind) || TopLevel.GetTopLevel(this) is not Window w) return;
         var r = _multi[0]; var p = _s.Project;
         bool published = r.IsDocument && (p.Publish.Assets.ContainsKey(r.Id) || p.Publish.Published.ContainsKey(r.Id));
         string? warn = published ? "This asset is already published to the game folder. Your game code that refers to the old name must be updated, and the files already in the game folder keep the old name until you publish again." : null;

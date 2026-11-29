@@ -48,6 +48,20 @@ public sealed partial class GridsmithTools
     [McpServerTool(Name = "fit_piece"), Description("Refits a fitted piece (tunic, trousers, boots) to another body, row by row, so it follows that body's outline. Rigid pieces hang from anchors and need no fitting. Example: {\"pieceId\":\"tunic\",\"bodyId\":\"female\"}")]
     public CallToolResult FitPiece(string pieceId, string bodyId) => Go("fit_piece", A(("pieceId", pieceId), ("bodyId", bodyId)));
 
+    [McpServerTool(Name = "set_piece"), Description("Changes a piece's settings: name, the bodies it is made for, oneSided, the grip of a held item (gripPoint [x,y] and gripAngles per facing in degrees), the slots it hides (hides), and colour roles ({main:{swatch,levels,colors}}). The art is painted with draw on \"piece:<id>:<facing>\". Example: {\"pieceId\":\"sword\",\"gripPoint\":[3,10],\"gripAngles\":{\"e\":-40},\"hides\":[\"hair\"]}")]
+    public CallToolResult SetPiece(string pieceId, string? name = null, JsonElement? bodies = null, bool? oneSided = null, JsonElement? gripPoint = null, JsonElement? gripAngles = null, JsonElement? hides = null, JsonElement? roles = null)
+        => Go("set_piece", A(("pieceId", pieceId), ("name", name), ("bodies", bodies), ("oneSided", oneSided), ("gripPoint", gripPoint), ("gripAngles", gripAngles), ("hides", hides), ("roles", roles)));
+
+    [McpServerTool(Name = "edit_body"), Description("Paints one of your own bodies (copy a built-in one first with create_body). One drawn facing at a time (s, se, e, ne, n; the other three are mirrors). pixels: [[x,y,char]] with a palette character or '.' to erase, optionally a fourth part character; parts: [[x,y,partChar]]; anchors: {head:[x,y], hand_near:[x,y], back:[x,y]}. Example: {\"bodyId\":\"guard\",\"facing\":\"s\",\"pixels\":[[7,3,\"a\"]],\"anchors\":{\"head\":[8,6]}}")]
+    public CallToolResult EditBody(string bodyId, string facing, JsonElement? pixels = null, JsonElement? parts = null, JsonElement? anchors = null)
+        => Go("edit_body", A(("bodyId", bodyId), ("facing", facing), ("pixels", pixels), ("parts", parts), ("anchors", anchors)));
+
+    [McpServerTool(Name = "delete_character_asset"), Description("Deletes a body, piece, character, rig or adjusted motion (undoable). Refused while something still uses it, and the reply says what. Example: {\"kind\":\"piece\",\"id\":\"old_hat\"}")]
+    public CallToolResult DeleteCharacterAsset(string kind, string id) => Go("delete_character_asset", A(("kind", kind), ("id", id)));
+
+    [McpServerTool(Name = "add_piece_portrait"), Description("Gives an existing piece portrait art: a blank 96x96 picture to paint over the bust (draw documentId \"piece:<id>:portrait\"), or with back=true a second layer behind the shoulders (long hair). Example: {\"pieceId\":\"short_hair\"}")]
+    public CallToolResult AddPiecePortrait(string pieceId, bool? back = null) => Go("add_piece_portrait", A(("pieceId", pieceId), ("back", back)));
+
     [McpServerTool(Name = "preview_piece", ReadOnly = true), Description("Shows a piece worn on a body in the chosen facings (default all eight). Example: {\"pieceId\":\"sword\",\"bodyId\":\"female\",\"facings\":[\"s\",\"e\",\"w\"]}")]
     public CallToolResult PreviewPiece(string pieceId, string bodyId, JsonElement? facings = null, string? animation = null) => Go("preview_piece", A(("pieceId", pieceId), ("bodyId", bodyId), ("facings", facings), ("animation", animation)));
 

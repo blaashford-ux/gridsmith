@@ -11,7 +11,7 @@ public sealed record NewProjectResult(string Id, string Name, string ThemeId, st
 public sealed class NewProjectDialog : Window
 {
     private readonly TextBox _name = new() { Text = "My Game" };
-    private readonly ComboBox _theme = new() { ItemsSource = BundledThemes.Ids().ToList(), SelectedItem = "megadrive", MinWidth = 220 };
+    private readonly PickerButton _theme = new() { Items = AssetPreviews.Themes(), SelectedItem = "megadrive", MinWidth = 220, Heading = "Colour theme" };
     private readonly TextBlock _where = new() { TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private readonly TextBlock _error = new() { Foreground = Avalonia.Media.Brushes.OrangeRed };
 

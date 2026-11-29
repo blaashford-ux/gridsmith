@@ -36,6 +36,13 @@ public sealed class CanvasView : Control
     public bool ShowGrid { get; set; } = true;
     /// <summary>While set in the future, a coloured frame marks what Claude just changed.</summary>
     public DateTime FlashUntil { get; set; }
+    /// <summary>A picture drawn faintly under the document (the ghost body a piece is drawn on): RGBA, its size and where its top-left sits in document pixels.</summary>
+    public Func<(byte[] Rgba, int W, int H, int Ox, int Oy)?>? Underlay { get; set; }
+    /// <summary>Points drawn on top as small crosses (document pixel, colour): anchors, grips.</summary>
+    public Func<IEnumerable<(int X, int Y, Color Color)>>? Marks { get; set; }
+    /// <summary>While set, a click calls PointPicked with the pixel instead of painting. Used to place anchors by clicking.</summary>
+    public bool PickPointMode { get; set; }
+    public event Action<int, int>? PointPicked;
     public event Action<string?>? ColorPicked;
     public event Action<int, int>? Hover;
     public event Action<string>? Error;
@@ -73,6 +80,12 @@ public sealed class CanvasView : Control
         for (int y = 0; y < h; y += cs) for (int x = ((y / cs) % 2 == 0 ? 0 : cs); x < w; x += cs * 2)
             ctx.FillRectangle(light, new Rect(_pan.X + x * _zoom, _pan.Y + y * _zoom, Math.Min(cs, w - x) * _zoom, Math.Min(cs, h - y) * _zoom));
 
+        if (Underlay?.Invoke() is { } ul)
+        {
+            var ghost = new WriteableBitmap(new PixelSize(ul.W, ul.H), new Vector(96, 96), PixelFormat.Rgba8888, AlphaFormat.Unpremul);
+            using (var gb = ghost.Lock()) for (int y = 0; y < ul.H; y++) Marshal.Copy(ul.Rgba, y * ul.W * 4, gb.Address + y * gb.RowBytes, ul.W * 4);
+            using (ctx.PushOpacity(0.4)) ctx.DrawImage(ghost, new Rect(0, 0, ul.W, ul.H), new Rect(_pan.X + ul.Ox * _zoom, _pan.Y + ul.Oy * _zoom, ul.W * _zoom, ul.H * _zoom));
+        }
         var rgba = Compositor.Render(d, Math.Clamp(Frame, 0, d.FrameCount - 1), Session.Project.Theme, null, Session.Project);
         if (_bmp == null || _bmp.PixelSize.Width != w || _bmp.PixelSize.Height != h)
             _bmp = new WriteableBitmap(new PixelSize(w, h), new Vector(96, 96), PixelFormat.Rgba8888, AlphaFormat.Unpremul);
@@ -95,6 +108,12 @@ public sealed class CanvasView : Control
             for (int x = 0; x <= w; x++) ctx.DrawLine(pen, new Point(_pan.X + x * _zoom, _pan.Y), new Point(_pan.X + x * _zoom, _pan.Y + h * _zoom));
             for (int y = 0; y <= h; y++) ctx.DrawLine(pen, new Point(_pan.X, _pan.Y + y * _zoom), new Point(_pan.X + w * _zoom, _pan.Y + y * _zoom));
         }
+        if (Marks != null)
+            foreach (var (mx, my, mc) in Marks())
+            {
+                double cx = _pan.X + (mx + 0.5) * _zoom, cy = _pan.Y + (my + 0.5) * _zoom, r = Math.Max(4, _zoom * 0.7); var pen = new Pen(new SolidColorBrush(mc), 2);
+                ctx.DrawLine(pen, new Point(cx - r, cy), new Point(cx + r, cy)); ctx.DrawLine(pen, new Point(cx, cy - r), new Point(cx, cy + r));
+            }
         ctx.DrawRectangle(null, new Pen(DateTime.UtcNow < FlashUntil ? Brushes.Orange : Brushes.Gray, DateTime.UtcNow < FlashUntil ? 3 : 1), rect);
     }
 
@@ -110,6 +129,7 @@ public sealed class CanvasView : Control
         var props = e.GetCurrentPoint(this).Properties;
         var pos = e.GetPosition(this);
         if (props.IsMiddleButtonPressed || props.IsRightButtonPressed) { _panning = true; _panStart = pos; _panOrigin = _pan; e.Pointer.Capture(this); return; }
+        if (PickPointMode && props.IsLeftButtonPressed && Doc != null) { var pp = ToPixel(pos)!.Value; PointPicked?.Invoke(pp.X, pp.Y); return; }
         if (!props.IsLeftButtonPressed || Doc == null || LayerId == null) return;
         var px = ToPixel(pos)!.Value;
         var d = Doc;

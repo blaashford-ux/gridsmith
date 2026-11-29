@@ -81,35 +81,3 @@ public sealed class ProjectsFolderDialog : Window
         };
     }
 }
-
-/// <summary>Lists the projects in the projects folder. Double-click or Open to open one; Browse for one stored elsewhere.</summary>
-public sealed class ProjectPickerDialog : Window
-{
-    public ProjectPickerDialog(AppSettings settings)
-    {
-        Title = "Open project"; Width = 560; Height = 460; WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        var projects = settings.ListProjects();
-        var list = new ListBox { ItemsSource = projects.Select(p => $"{p.Name}    {p.Modified:yyyy-MM-dd HH:mm}").ToList(), Height = 300 };
-        var open = new Button { Content = "Open" };
-        void OpenSelected() { if (list.SelectedIndex >= 0) Close(projects[list.SelectedIndex].Folder); }
-        open.Click += (_, _) => OpenSelected();
-        list.DoubleTapped += (_, _) => OpenSelected();
-        var browse = new Button { Content = "Browse elsewhere..." };
-        browse.Click += async (_, _) =>
-        {
-            var f = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Open project folder" });
-            if (f.Count > 0) Close(f[0].Path.LocalPath);
-        };
-        var cancel = new Button { Content = "Cancel" }; cancel.Click += (_, _) => Close(null);
-        Content = new StackPanel
-        {
-            Margin = new Thickness(16), Spacing = 8,
-            Children =
-            {
-                new TextBlock { Text = settings.ProjectsFolder == null ? "No projects folder set." : "Projects in " + settings.ProjectsFolder, FontWeight = Avalonia.Media.FontWeight.Bold },
-                projects.Count == 0 ? new TextBlock { Text = "No projects here yet. Use File > New project." } : list,
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { open, browse, cancel } },
-            },
-        };
-    }
-}
