@@ -1,0 +1,110 @@
+{
+ "format": "motion/1",
+ "id": "humanoid_battle_skill",
+ "animation": "battle_skill",
+ "bodyType": "humanoid",
+ "loop": false,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 140,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -2
+     },
+     "arm_right": {
+      "dy": -2
+     }
+    }
+   },
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -3
+     },
+     "arm_right": {
+      "dy": -3
+     },
+     "head": {
+      "dy": -1
+     }
+    }
+   },
+   {
+    "ms": 100,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -5
+     },
+     "arm_right": {
+      "dy": -5
+     },
+     "head": {
+      "dy": -1
+     },
+     "torso": {
+      "dy": -1
+     }
+    }
+   },
+   {
+    "ms": 80,
+    "root": [
+     1,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -2,
+      "dx": 3
+     },
+     "arm_right": {
+      "dy": -2,
+      "dx": 3
+     }
+    },
+    "events": [
+     "cast"
+    ]
+   },
+   {
+    "ms": 100,
+    "root": [
+     1,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -1,
+      "dx": 2
+     }
+    }
+   },
+   {
+    "ms": 140,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {}
+   }
+  ]
+ }
+}

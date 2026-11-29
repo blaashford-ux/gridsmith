@@ -1,0 +1,67 @@
+{
+ "format": "motion/1",
+ "id": "humanoid_battle_defend",
+ "animation": "battle_defend",
+ "bodyType": "humanoid",
+ "loop": false,
+ "holdLast": true,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 80,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -2,
+      "dx": 2
+     }
+    }
+   },
+   {
+    "ms": 80,
+    "root": [
+     0,
+     1
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -4,
+      "dx": 3
+     },
+     "torso": {
+      "dx": -1
+     },
+     "head": {
+      "dx": -1
+     }
+    }
+   },
+   {
+    "ms": 80,
+    "root": [
+     0,
+     1
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -4,
+      "dx": 3
+     },
+     "torso": {
+      "dx": -1
+     },
+     "head": {
+      "dx": -1
+     }
+    }
+   }
+  ]
+ }
+}

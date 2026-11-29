@@ -1,0 +1,66 @@
+{
+ "format": "motion/1",
+ "id": "bird_mob_move",
+ "animation": "mob_move",
+ "bodyType": "bird",
+ "loop": true,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 140,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "wing": {
+      "swing": -1
+     }
+    }
+   },
+   {
+    "ms": 140,
+    "root": [
+     0,
+     -2
+    ],
+    "parts": {
+     "wing": {
+      "swing": 1
+     }
+    }
+   },
+   {
+    "ms": 140,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "wing": {
+      "swing": -1
+     }
+    },
+    "events": [
+     "footstep"
+    ]
+   },
+   {
+    "ms": 140,
+    "root": [
+     0,
+     -1
+    ],
+    "parts": {
+     "wing": {
+      "swing": 1
+     }
+    }
+   }
+  ]
+ }
+}

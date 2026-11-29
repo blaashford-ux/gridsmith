@@ -1,0 +1,73 @@
+{
+ "format": "motion/1",
+ "id": "humanoid_field_idle",
+ "animation": "field_idle",
+ "bodyType": "humanoid",
+ "loop": true,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 200,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 200,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     },
+     "arm_near_left": {
+      "dy": 1
+     },
+     "arm_right": {
+      "dy": 1
+     }
+    }
+   },
+   {
+    "ms": 200,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     },
+     "arm_near_left": {
+      "dy": 1
+     },
+     "arm_right": {
+      "dy": 1
+     }
+    }
+   },
+   {
+    "ms": 200,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {}
+   }
+  ]
+ }
+}

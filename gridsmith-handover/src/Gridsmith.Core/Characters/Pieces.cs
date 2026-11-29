@@ -48,7 +48,8 @@ public sealed record Layer(string Name, string Slot, int Order, Img Image);
 
 public sealed class Composed
 {
-    public Body Body { get; init; } = null!;
+    /// <summary>The base body; null for a creature, which is drawn from its own sprite.</summary>
+    public Body? Body { get; init; }
     public int OffX { get; init; }
     public int OffY { get; init; }
     public string Facing { get; init; } = "s";
@@ -70,9 +71,33 @@ public static class CharacterRenderer
     /// <summary>Where the body's top-left goes in the frame so its feet land on the frame anchor.</summary>
     public static (int X, int Y) BodyOffset(Project p, Body b) => (p.Info.Character.Anchor[0] - b.Feet[0], p.Info.Character.Anchor[1] - (b.Feet[1] + 1));
 
+    /// <summary>Frame size of a character: the project's (48x48). A creature has its own, its picture plus a margin for movement.</summary>
+    public static (int W, int H) FrameSizeFor(Project p, CharacterFile c)
+    {
+        if (c.Source == null) return FrameSize(p);
+        var d = p.GetDocument(c.Source); return ((d.Width + 16 + 1) / 2 * 2, (d.Height + 16 + 1) / 2 * 2);
+    }
+
+    private static Composed ComposeCreature(Project p, CharacterFile c, string facing)
+    {
+        var doc = p.Documents.GetValueOrDefault(c.Source!) ?? throw new CommandException($"source: document '{c.Source}' does not exist.");
+        var listed = doc.Def.Sprite?.Facings ?? Facing.Built.ToList(); var (fw, fh) = FrameSizeFor(p, c);
+        string draw = listed.Contains(facing) ? facing : Facing.Source(facing);
+        if (!listed.Contains(draw)) throw new CommandException($"source: '{c.Source}' has no art for {facing}. It has: {string.Join(", ", listed)}. A one-sided creature needs all eight.");
+        int fi = listed.IndexOf(draw); if (fi >= doc.FrameCount) throw new CommandException($"source: '{c.Source}' lists facing {draw} at frame {fi} but has {doc.FrameCount} frame(s).");
+        var art = Rigging.AssignParts(DocImg.Of(doc, fi), c.BodyType); int ox = (fw - doc.Width) / 2, oy = fh - doc.Height;
+        var placed = new Img(fw, fh); placed.Blit(art, ox, oy);
+        if (draw != facing) placed = Directions.Reshade(Directions.MirrorAbout(placed, 2 * ox + doc.Width - 1), p.Theme); // flipped about the creature centre, light kept top left
+        var comp = new Composed { Body = null, OffX = ox, OffY = oy, Facing = facing };
+        comp.Layers.Add(new Layer("body", "body", 0, placed));
+        if (c.Swatches is { Count: > 0 }) { var n = placed.Clone(); for (int k = 0; k < n.C.Length; k++) if (n.C[k] != null) { var sh = n.ShadeAt(p.Theme, k % n.W, k / n.W); n.C[k] = Shade.Swap(p.Theme, n.C[k]!, c.Swatches, sh); } comp.Layers[0] = comp.Layers[0] with { Image = n }; }
+        return comp;
+    }
+
     public static Composed Compose(Project p, CharacterFile c, string facing)
     {
         Facing.Require(facing);
+        if (c.Source != null) return ComposeCreature(p, c, facing);
         var body = BodyLibrary.Get(p, c.Body, "body"); var (fw, fh) = FrameSize(p); var (ox, oy) = BodyOffset(p, body);
         var comp = new Composed { Body = body, OffX = ox, OffY = oy, Facing = facing };
         var bodyImg = Directions.BodyFacing(body, p.Theme, facing); var frameBody = new Img(fw, fh); frameBody.Blit(bodyImg, ox, oy);
@@ -104,7 +129,7 @@ public static class CharacterRenderer
 
     public static Img Render(Project p, CharacterFile c, string facing)
     {
-        var (w, h) = FrameSize(p); return Compose(p, c, facing).Flatten(w, h);
+        var (w, h) = FrameSizeFor(p, c); return Compose(p, c, facing).Flatten(w, h);
     }
 
     private static Img Art(Project p, string docId) => DocImg.Of(p.GetDocument(docId));
@@ -378,7 +403,7 @@ public static class CharacterChecks
 {
     public static List<CharacterProblem> Check(Project p, CharacterFile c)
     {
-        var res = new List<CharacterProblem>(); var (fw, fh) = CharacterRenderer.FrameSize(p);
+        var res = new List<CharacterProblem>(); var (fw, fh) = CharacterRenderer.FrameSizeFor(p, c);
         foreach (var f in Facing.All)
         {
             Composed comp;

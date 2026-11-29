@@ -32,6 +32,8 @@ public sealed class Project
     public SortedDictionary<string, PieceFile> Pieces { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, RigFile> Rigs { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, CharacterFile> Characters { get; } = new(StringComparer.Ordinal);
+    /// <summary>Adjusted motions, one per character animation (motion/&lt;character&gt;.&lt;animation&gt;.motion.json). Without one the shipped template is used.</summary>
+    public SortedDictionary<string, MotionFile> Motions { get; } = new(StringComparer.Ordinal);
     public StyleSheet Style => StyleSheet.From(Info.Style);
 
     /// <summary>A project recipe, else a starter-library recipe.</summary>
@@ -77,6 +79,7 @@ public sealed class Project
         foreach (var (pid, pc) in Pieces) files[$"pieces/{pid}.piece.json"] = GsJson.ToBytes(pc);
         foreach (var (rid, rg) in Rigs) files[$"rigs/{rid}.rig.json"] = GsJson.ToBytes(rg);
         foreach (var (cid, ch) in Characters) files[$"characters/{cid}.character.json"] = GsJson.ToBytes(ch);
+        foreach (var (mid, mo) in Motions) files[$"motion/{mid}.motion.json"] = GsJson.ToBytes(mo);
         if (!Publish.IsEmpty) files["publish.json"] = GsJson.ToBytes(Publish);
         foreach (var doc in Documents.Values)
         {
@@ -146,6 +149,7 @@ public sealed class Project
             else if (path.StartsWith("bodies/") && path.EndsWith(".body.json")) { var bf = GsJson.Read<BodyFile>(bytes, "base-body", 1, path); string bid = Path.GetFileName(path)[..^".body.json".Length]; if (!bf.Bodies.ContainsKey(bid)) throw new FormatException2($"{path}: holds no body named '{bid}'."); proj.Bodies[bid] = bf; }
             else if (path.StartsWith("pieces/") && path.EndsWith(".piece.json")) { var pf = GsJson.Read<PieceFile>(bytes, "piece", 1, path); proj.Pieces[pf.Id] = pf; }
             else if (path.StartsWith("rigs/") && path.EndsWith(".rig.json")) { var rf2 = GsJson.Read<RigFile>(bytes, "rig", 1, path); proj.Rigs[rf2.Id] = rf2; }
+            else if (path.StartsWith("motion/") && path.EndsWith(".motion.json")) { var mo = GsJson.Read<MotionFile>(bytes, "motion", 1, path); proj.Motions[mo.Id] = mo; }
             else if (path.StartsWith("characters/") && path.EndsWith(".character.json")) { var cf = GsJson.Read<CharacterFile>(bytes, "character", 1, path); proj.Characters[cf.Id] = cf; }
         if (files.TryGetValue("publish.json", out var pubBytes)) proj.Publish = GsJson.Read<PublishFile>(pubBytes, "publish", 1, "publish.json");
         foreach (var (path, bytes) in files)

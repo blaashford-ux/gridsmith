@@ -1,0 +1,80 @@
+{
+ "format": "motion/1",
+ "id": "bird_battle_collapse",
+ "animation": "battle_collapse",
+ "bodyType": "bird",
+ "loop": false,
+ "holdLast": true,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "body": {
+      "squash": 0.85
+     }
+    }
+   },
+   {
+    "ms": 120,
+    "root": [
+     1,
+     0
+    ],
+    "parts": {
+     "body": {
+      "squash": 0.8
+     }
+    },
+    "rotate": -25
+   },
+   {
+    "ms": 120,
+    "root": [
+     3,
+     -2
+    ],
+    "parts": {
+     "body": {
+      "squash": 0.8
+     }
+    },
+    "rotate": -55
+   },
+   {
+    "ms": 120,
+    "root": [
+     6,
+     -4
+    ],
+    "parts": {
+     "body": {
+      "squash": 0.8
+     }
+    },
+    "rotate": -85
+   },
+   {
+    "ms": 120,
+    "root": [
+     7,
+     -5
+    ],
+    "parts": {
+     "body": {
+      "squash": 0.8
+     }
+    },
+    "rotate": -90
+   }
+  ]
+ }
+}

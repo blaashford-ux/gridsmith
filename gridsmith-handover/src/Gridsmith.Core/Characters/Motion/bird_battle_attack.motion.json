@@ -1,0 +1,58 @@
+{
+ "format": "motion/1",
+ "id": "bird_battle_attack",
+ "animation": "battle_attack",
+ "bodyType": "bird",
+ "loop": false,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 140,
+    "root": [
+     -3,
+     0
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 100,
+    "root": [
+     -4,
+     0
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 60,
+    "root": [
+     5,
+     0
+    ],
+    "parts": {},
+    "events": [
+     "hit"
+    ]
+   },
+   {
+    "ms": 160,
+    "root": [
+     5,
+     0
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 100,
+    "root": [
+     2,
+     0
+    ],
+    "parts": {}
+   }
+  ]
+ }
+}

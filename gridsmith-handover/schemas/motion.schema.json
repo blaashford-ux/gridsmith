@@ -107,6 +107,10 @@
          },
          "hide": {
           "type": "boolean"
+         },
+         "squash": {
+          "type": "number",
+          "description": "vertical scale of the part about its bottom edge"
          }
         },
         "additionalProperties": false
@@ -122,6 +126,14 @@
          "footstep"
         ]
        }
+      },
+      "rotate": {
+       "type": "number",
+       "description": "degrees, the whole figure about its feet (collapse)"
+      },
+      "flash": {
+       "type": "boolean",
+       "description": "draw the frame in the lightest shade of every material (hurt)"
       }
      },
      "additionalProperties": false

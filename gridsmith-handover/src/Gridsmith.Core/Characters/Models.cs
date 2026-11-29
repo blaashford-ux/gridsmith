@@ -147,6 +147,10 @@ public sealed class CharacterFile
     public List<string> Pieces { get; set; } = [];
     /// <summary>material -> ramp to use for it (hair: hair_red).</summary>
     public Dictionary<string, string>? Swatches { get; set; }
+    /// <summary>A creature (mob) has no base body: its art is the facings of this sprite document, one frame per facing as build_directions writes them (or frames 0 to 4 for S SE E NE N).</summary>
+    public string? Source { get; set; }
+    /// <summary>For a creature: humanoid, quadruped, bird, blob or object. Picks the parts and the motion templates.</summary>
+    public string BodyType { get; set; } = "humanoid";
 }
 
 // ---------- a picture of colour ids ----------

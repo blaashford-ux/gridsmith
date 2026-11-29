@@ -183,3 +183,95 @@ public sealed class SetSpriteInfoCommand(string docId, Action<SpriteInfo> change
     }
     public override void Undo(Project p) => p.GetDocument(docId).Def.Sprite = _old;
 }
+
+/// <summary>Saves an adjusted motion (params, poses, timing) for one animation of a character. Without one the shipped template is used.</summary>
+public sealed class SaveMotionCommand(MotionFile motion) : Command
+{
+    private MotionFile? _old;
+    public override string Name => $"Save motion {motion.Id}";
+    public override void Validate(Project p)
+    {
+        if (motion.Facings.Count == 0 || motion.Facings.Values.Any(f => f.Count == 0)) throw new CommandException("motion: every facing needs at least one frame.");
+        foreach (var f in motion.Facings.Values.SelectMany(x => x)) if (f.Ms < 1) throw new CommandException($"ms: {f.Ms} must be at least 1.");
+        Animations.Get(motion.Animation);
+    }
+    public override void Apply(Project p) { p.Motions.TryGetValue(motion.Id, out _old); p.Motions[motion.Id] = motion; }
+    public override void Undo(Project p) { if (_old == null) p.Motions.Remove(motion.Id); else p.Motions[motion.Id] = _old; }
+}
+
+public sealed class DeleteMotionCommand(string id) : Command
+{
+    private MotionFile? _old;
+    public override string Name => $"Reset motion {id}";
+    public override void Validate(Project p) { if (!p.Motions.ContainsKey(id)) throw new CommandException($"motion '{id}' does not exist (it is already the shipped template)."); }
+    public override void Apply(Project p) { _old = p.Motions[id]; p.Motions.Remove(id); }
+    public override void Undo(Project p) => p.Motions[id] = _old!;
+}
+
+/// <summary>Builds animations for a character into one sprite document each, named &lt;character&gt;.&lt;animation&gt;: a frame per facing and animation frame, a tag per facing, the events in the sprite info.
+/// The "built" layer is rewritten each time; an "overrides" layer of hand edits is kept when the frame count is unchanged.</summary>
+public sealed class AnimateCommand(string characterId, IReadOnlyList<string> animations, IReadOnlyList<string>? facings = null) : Command
+{
+    private readonly Dictionary<string, Document?> _old = [];
+    public override string Name => $"Animate {characterId}";
+    public static string DocId(string characterId, string animation) => $"{characterId}.{animation}";
+    public override void Validate(Project p)
+    {
+        var c = p.Characters.GetValueOrDefault(characterId) ?? throw new CommandException($"documentId: character '{characterId}' does not exist. Characters: {string.Join(", ", p.Characters.Keys)}.");
+        foreach (var f in facings ?? []) Facing.Require(f, "facings");
+        if (animations.Count == 0) throw new CommandException("animation: name at least one animation.");
+        var allowed = Animations.For(c.Kind);
+        foreach (var a in animations)
+        {
+            Animations.Get(a);
+            if (!allowed.Contains(a)) throw new CommandException($"animation: '{a}' is not used by a {c.Kind}. A {c.Kind} has: {string.Join(", ", allowed)}.");
+            if (Animations.Get(a).Group == "battle" && facings is { Count: > 0 } && facings.Any(f => f != Animations.FacingsFor(a, c.Kind)[0])) throw new CommandException($"facings: battle animations are a pure side view: {Animations.FacingsFor(a, c.Kind)[0]} for a {c.Kind}.");
+        }
+        if (c.Source != null && p.Documents.GetValueOrDefault(c.Source) == null) throw new CommandException($"source: document '{c.Source}' does not exist.");
+    }
+    public override void Apply(Project p)
+    {
+        var c = p.Characters[characterId]; _old.Clear(); var (fw, fh) = CharacterRenderer.FrameSizeFor(p, c);
+        foreach (var anim in animations)
+        {
+            var info = Animations.Get(anim); var m = Animator.MotionFor(p, c, anim);
+            var fl = info.Group == "battle" ? Animations.FacingsFor(anim, c.Kind).ToList() : (facings is { Count: > 0 } ? facings.ToList() : Animations.FacingsFor(anim, c.Kind).ToList());
+            string id = DocId(characterId, anim); _old[id] = p.Documents.GetValueOrDefault(id);
+            var def = new DocumentFile { Id = id, Kind = "sprite", Size = [fw, fh], Sprite = new SpriteInfo { HasWeapon = c.HasWeapon, Body = c.Source ?? c.Body, Facings = fl, Events = [] } };
+            def.Layers.Add(new LayerDef { Id = "built", Name = "Built", Type = "pixel" });
+            var doc = new Document(def); int frame = 0;
+            foreach (var f in fl)
+            {
+                var imgs = Animator.Frames(p, c, f, m); var ms = Animator.Durations(m, f); var mfs = Animator.FramesOf(m, f);
+                def.Tags ??= []; def.Tags.Add(new TagDef { Name = Animations.TagFor(anim, f), From = frame, To = frame + imgs.Count - 1, Direction = "forward" });
+                for (int i = 0; i < imgs.Count; i++)
+                {
+                    def.Frames.Add(new FrameDef { Ms = ms[i] });
+                    var cel = doc.GetOrCreateCel("built", frame);
+                    for (int k = 0; k < imgs[i].C.Length; k++)
+                    {
+                        var col = imgs[i].C[k]; if (col == null) continue;
+                        int ix = def.Palette.IndexOf(col); if (ix < 0) { def.Palette.Add(col); ix = def.Palette.Count - 1; }
+                        cel.Pixels[k] = (byte)(ix + 1);
+                    }
+                    foreach (var ev in mfs[i].Events ?? []) def.Sprite.Events!.Add(new EventDef { Tag = Animations.TagFor(anim, f), Frame = i, Name = ev });
+                    frame++;
+                }
+            }
+            if (def.Sprite.Events!.Count == 0) def.Sprite.Events = null;
+            var old = _old[id];
+            if (old != null && old.FindLayer("overrides") is { } ol && old.FrameCount == doc.FrameCount)
+            {
+                def.Layers.Add(ol.Clone());
+                for (int f = 0; f < doc.FrameCount; f++)
+                    if (old.GetCel("overrides", f) is { } oc)
+                    {
+                        var nc = doc.GetOrCreateCel("overrides", f);
+                        for (int k = 0; k < oc.Pixels.Length; k++) if (oc.Pixels[k] != 0) { var col = old.Def.Palette[oc.Pixels[k] - 1]; int ix = def.Palette.IndexOf(col); if (ix < 0) { def.Palette.Add(col); ix = def.Palette.Count - 1; } nc.Pixels[k] = (byte)(ix + 1); }
+                    }
+            }
+            p.Documents[id] = doc;
+        }
+    }
+    public override void Undo(Project p) { foreach (var (id, d) in _old) { if (d == null) p.Documents.Remove(id); else p.Documents[id] = d; } }
+}

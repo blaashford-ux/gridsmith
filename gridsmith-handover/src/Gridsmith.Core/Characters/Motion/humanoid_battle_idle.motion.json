@@ -1,0 +1,75 @@
+{
+ "format": "motion/1",
+ "id": "humanoid_battle_idle",
+ "animation": "battle_idle",
+ "bodyType": "humanoid",
+ "loop": true,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 180,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -1
+     }
+    }
+   },
+   {
+    "ms": 180,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": 0
+     },
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     }
+    }
+   },
+   {
+    "ms": 180,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -1
+     }
+    }
+   },
+   {
+    "ms": 180,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": 0
+     },
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     }
+    }
+   }
+  ]
+ }
+}

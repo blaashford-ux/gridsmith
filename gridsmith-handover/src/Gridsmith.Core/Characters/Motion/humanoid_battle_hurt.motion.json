@@ -1,0 +1,44 @@
+{
+ "format": "motion/1",
+ "id": "humanoid_battle_hurt",
+ "animation": "battle_hurt",
+ "bodyType": "humanoid",
+ "loop": false,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 90,
+    "root": [
+     -2,
+     0
+    ],
+    "parts": {},
+    "flash": true
+   },
+   {
+    "ms": 90,
+    "root": [
+     -3,
+     0
+    ],
+    "parts": {
+     "head": {
+      "dx": -1
+     }
+    }
+   },
+   {
+    "ms": 90,
+    "root": [
+     -1,
+     0
+    ],
+    "parts": {}
+   }
+  ]
+ }
+}

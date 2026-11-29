@@ -1,0 +1,81 @@
+{
+ "format": "motion/1",
+ "id": "quadruped_mob_move",
+ "animation": "mob_move",
+ "bodyType": "quadruped",
+ "loop": true,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 140,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_front": {
+      "shear": 2
+     },
+     "leg_back": {
+      "shear": -2
+     },
+     "tail": {
+      "dx": -1
+     }
+    },
+    "events": [
+     "footstep"
+    ]
+   },
+   {
+    "ms": 140,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "body": {
+      "dy": -1
+     }
+    }
+   },
+   {
+    "ms": 140,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_front": {
+      "shear": -2
+     },
+     "leg_back": {
+      "shear": 2
+     },
+     "tail": {
+      "dx": 1
+     }
+    },
+    "events": [
+     "footstep"
+    ]
+   },
+   {
+    "ms": 140,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "body": {
+      "dy": -1
+     }
+    }
+   }
+  ]
+ }
+}

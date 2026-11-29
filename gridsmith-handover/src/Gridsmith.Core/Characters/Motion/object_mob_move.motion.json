@@ -1,0 +1,47 @@
+{
+ "format": "motion/1",
+ "id": "object_mob_move",
+ "animation": "mob_move",
+ "bodyType": "object",
+ "loop": true,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 140,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 140,
+    "root": [
+     0,
+     -1
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 140,
+    "root": [
+     0,
+     -2
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 140,
+    "root": [
+     0,
+     -1
+    ],
+    "parts": {}
+   }
+  ]
+ }
+}

@@ -105,15 +105,17 @@ Piece art is painted with draw, using `documentId: "piece:<id>:<facing>"`, layer
 `create_character` and `check_character` are additions: a character (body, pieces worn, swatches) is the thing the directions and animations are built for. Starter pieces: short_hair, sword, axe, pickaxe, watering_can, tunic, trousers.
 
 ## Animation (phase 8)
+`documentId` is a character id (see create_character). Each animation is built into the sprite `<character>.<animation>`: a frame per facing and animation frame, tags `field_walk_s` … (battle: `battle_attack`), events in the sprite info. Hand edits go on its `overrides` layer and survive a rebuild.
+
 | Tool | Arguments |
 | --- | --- |
-| list_animations | documentId? → the fixed set and what is built |
+| list_animations | documentId? → the fixed set, frame counts, and what this character has built |
 | animate | documentId, animation or "all", facings?, params? |
-| set_motion | documentId, animation, params (amplitude, bob, swing, stride) |
+| set_motion | documentId, animation, params (amplitude, bob, swing, stride; 1 is the template) |
 | adjust_pose | documentId, animation, facing, frame, parts{name:{dx,dy,rotate}} |
 | set_timing | documentId, animation, ms[] |
-| preview_animation | documentId, animation, facings? → frame strips and onion skin |
-| check_animation | documentId, animation → problems with frame numbers |
+| preview_animation | documentId, animation, facings?, frame? → frame strips and an onion-skin image |
+| check_animation | documentId, animation, facings? → problems with frame numbers (loop_jump, foot_slide, holes, stray_pixels, new_colours, leaves_frame, frame_count) |
 
 ## Portraits and characters (phase 9; rules and random preview from phase 8)
 | Tool | Arguments |

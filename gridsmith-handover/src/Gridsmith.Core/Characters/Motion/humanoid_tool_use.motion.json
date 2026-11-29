@@ -1,0 +1,88 @@
+{
+ "format": "motion/1",
+ "id": "humanoid_tool_use",
+ "animation": "tool_use",
+ "bodyType": "humanoid",
+ "loop": false,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -2
+     }
+    }
+   },
+   {
+    "ms": 80,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": -3,
+      "dx": -1
+     }
+    }
+   },
+   {
+    "ms": 160,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": 1,
+      "dx": 1
+     },
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     }
+    },
+    "events": [
+     "impact"
+    ]
+   },
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "arm_near_left": {
+      "dy": 1
+     },
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     }
+    }
+   },
+   {
+    "ms": 80,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {}
+   }
+  ]
+ }
+}

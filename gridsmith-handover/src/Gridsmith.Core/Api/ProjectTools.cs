@@ -97,6 +97,13 @@ public sealed partial class ToolHost
         "preview_piece" => PreviewPieceTool(a),
         "create_character" => CreateCharacterTool(a),
         "check_character" => CheckCharacterTool(a),
+        "list_animations" => ListAnimationsTool(a),
+        "animate" => AnimateTool(a),
+        "set_motion" => SetMotionTool(a),
+        "adjust_pose" => AdjustPoseTool(a),
+        "set_timing" => SetTimingTool(a),
+        "preview_animation" => PreviewAnimationTool(a),
+        "check_animation" => CheckAnimationTool(a),
         _ => throw new ToolError("not_found", $"tool '{tool}' does not exist in this version.", "tool", ToolNames),
     };
 
@@ -113,6 +120,7 @@ public sealed partial class ToolHost
         "edit_tileset", "define_terrain", "build_autotile", "create_object", "set_footprint", "assemble_building", "check_tiles", "set_slices",
         "create_map", "edit_tilemap", "place_object", "set_markers", "preview_map", "check_map", "create_background", "set_battle_positions", "delete_asset",
         "suggest_rig", "set_parts", "set_surface_rules", "set_has_weapon", "build_directions", "spin_sprite", "list_bodies", "create_body", "import_body", "list_pieces", "create_piece", "set_piece_anchor", "fit_piece", "preview_piece", "create_character", "check_character",
+        "list_animations", "animate", "set_motion", "adjust_pose", "set_timing", "preview_animation", "check_animation",
     ];
 
     // ---------- helpers ----------

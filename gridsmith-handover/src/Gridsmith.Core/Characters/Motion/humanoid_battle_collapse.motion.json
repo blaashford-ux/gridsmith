@@ -1,0 +1,67 @@
+{
+ "format": "motion/1",
+ "id": "humanoid_battle_collapse",
+ "animation": "battle_collapse",
+ "bodyType": "humanoid",
+ "loop": false,
+ "holdLast": true,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 120,
+    "root": [
+     0,
+     1
+    ],
+    "parts": {
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     }
+    }
+   },
+   {
+    "ms": 120,
+    "root": [
+     2,
+     -1
+    ],
+    "parts": {},
+    "rotate": -25
+   },
+   {
+    "ms": 120,
+    "root": [
+     5,
+     -3
+    ],
+    "parts": {},
+    "rotate": -55
+   },
+   {
+    "ms": 120,
+    "root": [
+     8,
+     -5
+    ],
+    "parts": {},
+    "rotate": -85
+   },
+   {
+    "ms": 120,
+    "root": [
+     9,
+     -6
+    ],
+    "parts": {},
+    "rotate": -90
+   }
+  ]
+ }
+}

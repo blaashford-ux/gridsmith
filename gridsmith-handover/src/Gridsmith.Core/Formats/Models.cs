@@ -199,4 +199,7 @@ public sealed class SpriteInfo
     public string? Rig { get; set; }
     public string? Body { get; set; }
     public List<string>? Facings { get; set; }
+    /// <summary>Hit, cast, impact and footstep frames of an animation set: tag, frame inside the tag and name. They go into the pack manifest.</summary>
+    public List<EventDef>? Events { get; set; }
 }
+public sealed class EventDef { public string Tag { get; set; } = ""; public int Frame { get; set; } public string Name { get; set; } = ""; }

@@ -1,0 +1,193 @@
+{
+ "format": "motion/1",
+ "id": "humanoid_field_walk",
+ "animation": "field_walk",
+ "bodyType": "humanoid",
+ "loop": true,
+ "referenceHeight": 32,
+ "facings": {
+  "default": [
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_right": {
+      "lift": 2
+     },
+     "arm_near_left": {
+      "swing": 1,
+      "dy": 1
+     },
+     "arm_right": {
+      "swing": -1,
+      "dy": 1
+     },
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     },
+     "hips": {
+      "dy": 1
+     }
+    },
+    "events": [
+     "footstep"
+    ]
+   },
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_left": {
+      "lift": 2
+     },
+     "arm_near_left": {
+      "swing": -1,
+      "dy": 1
+     },
+     "arm_right": {
+      "swing": 1,
+      "dy": 1
+     },
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     },
+     "hips": {
+      "dy": 1
+     }
+    },
+    "events": [
+     "footstep"
+    ]
+   },
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {}
+   }
+  ],
+  "e": [
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_left": {
+      "shear": -3
+     },
+     "leg_right": {
+      "shear": 3
+     },
+     "arm_near_left": {
+      "shear": -2,
+      "dy": 1
+     },
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     },
+     "hips": {
+      "dy": 1
+     },
+     "arm_right": {
+      "dy": 1
+     }
+    },
+    "events": [
+     "footstep"
+    ]
+   },
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_left": {
+      "dx": -1,
+      "lift": 2
+     }
+    }
+   },
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_left": {
+      "shear": 3
+     },
+     "leg_right": {
+      "shear": -3
+     },
+     "arm_near_left": {
+      "shear": 2,
+      "dy": 1
+     },
+     "head": {
+      "dy": 1
+     },
+     "torso": {
+      "dy": 1
+     },
+     "hips": {
+      "dy": 1
+     },
+     "arm_right": {
+      "dy": 1
+     }
+    },
+    "events": [
+     "footstep"
+    ]
+   },
+   {
+    "ms": 120,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "leg_right": {
+      "lift": 2
+     }
+    }
+   }
+  ]
+ },
+ "params": {
+  "amplitude": 1,
+  "stride": 1,
+  "swing": 1,
+  "bob": 1
+ }
+}

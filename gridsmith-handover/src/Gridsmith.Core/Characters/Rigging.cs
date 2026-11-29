@@ -40,14 +40,13 @@ public static class Rigging
         _ => 'T',
     };
 
-    /// <summary>Divides the figure into parts by body-type proportions, then lets small colour regions (eyes, buckles, hands) follow the part most of their neighbours are in.</summary>
-    public static (RigFile Rig, Img Map) Suggest(Document d, string bodyType, string id)
+    /// <summary>Tags every pixel of a picture with a part by body-type proportions, then lets small colour regions (eyes, buckles, hands) follow the part most of their neighbours are in.</summary>
+    public static Img AssignParts(Img art, string bodyType)
     {
-        var rig = Template(bodyType, id); var art = DocImg.Of(d); var b = art.Bounds() ?? throw new CommandException($"documentId: '{d.Id}' has no pixels to rig. Draw or convert the sprite first.");
-        var map = new Img(art.W, art.H); int bw = b.X1 - b.X0 + 1, bh = b.Y1 - b.Y0 + 1;
-        for (int y = b.Y0; y <= b.Y1; y++) for (int x = b.X0; x <= b.X1; x++)
-            if (art[x, y] is { } c) map.Set(x, y, c, Guess(bodyType, (x - b.X0 + 0.5) / bw, (y - b.Y0 + 0.5) / bh));
-        // snap small same-colour regions to their majority part
+        var b = art.Bounds(); var map = new Img(art.W, art.H); if (b == null) return map;
+        int bw = b.Value.X1 - b.Value.X0 + 1, bh = b.Value.Y1 - b.Value.Y0 + 1;
+        for (int y = b.Value.Y0; y <= b.Value.Y1; y++) for (int x = b.Value.X0; x <= b.Value.X1; x++)
+            if (art[x, y] is { } c) map.Set(x, y, c, Guess(bodyType, (x - b.Value.X0 + 0.5) / bw, (y - b.Value.Y0 + 0.5) / bh), art.MaterialAt(x, y));
         var seen = new bool[art.W * art.H];
         for (int y = 0; y < art.H; y++) for (int x = 0; x < art.W; x++)
         {
@@ -67,6 +66,14 @@ public static class Rigging
             foreach (var (cx, cy) in region) foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) { char pc = map.PartAt(cx + dx, cy + dy); if (pc != '\0' && art[cx + dx, cy + dy] != art[x, y]) votes[pc] = votes.GetValueOrDefault(pc) + 1; }
             if (votes.Count > 0) { char win = votes.OrderByDescending(v => v.Value).ThenBy(v => v.Key).First().Key; foreach (var (cx, cy) in region) map.P[cy * map.W + cx] = win; }
         }
+        return map;
+    }
+
+    /// <summary>Divides the figure into parts (see <see cref="AssignParts"/>) and returns the rig and the part map.</summary>
+    public static (RigFile Rig, Img Map) Suggest(Document d, string bodyType, string id)
+    {
+        var rig = Template(bodyType, id); var art = DocImg.Of(d); if (art.Bounds() == null) throw new CommandException($"documentId: '{d.Id}' has no pixels to rig. Draw or convert the sprite first.");
+        var map = AssignParts(art, bodyType);
         rig.Parts = rig.Parts.Where(p => map.P.Contains(p.Key[0])).ToList();
         rig.Maps = new() { ["s"] = MapRows(map) };
         return (rig, map);

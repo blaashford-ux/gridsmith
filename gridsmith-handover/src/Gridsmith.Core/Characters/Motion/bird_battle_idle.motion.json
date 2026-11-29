@@ -1,0 +1,55 @@
+{
+ "format": "motion/1",
+ "id": "bird_battle_idle",
+ "animation": "battle_idle",
+ "bodyType": "bird",
+ "loop": true,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 180,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 180,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "body": {
+      "dy": 1
+     }
+    }
+   },
+   {
+    "ms": 180,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 180,
+    "root": [
+     0,
+     0
+    ],
+    "parts": {
+     "body": {
+      "dy": 1
+     }
+    }
+   }
+  ]
+ }
+}

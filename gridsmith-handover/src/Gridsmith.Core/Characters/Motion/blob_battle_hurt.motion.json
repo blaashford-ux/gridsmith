@@ -1,0 +1,40 @@
+{
+ "format": "motion/1",
+ "id": "blob_battle_hurt",
+ "animation": "battle_hurt",
+ "bodyType": "blob",
+ "loop": false,
+ "referenceHeight": 32,
+ "params": {
+  "amplitude": 1
+ },
+ "facings": {
+  "default": [
+   {
+    "ms": 90,
+    "root": [
+     -2,
+     0
+    ],
+    "parts": {},
+    "flash": true
+   },
+   {
+    "ms": 90,
+    "root": [
+     -3,
+     0
+    ],
+    "parts": {}
+   },
+   {
+    "ms": 90,
+    "root": [
+     -1,
+     0
+    ],
+    "parts": {}
+   }
+  ]
+ }
+}
