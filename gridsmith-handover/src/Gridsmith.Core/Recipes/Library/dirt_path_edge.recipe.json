@@ -1,0 +1,20 @@
+{
+ "format": "recipe/1",
+ "id": "dirt_path_edge",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 7,
+ "name": "Dirt path edge tiles",
+ "output": {
+  "kind": "terrain16"
+ },
+ "steps": [
+  {
+   "op": "terrain_edge",
+   "material": "dirt",
+   "level": 2
+  }
+ ]
+}

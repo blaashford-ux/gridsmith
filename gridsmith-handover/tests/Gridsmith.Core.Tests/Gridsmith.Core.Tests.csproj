@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="ModelContextProtocol" />
+    <ProjectReference Include="..\..\src\Gridsmith.Core\Gridsmith.Core.csproj" />
+    <ProjectReference Include="..\..\src\Gridsmith.Ipc\Gridsmith.Ipc.csproj" />
+    <ProjectReference Include="..\..\src\Gridsmith.Mcp\Gridsmith.Mcp.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

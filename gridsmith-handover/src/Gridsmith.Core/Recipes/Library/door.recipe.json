@@ -1,0 +1,59 @@
+{
+ "format": "recipe/1",
+ "id": "door",
+ "size": [
+  16,
+  32
+ ],
+ "seed": 104,
+ "name": "Door",
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "rect",
+   "rect": [
+    2,
+    2,
+    12,
+    30
+   ],
+   "material": "wood",
+   "level": 1,
+   "id": "leaf"
+  },
+  {
+   "op": "planks",
+   "material": "wood",
+   "level": 2,
+   "plankW": 4,
+   "mask": "leaf"
+  },
+  {
+   "op": "rect",
+   "rect": [
+    11,
+    17,
+    2,
+    2
+   ],
+   "material": "metal",
+   "level": 3
+  },
+  {
+   "op": "outline"
+  }
+ ],
+ "placement": {
+  "footprint": [
+   1,
+   2
+  ],
+  "anchor": [
+   8,
+   31
+  ],
+  "sortY": 30
+ }
+}

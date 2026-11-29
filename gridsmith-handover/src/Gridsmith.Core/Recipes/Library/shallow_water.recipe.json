@@ -1,0 +1,27 @@
+{
+ "format": "recipe/1",
+ "id": "shallow_water",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 11,
+ "tileable": true,
+ "output": {
+  "kind": "tile_variants",
+  "count": 4,
+  "frames": 4,
+  "ms": 220
+ },
+ "steps": [
+  {
+   "op": "fill",
+   "material": "water",
+   "level": 2
+  },
+  {
+   "op": "water_ripples",
+   "material": "water"
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "format": "recipe/1",
+ "id": "signpost",
+ "size": [
+  16,
+  24
+ ],
+ "seed": 82,
+ "name": "Signpost",
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "rect",
+   "rect": [
+    7,
+    8,
+    2,
+    15
+   ],
+   "material": "wood",
+   "level": 1
+  },
+  {
+   "op": "rect",
+   "rect": [
+    1,
+    2,
+    14,
+    8
+   ],
+   "material": "wood",
+   "level": 3,
+   "id": "board"
+  },
+  {
+   "op": "planks",
+   "material": "wood",
+   "level": 3,
+   "plankW": 3,
+   "mask": "board"
+  },
+  {
+   "op": "outline"
+  }
+ ],
+ "placement": {
+  "footprint": [
+   1,
+   1
+  ],
+  "anchor": [
+   8,
+   23
+  ],
+  "collision": [
+   [
+    6,
+    18,
+    4,
+    5
+   ]
+  ],
+  "sortY": 22
+ }
+}

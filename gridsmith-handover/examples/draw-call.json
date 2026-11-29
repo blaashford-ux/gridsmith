@@ -1,0 +1,35 @@
+{
+ "documentId": "villager",
+ "layer": "touchup",
+ "frame": 0,
+ "ops": [
+  {
+   "op": "rows",
+   "at": [
+    5,
+    7
+   ],
+   "legend": {
+    "o": "outline.0",
+    ".": null
+   },
+   "rows": [
+    "o..o",
+    "o..o"
+   ]
+  },
+  {
+   "op": "line",
+   "from": [
+    4,
+    20
+   ],
+   "to": [
+    11,
+    20
+   ],
+   "color": "bark.1",
+   "pixelPerfect": true
+  }
+ ]
+}

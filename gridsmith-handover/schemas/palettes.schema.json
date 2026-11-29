@@ -1,0 +1,42 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "palettes.json",
+ "type": "object",
+ "required": [
+  "format",
+  "keys",
+  "swatches"
+ ],
+ "properties": {
+  "format": {
+   "const": "palettes/1"
+  },
+  "keys": {
+   "type": "object",
+   "description": "swap role to the reserved key colours used in exported sheets, dark to light",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "minItems": 1
+   }
+  },
+  "swatches": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+     },
+     "minItems": 1
+    }
+   }
+  }
+ },
+ "additionalProperties": false
+}

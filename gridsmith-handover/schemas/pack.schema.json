@@ -1,0 +1,478 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "pack.json",
+ "type": "object",
+ "required": [
+  "format",
+  "project",
+  "version",
+  "tileSize",
+  "screen",
+  "assets",
+  "palettes",
+  "characters"
+ ],
+ "properties": {
+  "format": {
+   "const": "pack/1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "tileSize": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "screen": {
+   "type": "object",
+   "required": [
+    "base",
+    "max"
+   ],
+   "properties": {
+    "base": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "max": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    }
+   },
+   "additionalProperties": false
+  },
+  "palettes": {
+   "type": "string"
+  },
+  "assets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "files"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     },
+     "type": {
+      "enum": [
+       "layer",
+       "character",
+       "mob",
+       "portrait",
+       "tileset",
+       "object",
+       "map",
+       "background",
+       "image"
+      ]
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "path",
+        "hash"
+       ],
+       "properties": {
+        "path": {
+         "type": "string"
+        },
+        "hash": {
+         "type": "string",
+         "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+       },
+       "additionalProperties": false
+      },
+      "minItems": 1
+     },
+     "slot": {
+      "enum": [
+       "body",
+       "hair",
+       "outfit",
+       "accessory",
+       "expression"
+      ]
+     },
+     "bodies": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+      }
+     },
+     "frame": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "origin": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "sheets": {
+      "type": "object",
+      "required": [],
+      "properties": {
+       "field": {
+        "type": "object",
+        "required": [
+         "image",
+         "data"
+        ],
+        "properties": {
+         "image": {
+          "type": "string"
+         },
+         "data": {
+          "type": "string"
+         },
+         "back": {
+          "type": "object",
+          "required": [
+           "image",
+           "data"
+          ],
+          "properties": {
+           "image": {
+            "type": "string"
+           },
+           "data": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         },
+         "mask": {
+          "type": "object",
+          "required": [
+           "image",
+           "data"
+          ],
+          "properties": {
+           "image": {
+            "type": "string"
+           },
+           "data": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "additionalProperties": false
+       },
+       "tool": {
+        "type": "object",
+        "required": [
+         "image",
+         "data"
+        ],
+        "properties": {
+         "image": {
+          "type": "string"
+         },
+         "data": {
+          "type": "string"
+         },
+         "back": {
+          "type": "object",
+          "required": [
+           "image",
+           "data"
+          ],
+          "properties": {
+           "image": {
+            "type": "string"
+           },
+           "data": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         },
+         "mask": {
+          "type": "object",
+          "required": [
+           "image",
+           "data"
+          ],
+          "properties": {
+           "image": {
+            "type": "string"
+           },
+           "data": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "additionalProperties": false
+       },
+       "battle": {
+        "type": "object",
+        "required": [
+         "image",
+         "data"
+        ],
+        "properties": {
+         "image": {
+          "type": "string"
+         },
+         "data": {
+          "type": "string"
+         },
+         "back": {
+          "type": "object",
+          "required": [
+           "image",
+           "data"
+          ],
+          "properties": {
+           "image": {
+            "type": "string"
+           },
+           "data": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         },
+         "mask": {
+          "type": "object",
+          "required": [
+           "image",
+           "data"
+          ],
+          "properties": {
+           "image": {
+            "type": "string"
+           },
+           "data": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     "backOrder": {
+      "type": "object",
+      "additionalProperties": {
+       "enum": [
+        "behind",
+        "front"
+       ]
+      }
+     },
+     "swapRoles": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+      }
+     },
+     "hides": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "tag",
+        "frame",
+        "name"
+       ],
+       "properties": {
+        "tag": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "frame": {
+         "type": "integer"
+        },
+        "name": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "footprint": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "collision": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "minItems": 4,
+       "maxItems": 4
+      }
+     },
+     "sortY": {
+      "type": "integer"
+     },
+     "markers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "name",
+        "at"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "at": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "background": {
+      "type": "object",
+      "required": [],
+      "properties": {
+       "positions": {
+        "type": "object"
+       },
+       "layers": {
+        "type": "array",
+        "items": {
+         "type": "object"
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "characters": {
+   "type": "object",
+   "required": [
+    "drawOrder",
+    "rules"
+   ],
+   "properties": {
+    "drawOrder": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "rules": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "bodies",
+       "slots"
+      ],
+      "properties": {
+       "bodies": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number"
+        }
+       },
+       "slots": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "id",
+           "weight"
+          ],
+          "properties": {
+           "id": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "weight": {
+            "type": "number"
+           }
+          },
+          "additionalProperties": false
+         }
+        }
+       },
+       "swatches": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "additionalProperties": false
+}

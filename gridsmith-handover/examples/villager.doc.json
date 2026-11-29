@@ -1,0 +1,80 @@
+{
+ "format": "document/1",
+ "id": "villager",
+ "kind": "sprite",
+ "size": [
+  16,
+  32
+ ],
+ "palette": [
+  "outline.0",
+  "bark.1",
+  "dirt.3",
+  "water.1"
+ ],
+ "layers": [
+  {
+   "id": "photo",
+   "type": "conversion",
+   "conversion": {
+    "source": "sources/villager.png",
+    "grid": {
+     "originX": 12.0,
+     "originY": 4.0,
+     "cellW": 18.5,
+     "cellH": 18.5,
+     "cols": 16,
+     "rows": 32
+    },
+    "sampling": "average",
+    "linearLight": true,
+    "alphaThreshold": 0.5,
+    "quantize": {
+     "mode": "theme",
+     "dither": "none"
+    },
+    "overrides": [
+     {
+      "x": 6,
+      "y": 7,
+      "color": "outline.0"
+     },
+     {
+      "x": 0,
+      "y": 0,
+      "color": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "touchup",
+   "type": "pixel"
+  }
+ ],
+ "frames": [
+  {
+   "ms": 200
+  }
+ ],
+ "cels": [
+  {
+   "layer": "touchup",
+   "frame": 0,
+   "image": "villager/touchup_0.png"
+  }
+ ],
+ "tags": [
+  {
+   "name": "field_idle_s",
+   "from": 0,
+   "to": 0
+  }
+ ],
+ "sprite": {
+  "hasWeapon": false,
+  "facings": [
+   "s"
+  ]
+ }
+}

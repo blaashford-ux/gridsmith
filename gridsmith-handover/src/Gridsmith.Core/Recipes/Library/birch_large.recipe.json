@@ -1,0 +1,86 @@
+{
+ "format": "recipe/1",
+ "id": "birch_large",
+ "size": [
+  40,
+  60
+ ],
+ "seed": 31,
+ "name": "Large birch",
+ "params": {
+  "variety": {
+   "type": "number",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "label": "Variety"
+  }
+ },
+ "output": {
+  "kind": "tile_variants",
+  "count": 3
+ },
+ "steps": [
+  {
+   "op": "trunk",
+   "material": "stone",
+   "cx": 20,
+   "top": 34,
+   "bottom": 57,
+   "width": 5,
+   "id": "bark"
+  },
+  {
+   "op": "grain",
+   "material": "stone",
+   "level": 0,
+   "density": 0.25,
+   "length": 2,
+   "mask": "bark"
+  },
+  {
+   "op": "leaf_clumps",
+   "into": "canopy",
+   "material": "grass",
+   "scale": 0.85,
+   "cy": 20,
+   "baseLevel": 1,
+   "variety": "$variety"
+  },
+  {
+   "op": "leaf_dapple",
+   "into": "canopy",
+   "material": "grass",
+   "count": 40
+  },
+  {
+   "op": "outline",
+   "into": "canopy",
+   "material": "grass",
+   "level": 0
+  },
+  {
+   "op": "outline",
+   "all": true
+  }
+ ],
+ "placement": {
+  "footprint": [
+   3,
+   4
+  ],
+  "anchor": [
+   20,
+   57
+  ],
+  "collision": [
+   [
+    17,
+    50,
+    6,
+    7
+   ]
+  ],
+  "sortY": 56
+ }
+}

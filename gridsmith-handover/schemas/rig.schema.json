@@ -1,0 +1,97 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "<id>.rig.json",
+ "type": "object",
+ "required": [
+  "format",
+  "id",
+  "bodyType",
+  "parts",
+  "anchors"
+ ],
+ "properties": {
+  "format": {
+   "const": "rig/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "bodyType": {
+   "enum": [
+    "humanoid",
+    "quadruped",
+    "bird",
+    "blob",
+    "object"
+   ]
+  },
+  "parts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "key"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     },
+     "key": {
+      "type": "string",
+      "maxLength": 1,
+      "description": "character used in part maps"
+     },
+     "parent": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "pivot": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "order": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer"
+      }
+     },
+     "fillHidden": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "anchors": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "description": "facing to point",
+    "additionalProperties": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    }
+   }
+  }
+ },
+ "additionalProperties": false
+}

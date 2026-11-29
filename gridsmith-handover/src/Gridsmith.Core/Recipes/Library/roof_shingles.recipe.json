@@ -1,0 +1,23 @@
+{
+ "format": "recipe/1",
+ "id": "roof_shingles",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 103,
+ "tileable": true,
+ "output": {
+  "kind": "tile_variants",
+  "count": 2
+ },
+ "steps": [
+  {
+   "op": "shingles",
+   "material": "dirt",
+   "level": 2,
+   "shingleW": 4,
+   "shingleH": 3
+  }
+ ]
+}

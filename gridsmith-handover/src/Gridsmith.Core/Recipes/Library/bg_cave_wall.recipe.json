@@ -1,0 +1,28 @@
+{
+ "format": "recipe/1",
+ "id": "bg_cave_wall",
+ "size": [
+  640,
+  360
+ ],
+ "seed": 8,
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "fill",
+   "material": "stone",
+   "level": 1
+  },
+  {
+   "op": "noise",
+   "type": "value",
+   "scale": 24,
+   "material": "stone",
+   "min": 0,
+   "max": 2
+  }
+ ],
+ "name": "Cave wall"
+}

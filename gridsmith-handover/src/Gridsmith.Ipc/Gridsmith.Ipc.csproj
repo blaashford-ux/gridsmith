@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Gridsmith.Core\Gridsmith.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,78 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "theme.json",
+ "type": "object",
+ "required": [
+  "format",
+  "id",
+  "name",
+  "colorSpace",
+  "colors",
+  "ramps"
+ ],
+ "properties": {
+  "format": {
+   "const": "theme/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "name": {
+   "type": "string"
+  },
+  "colorSpace": {
+   "enum": [
+    "rgb24",
+    "rgb15",
+    "rgb9",
+    "fixed"
+   ]
+  },
+  "credit": {
+   "type": "string"
+  },
+  "colors": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "hex"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     },
+     "hex": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+     },
+     "locked": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "minItems": 1
+  },
+  "ramps": {
+   "type": "object",
+   "description": "material name to colour ids, dark to light",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+    },
+    "minItems": 1
+   }
+  },
+  "outline": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  }
+ },
+ "additionalProperties": false
+}

@@ -1,0 +1,134 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "<id>.motion.json",
+ "type": "object",
+ "required": [
+  "format",
+  "id",
+  "animation",
+  "bodyType",
+  "loop",
+  "facings"
+ ],
+ "properties": {
+  "format": {
+   "const": "motion/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "animation": {
+   "enum": [
+    "field_idle",
+    "field_walk",
+    "tool_use",
+    "mob_move",
+    "battle_idle",
+    "battle_attack",
+    "battle_skill",
+    "battle_defend",
+    "battle_hurt",
+    "battle_collapse"
+   ]
+  },
+  "bodyType": {
+   "type": "string"
+  },
+  "loop": {
+   "type": "boolean"
+  },
+  "holdLast": {
+   "type": "boolean"
+  },
+  "referenceHeight": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "params": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number"
+   }
+  },
+  "facings": {
+   "type": "object",
+   "description": "facing (or 'default') to frame list",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "ms",
+      "parts"
+     ],
+     "properties": {
+      "ms": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "root": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "parts": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "required": [],
+        "properties": {
+         "dx": {
+          "type": "number"
+         },
+         "dy": {
+          "type": "number"
+         },
+         "rotate": {
+          "type": "number"
+         },
+         "shear": {
+          "type": "number"
+         },
+         "lift": {
+          "type": "integer"
+         },
+         "swing": {
+          "type": "integer"
+         },
+         "order": {
+          "type": "integer"
+         },
+         "swap": {
+          "type": "string"
+         },
+         "hide": {
+          "type": "boolean"
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "events": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "hit",
+         "cast",
+         "impact",
+         "footstep"
+        ]
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "minItems": 1
+   }
+  }
+ },
+ "additionalProperties": false
+}

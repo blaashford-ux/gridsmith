@@ -1,0 +1,74 @@
+{
+ "format": "recipe/1",
+ "id": "stump",
+ "size": [
+  14,
+  14
+ ],
+ "seed": 51,
+ "name": "Stump",
+ "output": {
+  "kind": "tile_variants",
+  "count": 2
+ },
+ "steps": [
+  {
+   "op": "log_body",
+   "id": "bark",
+   "material": "bark",
+   "rect": [
+    1,
+    6,
+    12,
+    7
+   ]
+  },
+  {
+   "op": "ring_end",
+   "id": "top",
+   "material": "wood",
+   "rect": [
+    1,
+    2,
+    12,
+    8
+   ]
+  },
+  {
+   "op": "speckle",
+   "material": "bark",
+   "level": 0,
+   "count": 5,
+   "mask": "bark"
+  },
+  {
+   "op": "speckle",
+   "material": "wood",
+   "level": 1,
+   "count": 4,
+   "mask": "top"
+  },
+  {
+   "op": "outline"
+  }
+ ],
+ "placement": {
+  "footprint": [
+   1,
+   1
+  ],
+  "anchor": [
+   7,
+   13
+  ],
+  "collision": [
+   [
+    1,
+    6,
+    12,
+    7
+   ]
+  ],
+  "sortY": 12
+ }
+}

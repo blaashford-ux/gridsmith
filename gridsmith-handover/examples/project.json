@@ -1,0 +1,45 @@
+{
+ "format": "project/1",
+ "id": "demo",
+ "name": "Demo project",
+ "tile": {
+  "size": 16
+ },
+ "character": {
+  "size": [
+   16,
+   32
+  ],
+  "frame": [
+   48,
+   48
+  ],
+  "anchor": [
+   24,
+   48
+  ]
+ },
+ "portrait": {
+  "size": [
+   96,
+   96
+  ]
+ },
+ "screen": {
+  "base": [
+   480,
+   270
+  ],
+  "max": [
+   640,
+   360
+  ]
+ },
+ "profile": {
+  "id": "free",
+  "enforce": "warn"
+ },
+ "theme": "forest-test.theme.json",
+ "gameFolder": null,
+ "autoPublish": false
+}

@@ -1,0 +1,371 @@
+{
+ "format": "theme/1",
+ "id": "resurrect64",
+ "name": "Resurrect 64",
+ "colorSpace": "fixed",
+ "credit": "Palette by Kerrie Lake.",
+ "colors": [
+  {
+   "id": "resurrect64.00",
+   "hex": "#2e222f"
+  },
+  {
+   "id": "resurrect64.01",
+   "hex": "#3e3546"
+  },
+  {
+   "id": "resurrect64.02",
+   "hex": "#625565"
+  },
+  {
+   "id": "resurrect64.03",
+   "hex": "#966c6c"
+  },
+  {
+   "id": "resurrect64.04",
+   "hex": "#ab947a"
+  },
+  {
+   "id": "resurrect64.05",
+   "hex": "#694f62"
+  },
+  {
+   "id": "resurrect64.06",
+   "hex": "#7f708a"
+  },
+  {
+   "id": "resurrect64.07",
+   "hex": "#9babb2"
+  },
+  {
+   "id": "resurrect64.08",
+   "hex": "#c7dcd0"
+  },
+  {
+   "id": "resurrect64.09",
+   "hex": "#ffffff"
+  },
+  {
+   "id": "resurrect64.10",
+   "hex": "#6e2727"
+  },
+  {
+   "id": "resurrect64.11",
+   "hex": "#b33831"
+  },
+  {
+   "id": "resurrect64.12",
+   "hex": "#ea4f36"
+  },
+  {
+   "id": "resurrect64.13",
+   "hex": "#f57d4a"
+  },
+  {
+   "id": "resurrect64.14",
+   "hex": "#ae2334"
+  },
+  {
+   "id": "resurrect64.15",
+   "hex": "#e83b3b"
+  },
+  {
+   "id": "resurrect64.16",
+   "hex": "#fb6b1d"
+  },
+  {
+   "id": "resurrect64.17",
+   "hex": "#f79617"
+  },
+  {
+   "id": "resurrect64.18",
+   "hex": "#f9c22b"
+  },
+  {
+   "id": "resurrect64.19",
+   "hex": "#7a3045"
+  },
+  {
+   "id": "resurrect64.20",
+   "hex": "#9e4539"
+  },
+  {
+   "id": "resurrect64.21",
+   "hex": "#cd683d"
+  },
+  {
+   "id": "resurrect64.22",
+   "hex": "#e6904e"
+  },
+  {
+   "id": "resurrect64.23",
+   "hex": "#fbb954"
+  },
+  {
+   "id": "resurrect64.24",
+   "hex": "#4c3e24"
+  },
+  {
+   "id": "resurrect64.25",
+   "hex": "#676633"
+  },
+  {
+   "id": "resurrect64.26",
+   "hex": "#a2a947"
+  },
+  {
+   "id": "resurrect64.27",
+   "hex": "#d5e04b"
+  },
+  {
+   "id": "resurrect64.28",
+   "hex": "#fbff86"
+  },
+  {
+   "id": "resurrect64.29",
+   "hex": "#165a4c"
+  },
+  {
+   "id": "resurrect64.30",
+   "hex": "#239063"
+  },
+  {
+   "id": "resurrect64.31",
+   "hex": "#1ebc73"
+  },
+  {
+   "id": "resurrect64.32",
+   "hex": "#91db69"
+  },
+  {
+   "id": "resurrect64.33",
+   "hex": "#cddf6c"
+  },
+  {
+   "id": "resurrect64.34",
+   "hex": "#313638"
+  },
+  {
+   "id": "resurrect64.35",
+   "hex": "#374e4a"
+  },
+  {
+   "id": "resurrect64.36",
+   "hex": "#547e64"
+  },
+  {
+   "id": "resurrect64.37",
+   "hex": "#92a984"
+  },
+  {
+   "id": "resurrect64.38",
+   "hex": "#b2ba90"
+  },
+  {
+   "id": "resurrect64.39",
+   "hex": "#0b5e65"
+  },
+  {
+   "id": "resurrect64.40",
+   "hex": "#0b8a8f"
+  },
+  {
+   "id": "resurrect64.41",
+   "hex": "#0eaf9b"
+  },
+  {
+   "id": "resurrect64.42",
+   "hex": "#30e1b9"
+  },
+  {
+   "id": "resurrect64.43",
+   "hex": "#8ff8e2"
+  },
+  {
+   "id": "resurrect64.44",
+   "hex": "#323353"
+  },
+  {
+   "id": "resurrect64.45",
+   "hex": "#484a77"
+  },
+  {
+   "id": "resurrect64.46",
+   "hex": "#4d65b4"
+  },
+  {
+   "id": "resurrect64.47",
+   "hex": "#4d9be6"
+  },
+  {
+   "id": "resurrect64.48",
+   "hex": "#8fd3ff"
+  },
+  {
+   "id": "resurrect64.49",
+   "hex": "#45293f"
+  },
+  {
+   "id": "resurrect64.50",
+   "hex": "#6b3e75"
+  },
+  {
+   "id": "resurrect64.51",
+   "hex": "#905ea9"
+  },
+  {
+   "id": "resurrect64.52",
+   "hex": "#a884f3"
+  },
+  {
+   "id": "resurrect64.53",
+   "hex": "#eaaded"
+  },
+  {
+   "id": "resurrect64.54",
+   "hex": "#753c54"
+  },
+  {
+   "id": "resurrect64.55",
+   "hex": "#a24b6f"
+  },
+  {
+   "id": "resurrect64.56",
+   "hex": "#cf657f"
+  },
+  {
+   "id": "resurrect64.57",
+   "hex": "#ed8099"
+  },
+  {
+   "id": "resurrect64.58",
+   "hex": "#831c5d"
+  },
+  {
+   "id": "resurrect64.59",
+   "hex": "#c32454"
+  },
+  {
+   "id": "resurrect64.60",
+   "hex": "#f04f78"
+  },
+  {
+   "id": "resurrect64.61",
+   "hex": "#f68181"
+  },
+  {
+   "id": "resurrect64.62",
+   "hex": "#fca790"
+  },
+  {
+   "id": "resurrect64.63",
+   "hex": "#fdcbb0"
+  }
+ ],
+ "ramps": {
+  "outline": [
+   "resurrect64.00"
+  ],
+  "grass": [
+   "resurrect64.29",
+   "resurrect64.30",
+   "resurrect64.31",
+   "resurrect64.32"
+  ],
+  "foliage": [
+   "resurrect64.29",
+   "resurrect64.30",
+   "resurrect64.36",
+   "resurrect64.32",
+   "resurrect64.33"
+  ],
+  "pine": [
+   "resurrect64.34",
+   "resurrect64.35",
+   "resurrect64.29",
+   "resurrect64.36"
+  ],
+  "bark": [
+   "resurrect64.49",
+   "resurrect64.10",
+   "resurrect64.20",
+   "resurrect64.21"
+  ],
+  "dirt": [
+   "resurrect64.24",
+   "resurrect64.05",
+   "resurrect64.03",
+   "resurrect64.04",
+   "resurrect64.08"
+  ],
+  "water": [
+   "resurrect64.45",
+   "resurrect64.46",
+   "resurrect64.47",
+   "resurrect64.48",
+   "resurrect64.09"
+  ],
+  "stone": [
+   "resurrect64.01",
+   "resurrect64.02",
+   "resurrect64.06",
+   "resurrect64.07",
+   "resurrect64.08"
+  ],
+  "wood": [
+   "resurrect64.24",
+   "resurrect64.20",
+   "resurrect64.21",
+   "resurrect64.22",
+   "resurrect64.23"
+  ],
+  "metal": [
+   "resurrect64.01",
+   "resurrect64.02",
+   "resurrect64.07",
+   "resurrect64.08",
+   "resurrect64.09"
+  ],
+  "cloth": [
+   "resurrect64.45",
+   "resurrect64.06",
+   "resurrect64.07"
+  ],
+  "skin": [
+   "resurrect64.03",
+   "resurrect64.22",
+   "resurrect64.63"
+  ],
+  "hair": [
+   "resurrect64.00",
+   "resurrect64.24",
+   "resurrect64.20",
+   "resurrect64.22"
+  ],
+  "red": [
+   "resurrect64.19",
+   "resurrect64.59",
+   "resurrect64.12"
+  ],
+  "yellow": [
+   "resurrect64.22",
+   "resurrect64.18",
+   "resurrect64.28"
+  ],
+  "white": [
+   "resurrect64.08",
+   "resurrect64.09"
+  ],
+  "purple": [
+   "resurrect64.50",
+   "resurrect64.51",
+   "resurrect64.52"
+  ],
+  "pink": [
+   "resurrect64.55",
+   "resurrect64.57",
+   "resurrect64.53"
+  ]
+ },
+ "outline": "resurrect64.00"
+}

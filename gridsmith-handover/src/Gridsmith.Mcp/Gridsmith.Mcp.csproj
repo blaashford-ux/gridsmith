@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>gridsmith-mcp</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <ProjectReference Include="..\Gridsmith.Core\Gridsmith.Core.csproj" />
+    <ProjectReference Include="..\Gridsmith.Ipc\Gridsmith.Ipc.csproj" />
+    <EmbeddedResource Include="..\..\docs\recipes.md" LogicalName="docs/recipes.md" />
+    <EmbeddedResource Include="..\..\schemas\recipe.schema.json" LogicalName="schemas/recipe.schema.json" />
+    <EmbeddedResource Include="..\..\schemas\draw-ops.schema.json" LogicalName="schemas/draw-ops.schema.json" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,62 @@
+{
+ "format": "recipe/1",
+ "id": "bg_village_row",
+ "size": [
+  640,
+  360
+ ],
+ "seed": 7,
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "rect",
+   "rect": [
+    40,
+    230,
+    90,
+    70
+   ],
+   "material": "wood",
+   "level": 2
+  },
+  {
+   "op": "rect",
+   "rect": [
+    180,
+    230,
+    110,
+    70
+   ],
+   "material": "wood",
+   "level": 2
+  },
+  {
+   "op": "rect",
+   "rect": [
+    350,
+    230,
+    100,
+    70
+   ],
+   "material": "wood",
+   "level": 2
+  },
+  {
+   "op": "rect",
+   "rect": [
+    500,
+    230,
+    90,
+    70
+   ],
+   "material": "wood",
+   "level": 2
+  },
+  {
+   "op": "outline"
+  }
+ ],
+ "name": "Village rooftops"
+}

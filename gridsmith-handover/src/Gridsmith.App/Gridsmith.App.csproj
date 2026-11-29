@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>Gridsmith</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <ProjectReference Include="..\Gridsmith.Core\Gridsmith.Core.csproj" />
+    <ProjectReference Include="..\Gridsmith.Ipc\Gridsmith.Ipc.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- used by the app's own start-up self-check -->
+    <None Include="..\..\examples\forest.blueprint.json" Link="selftest.blueprint.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The Claude connector (.mcpb) needs a self-contained copy of the MCP server (it must run with no .NET installed). Built once next to the app. -->
+  <Target Name="PublishMcpServer" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT' And !Exists('$(OutDir)mcp-server\gridsmith-mcp.exe')">
+    <Exec Command="dotnet publish &quot;$(MSBuildThisFileDirectory)..\Gridsmith.Mcp\Gridsmith.Mcp.csproj&quot; -c $(Configuration) -r win-x64 --self-contained true -o &quot;$(OutDir)mcp-server&quot;" />
+  </Target>
+</Project>

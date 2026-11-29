@@ -1,0 +1,52 @@
+{
+ "format": "recipe/1",
+ "id": "pine_large",
+ "size": [
+  36,
+  60
+ ],
+ "seed": 21,
+ "name": "Large pine",
+ "output": {
+  "kind": "tile_variants",
+  "count": 3
+ },
+ "steps": [
+  {
+   "op": "trunk",
+   "material": "bark",
+   "cx": 18,
+   "top": 46,
+   "bottom": 57,
+   "width": 6
+  },
+  {
+   "op": "conifer_tiers",
+   "material": "pine",
+   "tiers": 5
+  },
+  {
+   "op": "outline",
+   "all": true
+  }
+ ],
+ "placement": {
+  "footprint": [
+   2,
+   4
+  ],
+  "anchor": [
+   18,
+   57
+  ],
+  "collision": [
+   [
+    14,
+    50,
+    8,
+    7
+   ]
+  ],
+  "sortY": 56
+ }
+}

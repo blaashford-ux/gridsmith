@@ -1,0 +1,348 @@
+{
+ "format": "blueprint/1",
+ "id": "outdoor_forest",
+ "name": "Outdoor forest",
+ "tileSize": 16,
+ "materials": [
+  "grass",
+  "foliage",
+  "pine",
+  "bark",
+  "dirt",
+  "water",
+  "stone",
+  "wood",
+  "metal",
+  "outline"
+ ],
+ "style": {
+  "light": "top_left",
+  "outline": "dark",
+  "shadeSteps": 4,
+  "detail": "medium"
+ },
+ "groups": [
+  {
+   "id": "ground",
+   "items": [
+    {
+     "id": "grass",
+     "kind": "terrain",
+     "variants": 4,
+     "recipe": "grass"
+    },
+    {
+     "id": "forest_floor",
+     "kind": "terrain",
+     "variants": 4,
+     "over": [
+      "grass"
+     ]
+    },
+    {
+     "id": "dirt_path",
+     "kind": "terrain",
+     "variants": 4,
+     "over": [
+      "grass",
+      "forest_floor"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "water",
+   "items": [
+    {
+     "id": "shallow_water",
+     "kind": "terrain",
+     "frames": 4,
+     "variants": 4,
+     "over": [
+      "grass",
+      "forest_floor",
+      "dirt_path"
+     ],
+     "collision": "full"
+    },
+    {
+     "id": "deep_water",
+     "kind": "terrain",
+     "frames": 4,
+     "over": [
+      "shallow_water"
+     ],
+     "collision": "full"
+    },
+    {
+     "id": "bridge",
+     "kind": "object",
+     "size": [
+      48,
+      32
+     ],
+     "collision": "custom"
+    },
+    {
+     "id": "stepping_stones",
+     "kind": "tile",
+     "variants": 3
+    }
+   ]
+  },
+  {
+   "id": "height",
+   "items": [
+    {
+     "id": "cliff",
+     "kind": "cliff",
+     "notes": "tops, faces, inner and outer corners",
+     "collision": "full"
+    },
+    {
+     "id": "steps",
+     "kind": "tile",
+     "variants": 2
+    }
+   ]
+  },
+  {
+   "id": "trees",
+   "items": [
+    {
+     "id": "oak_large",
+     "kind": "object",
+     "size": [
+      48,
+      64
+     ],
+     "variants": 3,
+     "collision": "base"
+    },
+    {
+     "id": "oak_small",
+     "kind": "object",
+     "size": [
+      32,
+      40
+     ],
+     "variants": 3,
+     "collision": "base"
+    },
+    {
+     "id": "pine_large",
+     "kind": "object",
+     "size": [
+      48,
+      64
+     ],
+     "variants": 3,
+     "collision": "base"
+    },
+    {
+     "id": "pine_small",
+     "kind": "object",
+     "size": [
+      32,
+      40
+     ],
+     "variants": 3,
+     "collision": "base"
+    },
+    {
+     "id": "birch_large",
+     "kind": "object",
+     "size": [
+      48,
+      64
+     ],
+     "variants": 3,
+     "collision": "base"
+    },
+    {
+     "id": "birch_small",
+     "kind": "object",
+     "size": [
+      32,
+      40
+     ],
+     "variants": 3,
+     "collision": "base"
+    },
+    {
+     "id": "canopy_border",
+     "kind": "canopy",
+     "notes": "joins to itself and to forest edges",
+     "collision": "full"
+    },
+    {
+     "id": "stump",
+     "kind": "object",
+     "size": [
+      16,
+      16
+     ],
+     "collision": "base"
+    },
+    {
+     "id": "fallen_log",
+     "kind": "object",
+     "size": [
+      32,
+      16
+     ],
+     "collision": "full"
+    }
+   ]
+  },
+  {
+   "id": "rocks",
+   "items": [
+    {
+     "id": "rock_small",
+     "kind": "object",
+     "size": [
+      16,
+      16
+     ],
+     "variants": 3,
+     "collision": "full"
+    },
+    {
+     "id": "rock_medium",
+     "kind": "object",
+     "size": [
+      24,
+      20
+     ],
+     "variants": 3,
+     "collision": "full"
+    },
+    {
+     "id": "rock_large",
+     "kind": "object",
+     "size": [
+      32,
+      28
+     ],
+     "variants": 3,
+     "collision": "base",
+     "recipe": "rock_large"
+    }
+   ]
+  },
+  {
+   "id": "plants",
+   "items": [
+    {
+     "id": "bush",
+     "kind": "object",
+     "size": [
+      24,
+      20
+     ],
+     "variants": 3,
+     "collision": "base"
+    },
+    {
+     "id": "bush_berry",
+     "kind": "object",
+     "size": [
+      24,
+      20
+     ],
+     "variants": 2,
+     "collision": "base"
+    },
+    {
+     "id": "tall_grass",
+     "kind": "object",
+     "variants": 2,
+     "collision": "none"
+    },
+    {
+     "id": "flowers",
+     "kind": "object",
+     "variants": 4,
+     "collision": "none"
+    },
+    {
+     "id": "fern",
+     "kind": "object",
+     "variants": 2,
+     "collision": "none"
+    },
+    {
+     "id": "mushrooms",
+     "kind": "object",
+     "variants": 2,
+     "collision": "none"
+    },
+    {
+     "id": "reeds",
+     "kind": "object",
+     "variants": 2,
+     "collision": "none"
+    },
+    {
+     "id": "lily_pads",
+     "kind": "object",
+     "variants": 3,
+     "collision": "none"
+    }
+   ]
+  },
+  {
+   "id": "props",
+   "items": [
+    {
+     "id": "fence",
+     "kind": "object",
+     "notes": "posts and rails that join",
+     "collision": "full"
+    },
+    {
+     "id": "signpost",
+     "kind": "object",
+     "size": [
+      16,
+      24
+     ],
+     "collision": "base"
+    },
+    {
+     "id": "campfire",
+     "kind": "animated_object",
+     "size": [
+      16,
+      24
+     ],
+     "frames": 4,
+     "collision": "base"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  "missing_items",
+  "seams",
+  "edge_continuity",
+  "off_theme_colors",
+  "missing_collision",
+  "repetition",
+  "material_contrast"
+ ],
+ "sampleMap": {
+  "size": [
+   30,
+   17
+  ],
+  "seed": 4,
+  "features": [
+   "path",
+   "pond",
+   "forest_border",
+   "clearing"
+  ]
+ }
+}

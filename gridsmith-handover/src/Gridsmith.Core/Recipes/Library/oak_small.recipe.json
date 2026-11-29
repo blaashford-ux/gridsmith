@@ -1,0 +1,76 @@
+{
+ "format": "recipe/1",
+ "id": "oak_small",
+ "size": [
+  32,
+  40
+ ],
+ "seed": 12,
+ "name": "Small oak",
+ "params": {
+  "variety": {
+   "type": "number",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "label": "Variety"
+  }
+ },
+ "output": {
+  "kind": "tile_variants",
+  "count": 3
+ },
+ "steps": [
+  {
+   "op": "trunk",
+   "material": "bark",
+   "cx": 16,
+   "top": 22,
+   "bottom": 37,
+   "width": 6
+  },
+  {
+   "op": "leaf_clumps",
+   "into": "canopy",
+   "material": "foliage",
+   "scale": 0.62,
+   "cy": 14,
+   "variety": "$variety"
+  },
+  {
+   "op": "leaf_dapple",
+   "into": "canopy",
+   "material": "foliage",
+   "count": 24
+  },
+  {
+   "op": "outline",
+   "into": "canopy",
+   "material": "foliage",
+   "level": 0
+  },
+  {
+   "op": "outline",
+   "all": true
+  }
+ ],
+ "placement": {
+  "footprint": [
+   2,
+   3
+  ],
+  "anchor": [
+   16,
+   37
+  ],
+  "collision": [
+   [
+    12,
+    30,
+    8,
+    7
+   ]
+  ],
+  "sortY": 36
+ }
+}

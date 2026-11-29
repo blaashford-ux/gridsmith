@@ -1,0 +1,19 @@
+{
+ "format": "recipe/1",
+ "id": "forest_floor_edge",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 10,
+ "output": {
+  "kind": "terrain16"
+ },
+ "steps": [
+  {
+   "op": "terrain_edge",
+   "material": "dirt",
+   "level": 1
+  }
+ ]
+}

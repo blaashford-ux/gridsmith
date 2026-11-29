@@ -1,0 +1,61 @@
+{
+ "format": "recipe/1",
+ "id": "stepping_stones",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 94,
+ "name": "Stepping stones",
+ "output": {
+  "kind": "tile_variants",
+  "count": 3
+ },
+ "steps": [
+  {
+   "op": "blob",
+   "id": "a",
+   "rect": [
+    1,
+    2,
+    8,
+    6
+   ],
+   "sides": 8,
+   "jitter": 0.25,
+   "material": "stone",
+   "level": 3
+  },
+  {
+   "op": "blob",
+   "id": "b",
+   "rect": [
+    7,
+    8,
+    8,
+    6
+   ],
+   "sides": 8,
+   "jitter": 0.25,
+   "material": "stone",
+   "level": 2
+  },
+  {
+   "op": "speckle",
+   "material": "stone",
+   "level": 1,
+   "count": 6,
+   "mask": "a"
+  },
+  {
+   "op": "speckle",
+   "material": "stone",
+   "level": 4,
+   "count": 4,
+   "mask": "b"
+  },
+  {
+   "op": "outline"
+  }
+ ]
+}

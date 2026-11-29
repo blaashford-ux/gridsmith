@@ -1,0 +1,88 @@
+{
+ "format": "recipe/1",
+ "id": "bg_sky_day",
+ "size": [
+  640,
+  360
+ ],
+ "seed": 1,
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "dither_gradient",
+   "rect": [
+    0,
+    0,
+    640,
+    360
+   ],
+   "material": "water",
+   "from": 2,
+   "to": 3,
+   "direction": "down"
+  },
+  {
+   "op": "ellipse",
+   "rect": [
+    60,
+    40,
+    110,
+    28
+   ],
+   "material": "stone",
+   "level": 4
+  },
+  {
+   "op": "ellipse",
+   "rect": [
+    80,
+    30,
+    70,
+    24
+   ],
+   "material": "stone",
+   "level": 4
+  },
+  {
+   "op": "ellipse",
+   "rect": [
+    330,
+    70,
+    130,
+    30
+   ],
+   "material": "stone",
+   "level": 4
+  },
+  {
+   "op": "ellipse",
+   "rect": [
+    360,
+    58,
+    80,
+    26
+   ],
+   "material": "stone",
+   "level": 4
+  },
+  {
+   "op": "ellipse",
+   "rect": [
+    520,
+    30,
+    90,
+    24
+   ],
+   "material": "stone",
+   "level": 4
+  },
+  {
+   "op": "outline",
+   "material": "stone",
+   "level": 3
+  }
+ ],
+ "name": "Daytime sky"
+}

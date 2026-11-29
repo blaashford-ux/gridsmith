@@ -1,0 +1,68 @@
+{
+ "format": "recipe/1",
+ "id": "window",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 105,
+ "name": "Window",
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "rect",
+   "rect": [
+    2,
+    2,
+    12,
+    12
+   ],
+   "material": "wood",
+   "level": 1
+  },
+  {
+   "op": "rect",
+   "rect": [
+    4,
+    4,
+    8,
+    8
+   ],
+   "material": "water",
+   "level": 3
+  },
+  {
+   "op": "line",
+   "from": [
+    8,
+    4
+   ],
+   "to": [
+    8,
+    11
+   ],
+   "material": "wood",
+   "level": 1,
+   "width": 1
+  },
+  {
+   "op": "line",
+   "from": [
+    4,
+    8
+   ],
+   "to": [
+    11,
+    8
+   ],
+   "material": "wood",
+   "level": 1,
+   "width": 1
+  },
+  {
+   "op": "outline"
+  }
+ ]
+}

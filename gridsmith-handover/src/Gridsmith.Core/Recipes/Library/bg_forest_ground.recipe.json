@@ -1,0 +1,57 @@
+{
+ "format": "recipe/1",
+ "id": "bg_forest_ground",
+ "size": [
+  640,
+  360
+ ],
+ "seed": 5,
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    296,
+    640,
+    64
+   ],
+   "material": "grass",
+   "level": 2
+  },
+  {
+   "op": "dither_gradient",
+   "rect": [
+    0,
+    296,
+    640,
+    64
+   ],
+   "material": "grass",
+   "from": 1,
+   "to": 3,
+   "direction": "down"
+  },
+  {
+   "op": "ellipse",
+   "rect": [
+    110,
+    322,
+    420,
+    36
+   ],
+   "material": "dirt",
+   "level": 2,
+   "id": "patch"
+  },
+  {
+   "op": "speckle",
+   "material": "grass",
+   "level": 3,
+   "count": 90
+  }
+ ],
+ "name": "Forest floor for battle"
+}

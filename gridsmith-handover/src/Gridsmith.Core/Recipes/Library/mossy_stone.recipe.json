@@ -1,0 +1,50 @@
+{
+ "format": "recipe/1",
+ "id": "mossy_stone",
+ "name": "Mossy stone floor",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 7,
+ "tileable": true,
+ "params": {
+  "moss": {
+   "type": "number",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "label": "Moss"
+  }
+ },
+ "output": {
+  "kind": "tile_variants",
+  "count": 3
+ },
+ "steps": [
+  {
+   "op": "fill",
+   "material": "stone",
+   "level": 2
+  },
+  {
+   "op": "cells",
+   "id": "gaps",
+   "count": 5,
+   "gap": 1,
+   "gapLevel": 0
+  },
+  {
+   "op": "bevel",
+   "light": "top_left",
+   "depth": 1
+  },
+  {
+   "op": "scatter",
+   "material": "foliage",
+   "level": 2,
+   "mask": "gaps",
+   "density": "$moss"
+  }
+ ]
+}

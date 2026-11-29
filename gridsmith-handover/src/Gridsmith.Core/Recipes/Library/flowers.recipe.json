@@ -1,0 +1,31 @@
+{
+ "format": "recipe/1",
+ "id": "flowers",
+ "size": [
+  9,
+  10
+ ],
+ "seed": 51,
+ "params": {},
+ "output": {
+  "kind": "tile_variants",
+  "count": 5
+ },
+ "steps": [
+  {
+   "op": "flower_cluster",
+   "stem": "grass",
+   "petal": {
+    "material": [
+     "white",
+     "yellow",
+     "purple",
+     "pink",
+     "red"
+    ],
+    "level": 4
+   },
+   "count": 3
+  }
+ ]
+}

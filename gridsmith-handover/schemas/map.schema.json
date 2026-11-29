@@ -1,0 +1,219 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "<id>.map.json",
+ "type": "object",
+ "required": [
+  "format",
+  "id",
+  "size",
+  "tileSize",
+  "tilesets",
+  "terrain",
+  "layers",
+  "objects",
+  "markers"
+ ],
+ "properties": {
+  "format": {
+   "const": "map/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "name": {
+   "type": "string"
+  },
+  "size": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "tileSize": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "tilesets": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+   },
+   "minItems": 1
+  },
+  "seed": {
+   "type": "integer"
+  },
+  "terrain": {
+   "type": "object",
+   "required": [
+    "legend",
+    "rows"
+   ],
+   "properties": {
+    "legend": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     }
+    },
+    "rows": {
+     "type": "array",
+     "description": "one character per map cell",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "layers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "kind"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     },
+     "kind": {
+      "enum": [
+       "ground",
+       "ground_detail",
+       "walls",
+       "overhead",
+       "collision"
+      ]
+     },
+     "tiles": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "x",
+        "y",
+        "tile"
+       ],
+       "properties": {
+        "x": {
+         "type": "integer"
+        },
+        "y": {
+         "type": "integer"
+        },
+        "tile": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": false
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "objects": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "asset",
+     "at"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     },
+     "asset": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     },
+     "at": {
+      "type": "array",
+      "description": "pixel position of the object anchor",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "flipX": {
+      "type": "boolean"
+     },
+     "collision": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "minItems": 4,
+       "maxItems": 4
+      }
+     },
+     "properties": {
+      "type": "object"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "markers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "type"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     },
+     "type": {
+      "enum": [
+       "spawn",
+       "townsfolk",
+       "door",
+       "exit",
+       "trigger",
+       "encounter"
+      ]
+     },
+     "at": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "area": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     },
+     "properties": {
+      "type": "object"
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

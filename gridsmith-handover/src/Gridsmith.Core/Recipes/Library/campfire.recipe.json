@@ -1,0 +1,73 @@
+{
+ "format": "recipe/1",
+ "id": "campfire",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 83,
+ "name": "Campfire",
+ "output": {
+  "kind": "frames",
+  "count": 4,
+  "ms": 110
+ },
+ "steps": [
+  {
+   "op": "line",
+   "from": [
+    2,
+    13
+   ],
+   "to": [
+    13,
+    11
+   ],
+   "material": "bark",
+   "level": 1,
+   "width": 2
+  },
+  {
+   "op": "line",
+   "from": [
+    3,
+    11
+   ],
+   "to": [
+    14,
+    13
+   ],
+   "material": "bark",
+   "level": 2,
+   "width": 2
+  },
+  {
+   "op": "flame",
+   "material": "dirt"
+  },
+  {
+   "op": "outline",
+   "material": "bark",
+   "level": 0
+  }
+ ],
+ "placement": {
+  "footprint": [
+   1,
+   1
+  ],
+  "anchor": [
+   8,
+   14
+  ],
+  "collision": [
+   [
+    2,
+    9,
+    12,
+    6
+   ]
+  ],
+  "sortY": 14
+ }
+}

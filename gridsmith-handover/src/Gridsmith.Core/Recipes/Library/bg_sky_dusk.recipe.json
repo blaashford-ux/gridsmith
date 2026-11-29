@@ -1,0 +1,39 @@
+{
+ "format": "recipe/1",
+ "id": "bg_sky_dusk",
+ "size": [
+  640,
+  360
+ ],
+ "seed": 2,
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "dither_gradient",
+   "rect": [
+    0,
+    0,
+    640,
+    360
+   ],
+   "material": "dirt",
+   "from": 1,
+   "to": 3,
+   "direction": "down"
+  },
+  {
+   "op": "ellipse",
+   "rect": [
+    270,
+    190,
+    100,
+    100
+   ],
+   "material": "dirt",
+   "level": 4
+  }
+ ],
+ "name": "Dusk sky"
+}

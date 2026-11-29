@@ -1,0 +1,195 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "<id>.blueprint.json",
+ "type": "object",
+ "required": [
+  "format",
+  "id",
+  "name",
+  "tileSize",
+  "groups",
+  "checks"
+ ],
+ "properties": {
+  "format": {
+   "const": "blueprint/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "name": {
+   "type": "string"
+  },
+  "tileSize": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "materials": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+   }
+  },
+  "style": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "light": {
+     "enum": [
+      "top_left",
+      "top",
+      "top_right"
+     ]
+    },
+    "outline": {
+     "enum": [
+      "dark",
+      "selective",
+      "none"
+     ]
+    },
+    "shadeSteps": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "detail": {
+     "enum": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "groups": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "items"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "kind"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "kind": {
+         "enum": [
+          "terrain",
+          "tile",
+          "cliff",
+          "object",
+          "animated_tile",
+          "animated_object",
+          "canopy"
+         ]
+        },
+        "recipe": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "variants": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "frames": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "size": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "over": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+         }
+        },
+        "collision": {
+         "enum": [
+          "none",
+          "base",
+          "full",
+          "custom"
+         ]
+        },
+        "notes": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": false
+      },
+      "minItems": 1
+     }
+    },
+    "additionalProperties": false
+   },
+   "minItems": 1
+  },
+  "checks": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "missing_items",
+     "seams",
+     "edge_continuity",
+     "off_theme_colors",
+     "profile_limits",
+     "missing_collision",
+     "repetition",
+     "material_contrast"
+    ]
+   }
+  },
+  "sampleMap": {
+   "type": "object",
+   "required": [
+    "size"
+   ],
+   "properties": {
+    "size": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "seed": {
+     "type": "integer"
+    },
+    "features": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "additionalProperties": false
+}

@@ -1,0 +1,79 @@
+{
+ "format": "recipe/1",
+ "id": "fallen_log",
+ "size": [
+  36,
+  16
+ ],
+ "seed": 52,
+ "name": "Fallen log",
+ "output": {
+  "kind": "tile_variants",
+  "count": 2
+ },
+ "steps": [
+  {
+   "op": "log_body",
+   "id": "bark",
+   "material": "bark",
+   "rect": [
+    5,
+    3,
+    29,
+    11
+   ]
+  },
+  {
+   "op": "ring_end",
+   "id": "end",
+   "material": "wood",
+   "rect": [
+    1,
+    3,
+    8,
+    11
+   ]
+  },
+  {
+   "op": "speckle",
+   "material": "bark",
+   "level": 0,
+   "count": 9,
+   "mask": "bark"
+  },
+  {
+   "op": "scatter",
+   "material": "foliage",
+   "level": 3,
+   "density": 0.08,
+   "mask": "bark"
+  },
+  {
+   "op": "moss_cap",
+   "material": "foliage",
+   "coverage": 0.6
+  },
+  {
+   "op": "outline"
+  }
+ ],
+ "placement": {
+  "footprint": [
+   2,
+   1
+  ],
+  "anchor": [
+   18,
+   15
+  ],
+  "collision": [
+   [
+    2,
+    6,
+    32,
+    9
+   ]
+  ],
+  "sortY": 14
+ }
+}

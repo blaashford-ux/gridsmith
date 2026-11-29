@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Gridsmith.App/Gridsmith.App.csproj" />
+    <Project Path="src/Gridsmith.Core/Gridsmith.Core.csproj" />
+    <Project Path="src/Gridsmith.Ipc/Gridsmith.Ipc.csproj" />
+    <Project Path="src/Gridsmith.Mcp/Gridsmith.Mcp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Gridsmith.Core.Tests/Gridsmith.Core.Tests.csproj" />
+  </Folder>
+</Solution>

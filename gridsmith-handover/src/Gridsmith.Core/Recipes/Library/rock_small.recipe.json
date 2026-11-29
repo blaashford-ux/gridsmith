@@ -1,0 +1,56 @@
+{
+ "format": "recipe/1",
+ "id": "rock_small",
+ "size": [
+  14,
+  12
+ ],
+ "seed": 61,
+ "name": "Rock small",
+ "output": {
+  "kind": "tile_variants",
+  "count": 3
+ },
+ "steps": [
+  {
+   "op": "blob",
+   "id": "body",
+   "sides": 9,
+   "jitter": 0.2
+  },
+  {
+   "op": "rock_facets",
+   "material": "stone",
+   "mask": "body",
+   "facets": 3
+  },
+  {
+   "op": "moss_cap",
+   "material": "foliage",
+   "mask": "body",
+   "coverage": 0.6
+  },
+  {
+   "op": "outline"
+  }
+ ],
+ "placement": {
+  "footprint": [
+   1,
+   1
+  ],
+  "anchor": [
+   7,
+   11
+  ],
+  "collision": [
+   [
+    1,
+    5,
+    12,
+    7
+   ]
+  ],
+  "sortY": 10
+ }
+}

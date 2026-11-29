@@ -1,0 +1,27 @@
+{
+ "format": "blueprint/1",
+ "id": "interior_house",
+ "name": "Interior: house",
+ "tileSize": 16,
+ "materials": ["wood", "stone", "metal", "cloth", "outline"],
+ "style": { "light": "top_left", "outline": "dark", "shadeSteps": 4, "detail": "medium" },
+ "groups": [
+  {
+   "id": "room",
+   "items": [
+    { "id": "wood_floor", "kind": "terrain", "variants": 3 },
+    { "id": "plaster_wall", "kind": "terrain", "variants": 2, "over": ["wood_floor"], "collision": "full" }
+   ]
+  },
+  {
+   "id": "fittings",
+   "items": [
+    { "id": "door", "kind": "object", "collision": "none" },
+    { "id": "window", "kind": "object", "collision": "none" },
+    { "id": "fence", "kind": "object", "collision": "base" }
+   ]
+  }
+ ],
+ "checks": ["missing_items", "seams", "edge_continuity", "off_theme_colors", "missing_collision", "repetition"],
+ "sampleMap": { "size": [14, 10], "seed": 2, "features": [] }
+}

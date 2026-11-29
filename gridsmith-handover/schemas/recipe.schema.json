@@ -1,0 +1,252 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "<id>.recipe.json",
+ "type": "object",
+ "required": [
+  "format",
+  "id",
+  "size",
+  "seed",
+  "output",
+  "steps"
+ ],
+ "properties": {
+  "format": {
+   "const": "recipe/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "name": {
+   "type": "string"
+  },
+  "size": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "seed": {
+   "type": "integer"
+  },
+  "tileable": {
+   "type": "boolean"
+  },
+  "params": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "type",
+     "default"
+    ],
+    "properties": {
+     "type": {
+      "enum": [
+       "int",
+       "number",
+       "bool",
+       "material",
+       "enum"
+      ]
+     },
+     "default": {},
+     "min": {
+      "type": "number"
+     },
+     "max": {
+      "type": "number"
+     },
+     "values": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "label": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "output": {
+   "type": "object",
+   "required": [
+    "kind"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "image",
+      "tile_variants",
+      "terrain16",
+      "frames",
+      "object"
+     ]
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "ms": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "frames": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "additionalProperties": false
+  },
+  "steps": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "op"
+    ],
+    "properties": {
+     "op": {
+      "enum": [
+       "fill",
+       "rect",
+       "ellipse",
+       "polygon",
+       "line",
+       "curve",
+       "blob",
+       "combine",
+       "subtract",
+       "noise",
+       "cells",
+       "scatter",
+       "bricks",
+       "planks",
+       "shingles",
+       "grain",
+       "speckle",
+       "mirror",
+       "repeat",
+       "radial",
+       "grow",
+       "shrink",
+       "jitter_edges",
+       "light",
+       "ramp_shade",
+       "bevel",
+       "rim_light",
+       "drop_shadow",
+       "dither_gradient",
+       "outline",
+       "selective_outline",
+       "palette_map",
+       "cleanup",
+       "layer",
+       "mask",
+       "call",
+       "stamp",
+       "grass_tufts",
+       "terrain_edge",
+       "water_ripples",
+       "leaf_clumps",
+       "leaf_dapple",
+       "conifer_tiers",
+       "trunk",
+       "rock_facets",
+       "moss_cap",
+       "blade_cluster",
+       "flower_cluster",
+       "log_body",
+       "ring_end",
+       "flame"
+      ]
+     },
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     },
+     "into": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+     },
+     "mask": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": true
+   },
+   "minItems": 1
+  },
+  "placement": {
+   "type": "object",
+   "required": [
+    "footprint",
+    "anchor"
+   ],
+   "properties": {
+    "footprint": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "anchor": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "collision": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 4,
+      "maxItems": 4
+     }
+    },
+    "sortY": {
+     "type": "integer"
+    },
+    "markers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "at"
+      ],
+      "properties": {
+       "name": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+       },
+       "at": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "additionalProperties": false
+}

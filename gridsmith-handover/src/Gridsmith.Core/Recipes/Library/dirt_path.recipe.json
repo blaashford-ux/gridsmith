@@ -1,0 +1,33 @@
+{
+ "format": "recipe/1",
+ "id": "dirt_path",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 8,
+ "tileable": true,
+ "output": {
+  "kind": "tile_variants",
+  "count": 4
+ },
+ "steps": [
+  {
+   "op": "fill",
+   "material": "dirt",
+   "level": 2
+  },
+  {
+   "op": "speckle",
+   "material": "dirt",
+   "level": 1,
+   "count": 6
+  },
+  {
+   "op": "speckle",
+   "material": "dirt",
+   "level": 3,
+   "count": 4
+  }
+ ]
+}

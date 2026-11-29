@@ -1,0 +1,178 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "project.json",
+ "type": "object",
+ "required": [
+  "format",
+  "id",
+  "name",
+  "tile",
+  "character",
+  "portrait",
+  "screen",
+  "profile",
+  "theme"
+ ],
+ "properties": {
+  "format": {
+   "const": "project/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "name": {
+   "type": "string"
+  },
+  "tile": {
+   "type": "object",
+   "required": [
+    "size"
+   ],
+   "properties": {
+    "size": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "additionalProperties": false
+  },
+  "character": {
+   "type": "object",
+   "required": [
+    "size",
+    "frame",
+    "anchor"
+   ],
+   "properties": {
+    "size": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "frame": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "anchor": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    }
+   },
+   "additionalProperties": false
+  },
+  "portrait": {
+   "type": "object",
+   "required": [
+    "size"
+   ],
+   "properties": {
+    "size": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    }
+   },
+   "additionalProperties": false
+  },
+  "screen": {
+   "type": "object",
+   "required": [
+    "base",
+    "max"
+   ],
+   "properties": {
+    "base": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "max": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    }
+   },
+   "additionalProperties": false
+  },
+  "profile": {
+   "type": "object",
+   "required": [
+    "id"
+   ],
+   "properties": {
+    "id": {
+     "enum": [
+      "free",
+      "snes",
+      "megadrive",
+      "custom"
+     ]
+    },
+    "enforce": {
+     "enum": [
+      "warn",
+      "block"
+     ]
+    },
+    "limits": {
+     "type": "object"
+    }
+   },
+   "additionalProperties": false
+  },
+  "theme": {
+   "type": "string"
+  },
+  "style": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "light": {
+     "type": "string"
+    },
+    "outline": {
+     "type": "string"
+    },
+    "shadeSteps": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "detail": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "gameFolder": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "autoPublish": {
+   "type": "boolean"
+  }
+ },
+ "additionalProperties": false
+}

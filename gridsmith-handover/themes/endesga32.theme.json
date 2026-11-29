@@ -1,0 +1,240 @@
+{
+ "format": "theme/1",
+ "id": "endesga32",
+ "name": "Endesga 32",
+ "colorSpace": "fixed",
+ "credit": "Palette by ENDESGA.",
+ "colors": [
+  {
+   "id": "endesga32.00",
+   "hex": "#be4a2f"
+  },
+  {
+   "id": "endesga32.01",
+   "hex": "#d77643"
+  },
+  {
+   "id": "endesga32.02",
+   "hex": "#ead4aa"
+  },
+  {
+   "id": "endesga32.03",
+   "hex": "#e4a672"
+  },
+  {
+   "id": "endesga32.04",
+   "hex": "#b86f50"
+  },
+  {
+   "id": "endesga32.05",
+   "hex": "#733e39"
+  },
+  {
+   "id": "endesga32.06",
+   "hex": "#3e2731"
+  },
+  {
+   "id": "endesga32.07",
+   "hex": "#a22633"
+  },
+  {
+   "id": "endesga32.08",
+   "hex": "#e43b44"
+  },
+  {
+   "id": "endesga32.09",
+   "hex": "#f77622"
+  },
+  {
+   "id": "endesga32.10",
+   "hex": "#feae34"
+  },
+  {
+   "id": "endesga32.11",
+   "hex": "#fee761"
+  },
+  {
+   "id": "endesga32.12",
+   "hex": "#63c74d"
+  },
+  {
+   "id": "endesga32.13",
+   "hex": "#3e8948"
+  },
+  {
+   "id": "endesga32.14",
+   "hex": "#265c42"
+  },
+  {
+   "id": "endesga32.15",
+   "hex": "#193c3e"
+  },
+  {
+   "id": "endesga32.16",
+   "hex": "#124e89"
+  },
+  {
+   "id": "endesga32.17",
+   "hex": "#0099db"
+  },
+  {
+   "id": "endesga32.18",
+   "hex": "#2ce8f5"
+  },
+  {
+   "id": "endesga32.19",
+   "hex": "#ffffff"
+  },
+  {
+   "id": "endesga32.20",
+   "hex": "#c0cbdc"
+  },
+  {
+   "id": "endesga32.21",
+   "hex": "#8b9bb4"
+  },
+  {
+   "id": "endesga32.22",
+   "hex": "#5a6988"
+  },
+  {
+   "id": "endesga32.23",
+   "hex": "#3a4466"
+  },
+  {
+   "id": "endesga32.24",
+   "hex": "#262b44"
+  },
+  {
+   "id": "endesga32.25",
+   "hex": "#181425"
+  },
+  {
+   "id": "endesga32.26",
+   "hex": "#ff0044"
+  },
+  {
+   "id": "endesga32.27",
+   "hex": "#68386c"
+  },
+  {
+   "id": "endesga32.28",
+   "hex": "#b55088"
+  },
+  {
+   "id": "endesga32.29",
+   "hex": "#f6757a"
+  },
+  {
+   "id": "endesga32.30",
+   "hex": "#e8b796"
+  },
+  {
+   "id": "endesga32.31",
+   "hex": "#c28569"
+  }
+ ],
+ "ramps": {
+  "outline": [
+   "endesga32.25"
+  ],
+  "grass": [
+   "endesga32.14",
+   "endesga32.13",
+   "endesga32.12"
+  ],
+  "foliage": [
+   "endesga32.15",
+   "endesga32.14",
+   "endesga32.13",
+   "endesga32.12"
+  ],
+  "pine": [
+   "endesga32.25",
+   "endesga32.15",
+   "endesga32.14",
+   "endesga32.13"
+  ],
+  "bark": [
+   "endesga32.06",
+   "endesga32.05",
+   "endesga32.04"
+  ],
+  "dirt": [
+   "endesga32.05",
+   "endesga32.04",
+   "endesga32.31",
+   "endesga32.03",
+   "endesga32.02"
+  ],
+  "water": [
+   "endesga32.16",
+   "endesga32.17",
+   "endesga32.18",
+   "endesga32.19"
+  ],
+  "stone": [
+   "endesga32.23",
+   "endesga32.22",
+   "endesga32.21",
+   "endesga32.20"
+  ],
+  "wood": [
+   "endesga32.06",
+   "endesga32.05",
+   "endesga32.04",
+   "endesga32.03",
+   "endesga32.02"
+  ],
+  "metal": [
+   "endesga32.24",
+   "endesga32.22",
+   "endesga32.21",
+   "endesga32.20",
+   "endesga32.19"
+  ],
+  "cloth": [
+   "endesga32.23",
+   "endesga32.22",
+   "endesga32.21",
+   "endesga32.20"
+  ],
+  "skin": [
+   "endesga32.04",
+   "endesga32.03",
+   "endesga32.30",
+   "endesga32.02"
+  ],
+  "hair": [
+   "endesga32.06",
+   "endesga32.05",
+   "endesga32.04",
+   "endesga32.01"
+  ],
+  "red": [
+   "endesga32.07",
+   "endesga32.08",
+   "endesga32.29"
+  ],
+  "yellow": [
+   "endesga32.01",
+   "endesga32.10",
+   "endesga32.11"
+  ],
+  "white": [
+   "endesga32.20",
+   "endesga32.19"
+  ],
+  "purple": [
+   "endesga32.27",
+   "endesga32.28",
+   "endesga32.21"
+  ],
+  "pink": [
+   "endesga32.28",
+   "endesga32.29",
+   "endesga32.30"
+  ]
+ },
+ "outline": "endesga32.25"
+}

@@ -1,0 +1,841 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "arguments of the draw tool",
+ "type": "object",
+ "required": [
+  "documentId",
+  "layer",
+  "frame",
+  "ops"
+ ],
+ "properties": {
+  "documentId": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "layer": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "frame": {
+   "type": "integer"
+  },
+  "ops": {
+   "type": "array",
+   "items": {
+    "oneOf": [
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "points",
+       "color"
+      ],
+      "properties": {
+       "op": {
+        "const": "pixels"
+       },
+       "points": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        }
+       },
+       "color": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "theme colour id such as grass.2, or null to erase"
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "at",
+       "legend",
+       "rows"
+      ],
+      "properties": {
+       "op": {
+        "const": "rows"
+       },
+       "at": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "legend": {
+        "type": "object",
+        "additionalProperties": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "theme colour id such as grass.2, or null to erase"
+        }
+       },
+       "rows": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "from",
+       "to",
+       "color"
+      ],
+      "properties": {
+       "op": {
+        "const": "line"
+       },
+       "from": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "to": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "color": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "theme colour id such as grass.2, or null to erase"
+       },
+       "width": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "pixelPerfect": {
+        "type": "boolean"
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "rect",
+       "color"
+      ],
+      "properties": {
+       "op": {
+        "const": "rect"
+       },
+       "rect": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       },
+       "color": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "theme colour id such as grass.2, or null to erase"
+       },
+       "fill": {
+        "type": "boolean"
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "rect",
+       "color"
+      ],
+      "properties": {
+       "op": {
+        "const": "ellipse"
+       },
+       "rect": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       },
+       "color": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "theme colour id such as grass.2, or null to erase"
+       },
+       "fill": {
+        "type": "boolean"
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "points",
+       "color"
+      ],
+      "properties": {
+       "op": {
+        "const": "polygon"
+       },
+       "points": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "minItems": 3
+       },
+       "color": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "theme colour id such as grass.2, or null to erase"
+       },
+       "fill": {
+        "type": "boolean"
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "at",
+       "color"
+      ],
+      "properties": {
+       "op": {
+        "const": "fill"
+       },
+       "at": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "color": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "theme colour id such as grass.2, or null to erase"
+       },
+       "contiguous": {
+        "type": "boolean"
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "from",
+       "to"
+      ],
+      "properties": {
+       "op": {
+        "const": "replace"
+       },
+       "from": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "theme colour id such as grass.2, or null to erase"
+       },
+       "to": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "theme colour id such as grass.2, or null to erase"
+       },
+       "rect": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "points",
+       "steps"
+      ],
+      "properties": {
+       "op": {
+        "const": "shade"
+       },
+       "points": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        }
+       },
+       "steps": {
+        "type": "integer"
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "color"
+      ],
+      "properties": {
+       "op": {
+        "const": "outline"
+       },
+       "color": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "theme colour id such as grass.2, or null to erase"
+       },
+       "inner": {
+        "type": "boolean"
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "rect",
+       "colors"
+      ],
+      "properties": {
+       "op": {
+        "const": "gradient"
+       },
+       "rect": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       },
+       "colors": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "minItems": 2,
+        "description": "dark to light theme colour ids"
+       },
+       "direction": {
+        "enum": [
+         "down",
+         "up",
+         "right",
+         "left",
+         "radial"
+        ]
+       },
+       "dither": {
+        "type": "boolean"
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "at",
+       "color"
+      ],
+      "properties": {
+       "op": {
+        "const": "spray"
+       },
+       "at": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "color": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "theme colour id such as grass.2, or null to erase"
+       },
+       "radius": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 64
+       },
+       "density": {
+        "type": "number"
+       },
+       "seed": {
+        "type": "integer"
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "rect",
+       "legend",
+       "rows"
+      ],
+      "properties": {
+       "op": {
+        "const": "pattern"
+       },
+       "rect": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       },
+       "legend": {
+        "type": "object",
+        "additionalProperties": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "theme colour id such as grass.2, or null to erase"
+        }
+       },
+       "rows": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "symmetry": {
+        "enum": [
+         "none",
+         "h",
+         "v",
+         "both",
+         "diagonal",
+         "tile"
+        ]
+       },
+       "brush": {
+        "type": "object",
+        "properties": {
+         "shape": {
+          "enum": [
+           "square",
+           "round"
+          ]
+         },
+         "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     }
+    ]
+   },
+   "minItems": 1,
+   "maxItems": 500
+  }
+ },
+ "additionalProperties": false
+}

@@ -1,0 +1,84 @@
+{
+ "format": "recipe/1",
+ "id": "steps",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 93,
+ "name": "Steps",
+ "tileable": true,
+ "output": {
+  "kind": "tile_variants",
+  "count": 2
+ },
+ "steps": [
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "material": "stone",
+   "level": 3
+  },
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    4,
+    16,
+    3
+   ],
+   "material": "stone",
+   "level": 1
+  },
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    7,
+    16,
+    4
+   ],
+   "material": "stone",
+   "level": 3
+  },
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    11,
+    16,
+    3
+   ],
+   "material": "stone",
+   "level": 1
+  },
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    14,
+    16,
+    2
+   ],
+   "material": "stone",
+   "level": 0
+  },
+  {
+   "op": "speckle",
+   "material": "stone",
+   "level": 2,
+   "count": 10
+  },
+  {
+   "op": "speckle",
+   "material": "stone",
+   "level": 4,
+   "count": 6
+  }
+ ]
+}

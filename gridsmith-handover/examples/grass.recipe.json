@@ -1,0 +1,39 @@
+{
+ "format": "recipe/1",
+ "id": "grass",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 100,
+ "tileable": true,
+ "output": {
+  "kind": "tile_variants",
+  "count": 4
+ },
+ "steps": [
+  {
+   "op": "fill",
+   "material": "grass",
+   "level": 2
+  },
+  {
+   "op": "grass_tufts",
+   "material": "grass",
+   "shadowLevel": 1,
+   "tipLevel": 3,
+   "perVariant": [
+    1,
+    2,
+    3,
+    2
+   ]
+  },
+  {
+   "op": "speckle",
+   "material": "grass",
+   "level": 3,
+   "count": 4
+  }
+ ]
+}

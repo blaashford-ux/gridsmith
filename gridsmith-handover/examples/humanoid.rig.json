@@ -1,0 +1,115 @@
+{
+ "format": "rig/1",
+ "id": "humanoid",
+ "bodyType": "humanoid",
+ "parts": [
+  {
+   "name": "hips",
+   "key": "P",
+   "parent": null
+  },
+  {
+   "name": "torso",
+   "key": "T",
+   "parent": "hips"
+  },
+  {
+   "name": "head",
+   "key": "H",
+   "parent": "torso"
+  },
+  {
+   "name": "arm_near_left",
+   "key": "A",
+   "parent": "torso",
+   "pivot": {
+    "s": [
+     3,
+     14
+    ]
+   },
+   "fillHidden": "torso"
+  },
+  {
+   "name": "arm_right",
+   "key": "B",
+   "parent": "torso",
+   "pivot": {
+    "s": [
+     12,
+     14
+    ]
+   }
+  },
+  {
+   "name": "leg_left",
+   "key": "L",
+   "parent": "hips",
+   "pivot": {
+    "s": [
+     6,
+     23
+    ]
+   }
+  },
+  {
+   "name": "leg_right",
+   "key": "R",
+   "parent": "hips",
+   "pivot": {
+    "s": [
+     9,
+     23
+    ]
+   }
+  }
+ ],
+ "anchors": {
+  "feet": {
+   "s": [
+    8,
+    31
+   ],
+   "se": [
+    8,
+    31
+   ],
+   "e": [
+    8,
+    31
+   ],
+   "ne": [
+    8,
+    31
+   ],
+   "n": [
+    8,
+    31
+   ]
+  },
+  "head": {
+   "s": [
+    8,
+    2
+   ]
+  },
+  "back": {
+   "s": [
+    8,
+    15
+   ]
+  },
+  "hand_near": {
+   "s": [
+    3,
+    22
+   ]
+  },
+  "hand_far": {
+   "s": [
+    12,
+    22
+   ]
+  }
+ }
+}

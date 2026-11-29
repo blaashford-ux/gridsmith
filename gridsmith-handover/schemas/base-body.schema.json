@@ -1,0 +1,102 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "base_bodies.json",
+ "type": "object",
+ "required": [
+  "format",
+  "size",
+  "anchor",
+  "palette",
+  "parts",
+  "mirrors",
+  "bodies"
+ ],
+ "properties": {
+  "format": {
+   "const": "base-body/1"
+  },
+  "size": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "anchor": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "palette": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^#[0-9a-fA-F]{6}$"
+   }
+  },
+  "parts": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "mirrors": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "pose": {
+   "type": "string"
+  },
+  "status": {
+   "type": "string"
+  },
+  "bodies": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "object",
+     "required": [
+      "pixels",
+      "parts"
+     ],
+     "properties": {
+      "pixels": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "minItems": 1
+      },
+      "parts": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "minItems": 1
+      },
+      "anchors": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       }
+      }
+     },
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "additionalProperties": false
+}

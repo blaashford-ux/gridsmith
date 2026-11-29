@@ -1,0 +1,27 @@
+{
+ "format": "recipe/1",
+ "id": "deep_water",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 13,
+ "tileable": true,
+ "output": {
+  "kind": "tile_variants",
+  "count": 1,
+  "frames": 4,
+  "ms": 260
+ },
+ "steps": [
+  {
+   "op": "fill",
+   "material": "water",
+   "level": 1
+  },
+  {
+   "op": "water_ripples",
+   "material": "water"
+  }
+ ]
+}

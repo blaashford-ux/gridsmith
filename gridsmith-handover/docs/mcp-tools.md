@@ -1,0 +1,160 @@
+# MCP tool contract
+
+stdio server using the official C# SDK. It talks to the running app over a named pipe (current user only), or loads Core itself when the app is closed. A project must not be written by both at once: take a lock file.
+
+## Conventions
+- Names are snake_case. `?` marks optional. `Id` is a string id; `Rect` [x,y,w,h]; `Pt` [x,y]; `Color` a theme colour id or null; `Facing` s|se|e|ne|n|nw|w|sw.
+- Target defaults to the open project. Document tools take `documentId`.
+- Success returns structured JSON, with `changed` (ids touched) and `warnings` for anything that edits.
+- Errors: `{code, message, field?, allowed?}`. Codes: not_found, invalid_argument, out_of_range, no_project, locked, paused_by_user, needs_overwrite, profile_violation, not_ready.
+- Every editing call is one undo step and all-or-nothing.
+- Images return as PNG content: an upscaled view (longest side ≤ 1024 px, optional coordinate labels) and, when small, the 1× image.
+- Tool descriptions must say what the tool is for and give an example, since Claude chooses tools from them.
+- Resources: gridsmith://recipe-format, gridsmith://profiles, gridsmith://animation-list, gridsmith://theme (current).
+- Tools for later phases are not listed until built.
+
+## Project (phase 3)
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| get_state | — | project, open documents, selection, theme summary, running jobs |
+| list_themes | — | built-in and custom themes with ramps |
+| create_project | name, path, themeId, profile?, sizes?, gameFolder? | projectId |
+| open_project | path | state |
+| set_theme | themeId, preview? | remap report; preview image |
+| create_document | kind, id, size? | documentId |
+| save | — | files written |
+| list_assets | kind?, query? | ids, kinds, sizes, published state |
+
+## Seeing (phase 3)
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| render_preview | documentId, frame?, layers?, scale?, labels?, rect? | images |
+| preview_contact_sheet | ids[], columns? | image |
+| read_pixels | documentId, layer?, frame?, rect? | legend and rows (≤ 64×64 per call) |
+| compare | a{documentId,frame?}, b{…} | side-by-side, difference image, changed count |
+| validate_profile (from phase 4) | ids?[] | breaches with location and suggested fix |
+
+## Conversion (phase 3, using phase 2)
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| import_image | path, documentId?, outputSize? | documentId, layerId, source size |
+| set_grid | documentId, layerId, originX?, originY?, cellW?, cellH?, cols?, rows?, keepOverrides? (position/rescale/discard) | preview |
+| set_sampling | documentId, layerId, method, cells?[], linearLight?, alphaThreshold? | preview |
+| set_adjustments | documentId, layerId, adjust?, remove? {method, seeds, tolerance}, quantize? | preview |
+| override_cells | documentId, layerId, cells[{x,y,color}] | preview |
+| convert_batch | paths[], preset | documentIds, contact sheet |
+
+## Editing (phase 3; full set phase 4)
+| Tool | Arguments |
+| --- | --- |
+| draw | see schemas/draw-ops.schema.json |
+| select_and_transform | documentId, layer, frame, rect or color, action (move/copy/flip_h/flip_v/rotate/scale/delete), amount |
+| manage_layers | documentId, action (add/delete/rename/reorder/merge/set), layer, props |
+| manage_frames | documentId, action (add/delete/duplicate/reorder/set_ms/tag/untag), frame, props |
+
+## Palette (phase 4)
+| Tool | Arguments |
+| --- | --- |
+| get_palette | documentId? |
+| edit_palette | changes[{colorId, hex}] or ramp edits; scope (theme/document) |
+| quantize | documentId, layer?, count?, dither? |
+| make_variant | assetId, newId, swaps{material: ramp} |
+
+## Recipes (phase 5)
+| Tool | Arguments |
+| --- | --- |
+| list_recipe_ops | group? → ops with argument records and examples |
+| list_recipes | query? |
+| save_recipe | recipe (schema: recipe), overwrite? |
+| run_recipe | id or recipe, seed?, params?, count?, into? → documentIds, preview |
+| set_parameters | documentId, layer, params, seed? |
+| set_style | light?, outline?, shadeSteps?, detail? |
+
+## Sets (phase 6)
+| Tool | Arguments |
+| --- | --- |
+| list_blueprints / get_blueprint | — / id |
+| save_blueprint | blueprint, overwrite? |
+| plan_set | blueprintId, changes? → items to make, skipped, missing recipes |
+| generate_set | planId → jobId |
+| job_status / cancel_job | jobId |
+| regenerate_item | itemId, seed?, params? |
+| check_set | blueprintId → problems |
+| generate_sample_map | blueprintId, size?, seed? → mapId, preview |
+
+Natural requests such as "autumn, no water, add a cabin" are Claude's job: it expresses them as `changes` (omit groups, swap materials, add items) to plan_set.
+
+## Rig, directions and pieces (phase 7)
+| Tool | Arguments |
+| --- | --- |
+| suggest_rig | documentId, bodyType? → rig, part preview |
+| set_parts | documentId, parts[{name, pixels or rect, pivot?, order?}] |
+| set_surface_rules | documentId, regions[{color, rule: wrap/front_only/back_detail}] |
+| set_has_weapon | documentId, value |
+| build_directions | documentId, facings?, bodyId? → preview of all, warnings |
+| spin_sprite | documentId, angles (8/16/32) |
+| list_bodies / create_body / import_body | — / id, from / paths |
+| list_pieces / create_piece | slot? / id, slot, kind |
+| set_piece_anchor | pieceId, facing, point, order? |
+| fit_piece | pieceId, bodyId |
+| preview_piece | pieceId, bodyId, facings?, animation? |
+
+Piece art is painted with draw, using `documentId: "piece:<id>:<facing>"`, layer "art", frame 0.
+
+## Animation (phase 8)
+| Tool | Arguments |
+| --- | --- |
+| list_animations | documentId? → the fixed set and what is built |
+| animate | documentId, animation or "all", facings?, params? |
+| set_motion | documentId, animation, params (amplitude, bob, swing, stride) |
+| adjust_pose | documentId, animation, facing, frame, parts{name:{dx,dy,rotate}} |
+| set_timing | documentId, animation, ms[] |
+| preview_animation | documentId, animation, facings? → frame strips and onion skin |
+| check_animation | documentId, animation → problems with frame numbers |
+
+## Portraits and characters (phase 9; rules and random preview from phase 8)
+| Tool | Arguments |
+| --- | --- |
+| set_expression | documentId, expression |
+| preview_portrait | spec{body, items, swatches}, expression? |
+| set_generation_rules | kind, rules |
+| preview_random_characters | kind, count, seed → image, specs |
+
+## Tiles (phase 6)
+| Tool | Arguments |
+| --- | --- |
+| edit_tileset | tilesetId, action (add/remove/set_props), tiles |
+| define_terrain | tilesetId, terrain, material, priority, collision? |
+| build_autotile | tilesetId, terrain, set (16/47), source? |
+| create_object | id, documentId or recipe |
+| set_footprint | objectId, footprint, anchor, collision, sortY, markers, blocksMovement |
+| assemble_building | id, kit, width, storeys, roof, openings[] |
+| check_tiles | tilesetId → seams, edges, duplicates |
+| set_slices | documentId, slices[] |
+
+## Maps and backgrounds (phase 6)
+| Tool | Arguments |
+| --- | --- |
+| create_map | id, size, tilesets[], fill? |
+| edit_tilemap | mapId, ops[] (terrain_rect, terrain_cells, terrain_path, paint, erase, scatter) |
+| place_object | mapId, objects[{asset, at, flipX?}], remove?[] |
+| set_markers | mapId, markers[] |
+| preview_map | mapId, rect?, layers?, frames(game/max)? |
+| check_map | mapId → unreachable areas, broken exits, overlaps, missing tiles |
+| create_background | id, layers[] (image, document or recipe), scroll |
+| set_battle_positions | backgroundId, groundY, party[], enemies[] |
+| delete_asset | kind (document, map, tileset, recipe, background, terrain), id, tilesetId? (terrain only). Refused while something uses it; one undo step |
+
+## Output and history (phase 4)
+| Tool | Arguments |
+| --- | --- |
+| export | documentId, format, path, scale?, overwrite? |
+| link_game_folder | path (the user must approve in the app, or in config when headless) |
+| publish | ids?[] or all, dryRun? → files that changed |
+| export_pack | path, includeSources?, overwrite? |
+| import_pack | path, choices? → new, changed, conflicts |
+| pack_status | — |
+| undo / redo | steps? |
+| checkpoint | name |
+
+MCP undo only reverses steps back to the last change the user made by hand; beyond that it asks the user.

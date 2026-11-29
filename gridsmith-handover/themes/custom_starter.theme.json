@@ -1,0 +1,398 @@
+{
+ "format": "theme/1",
+ "id": "custom_starter",
+ "name": "Custom (starter to edit)",
+ "colorSpace": "rgb24",
+ "credit": "Starting point for your own theme.",
+ "colors": [
+  {
+   "id": "outline.0",
+   "hex": "#1d1020"
+  },
+  {
+   "id": "grass.0",
+   "hex": "#2f6b32"
+  },
+  {
+   "id": "grass.1",
+   "hex": "#478c3a"
+  },
+  {
+   "id": "grass.2",
+   "hex": "#68ad45"
+  },
+  {
+   "id": "grass.3",
+   "hex": "#93cc58"
+  },
+  {
+   "id": "foliage.0",
+   "hex": "#12332a"
+  },
+  {
+   "id": "foliage.1",
+   "hex": "#1f5233"
+  },
+  {
+   "id": "foliage.2",
+   "hex": "#2f7338"
+  },
+  {
+   "id": "foliage.3",
+   "hex": "#4a9440"
+  },
+  {
+   "id": "foliage.4",
+   "hex": "#82bd4c"
+  },
+  {
+   "id": "pine.0",
+   "hex": "#0e2a33"
+  },
+  {
+   "id": "pine.1",
+   "hex": "#16424a"
+  },
+  {
+   "id": "pine.2",
+   "hex": "#1f5c55"
+  },
+  {
+   "id": "pine.3",
+   "hex": "#2f7a62"
+  },
+  {
+   "id": "pine.4",
+   "hex": "#4f9a76"
+  },
+  {
+   "id": "bark.0",
+   "hex": "#3a2118"
+  },
+  {
+   "id": "bark.1",
+   "hex": "#5a3522"
+  },
+  {
+   "id": "bark.2",
+   "hex": "#7a4c2c"
+  },
+  {
+   "id": "bark.3",
+   "hex": "#9c6a3c"
+  },
+  {
+   "id": "dirt.0",
+   "hex": "#6b4630"
+  },
+  {
+   "id": "dirt.1",
+   "hex": "#8f6040"
+  },
+  {
+   "id": "dirt.2",
+   "hex": "#b07e50"
+  },
+  {
+   "id": "dirt.3",
+   "hex": "#cc9c68"
+  },
+  {
+   "id": "dirt.4",
+   "hex": "#e3bd8a"
+  },
+  {
+   "id": "water.0",
+   "hex": "#1b3f78"
+  },
+  {
+   "id": "water.1",
+   "hex": "#2862a8"
+  },
+  {
+   "id": "water.2",
+   "hex": "#3d8ccc"
+  },
+  {
+   "id": "water.3",
+   "hex": "#78c0e4"
+  },
+  {
+   "id": "water.4",
+   "hex": "#e8f6ff"
+  },
+  {
+   "id": "stone.0",
+   "hex": "#454a60"
+  },
+  {
+   "id": "stone.1",
+   "hex": "#656c80"
+  },
+  {
+   "id": "stone.2",
+   "hex": "#888e9e"
+  },
+  {
+   "id": "stone.3",
+   "hex": "#adb3be"
+  },
+  {
+   "id": "stone.4",
+   "hex": "#d2d6dc"
+  },
+  {
+   "id": "wood.0",
+   "hex": "#4a2a1a"
+  },
+  {
+   "id": "wood.1",
+   "hex": "#7a4a28"
+  },
+  {
+   "id": "wood.2",
+   "hex": "#a86e38"
+  },
+  {
+   "id": "wood.3",
+   "hex": "#cc9450"
+  },
+  {
+   "id": "wood.4",
+   "hex": "#e8bc74"
+  },
+  {
+   "id": "metal.0",
+   "hex": "#34384a"
+  },
+  {
+   "id": "metal.1",
+   "hex": "#596078"
+  },
+  {
+   "id": "metal.2",
+   "hex": "#8890a8"
+  },
+  {
+   "id": "metal.3",
+   "hex": "#bcc6d8"
+  },
+  {
+   "id": "metal.4",
+   "hex": "#f0f4ff"
+  },
+  {
+   "id": "cloth.0",
+   "hex": "#3f4766"
+  },
+  {
+   "id": "cloth.1",
+   "hex": "#5f6d8c"
+  },
+  {
+   "id": "cloth.2",
+   "hex": "#8b9bb4"
+  },
+  {
+   "id": "cloth.3",
+   "hex": "#b4c2d6"
+  },
+  {
+   "id": "skin.0",
+   "hex": "#a8684f"
+  },
+  {
+   "id": "skin.1",
+   "hex": "#d9996f"
+  },
+  {
+   "id": "skin.2",
+   "hex": "#f2c29a"
+  },
+  {
+   "id": "skin.3",
+   "hex": "#ffdcb8"
+  },
+  {
+   "id": "hair.0",
+   "hex": "#3b2216"
+  },
+  {
+   "id": "hair.1",
+   "hex": "#6b3d22"
+  },
+  {
+   "id": "hair.2",
+   "hex": "#96592c"
+  },
+  {
+   "id": "hair.3",
+   "hex": "#c4813f"
+  },
+  {
+   "id": "red.0",
+   "hex": "#8c1f2b"
+  },
+  {
+   "id": "red.1",
+   "hex": "#cc3340"
+  },
+  {
+   "id": "red.2",
+   "hex": "#f06858"
+  },
+  {
+   "id": "yellow.0",
+   "hex": "#c08a1c"
+  },
+  {
+   "id": "yellow.1",
+   "hex": "#f0c030"
+  },
+  {
+   "id": "yellow.2",
+   "hex": "#fff078"
+  },
+  {
+   "id": "white.0",
+   "hex": "#c8c8d8"
+  },
+  {
+   "id": "white.1",
+   "hex": "#f4f4f8"
+  },
+  {
+   "id": "purple.0",
+   "hex": "#54307c"
+  },
+  {
+   "id": "purple.1",
+   "hex": "#8c52b4"
+  },
+  {
+   "id": "purple.2",
+   "hex": "#bc8cdc"
+  },
+  {
+   "id": "pink.0",
+   "hex": "#b4487c"
+  },
+  {
+   "id": "pink.1",
+   "hex": "#e87cac"
+  },
+  {
+   "id": "pink.2",
+   "hex": "#ffb8d0"
+  }
+ ],
+ "ramps": {
+  "outline": [
+   "outline.0"
+  ],
+  "grass": [
+   "grass.0",
+   "grass.1",
+   "grass.2",
+   "grass.3"
+  ],
+  "foliage": [
+   "foliage.0",
+   "foliage.1",
+   "foliage.2",
+   "foliage.3",
+   "foliage.4"
+  ],
+  "pine": [
+   "pine.0",
+   "pine.1",
+   "pine.2",
+   "pine.3",
+   "pine.4"
+  ],
+  "bark": [
+   "bark.0",
+   "bark.1",
+   "bark.2",
+   "bark.3"
+  ],
+  "dirt": [
+   "dirt.0",
+   "dirt.1",
+   "dirt.2",
+   "dirt.3",
+   "dirt.4"
+  ],
+  "water": [
+   "water.0",
+   "water.1",
+   "water.2",
+   "water.3",
+   "water.4"
+  ],
+  "stone": [
+   "stone.0",
+   "stone.1",
+   "stone.2",
+   "stone.3",
+   "stone.4"
+  ],
+  "wood": [
+   "wood.0",
+   "wood.1",
+   "wood.2",
+   "wood.3",
+   "wood.4"
+  ],
+  "metal": [
+   "metal.0",
+   "metal.1",
+   "metal.2",
+   "metal.3",
+   "metal.4"
+  ],
+  "cloth": [
+   "cloth.0",
+   "cloth.1",
+   "cloth.2",
+   "cloth.3"
+  ],
+  "skin": [
+   "skin.0",
+   "skin.1",
+   "skin.2",
+   "skin.3"
+  ],
+  "hair": [
+   "hair.0",
+   "hair.1",
+   "hair.2",
+   "hair.3"
+  ],
+  "red": [
+   "red.0",
+   "red.1",
+   "red.2"
+  ],
+  "yellow": [
+   "yellow.0",
+   "yellow.1",
+   "yellow.2"
+  ],
+  "white": [
+   "white.0",
+   "white.1"
+  ],
+  "purple": [
+   "purple.0",
+   "purple.1",
+   "purple.2"
+  ],
+  "pink": [
+   "pink.0",
+   "pink.1",
+   "pink.2"
+  ]
+ },
+ "outline": "outline.0"
+}

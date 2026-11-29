@@ -1,0 +1,53 @@
+{
+ "format": "recipe/1",
+ "id": "bg_cave_front",
+ "size": [
+  640,
+  360
+ ],
+ "seed": 11,
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "polygon",
+   "points": [
+    [
+     0,
+     360
+    ],
+    [
+     30,
+     320
+    ],
+    [
+     80,
+     360
+    ]
+   ],
+   "material": "stone",
+   "level": 0
+  },
+  {
+   "op": "polygon",
+   "points": [
+    [
+     560,
+     360
+    ],
+    [
+     610,
+     310
+    ],
+    [
+     640,
+     360
+    ]
+   ],
+   "material": "stone",
+   "level": 0
+  }
+ ],
+ "name": "Cave foreground rocks"
+}

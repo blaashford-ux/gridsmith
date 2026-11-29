@@ -1,0 +1,317 @@
+{
+ "format": "theme/1",
+ "id": "megadrive",
+ "name": "Mega Drive",
+ "colorSpace": "rgb9",
+ "credit": "Starting set within the Mega Drive 9-bit range; the console has no fixed palette.",
+ "colors": [
+  {
+   "id": "outline.0",
+   "hex": "#240024"
+  },
+  {
+   "id": "grass.0",
+   "hex": "#246d24"
+  },
+  {
+   "id": "grass.1",
+   "hex": "#499249"
+  },
+  {
+   "id": "grass.2",
+   "hex": "#6db649"
+  },
+  {
+   "id": "grass.3",
+   "hex": "#92db49"
+  },
+  {
+   "id": "foliage.0",
+   "hex": "#002424"
+  },
+  {
+   "id": "foliage.1",
+   "hex": "#244924"
+  },
+  {
+   "id": "foliage.2",
+   "hex": "#246d49"
+  },
+  {
+   "id": "foliage.4",
+   "hex": "#92b649"
+  },
+  {
+   "id": "pine.1",
+   "hex": "#244949"
+  },
+  {
+   "id": "pine.3",
+   "hex": "#246d6d"
+  },
+  {
+   "id": "pine.4",
+   "hex": "#49926d"
+  },
+  {
+   "id": "bark.0",
+   "hex": "#492424"
+  },
+  {
+   "id": "bark.2",
+   "hex": "#6d4924"
+  },
+  {
+   "id": "bark.3",
+   "hex": "#926d49"
+  },
+  {
+   "id": "dirt.2",
+   "hex": "#b66d49"
+  },
+  {
+   "id": "dirt.3",
+   "hex": "#db926d"
+  },
+  {
+   "id": "dirt.4",
+   "hex": "#dbb692"
+  },
+  {
+   "id": "water.0",
+   "hex": "#24496d"
+  },
+  {
+   "id": "water.1",
+   "hex": "#246db6"
+  },
+  {
+   "id": "water.2",
+   "hex": "#4992db"
+  },
+  {
+   "id": "water.3",
+   "hex": "#6db6db"
+  },
+  {
+   "id": "water.4",
+   "hex": "#dbffff"
+  },
+  {
+   "id": "stone.0",
+   "hex": "#49496d"
+  },
+  {
+   "id": "stone.1",
+   "hex": "#6d6d92"
+  },
+  {
+   "id": "stone.2",
+   "hex": "#929292"
+  },
+  {
+   "id": "stone.3",
+   "hex": "#b6b6b6"
+  },
+  {
+   "id": "stone.4",
+   "hex": "#dbdbdb"
+  },
+  {
+   "id": "wood.3",
+   "hex": "#db9249"
+  },
+  {
+   "id": "wood.4",
+   "hex": "#dbb66d"
+  },
+  {
+   "id": "metal.1",
+   "hex": "#496d6d"
+  },
+  {
+   "id": "metal.2",
+   "hex": "#9292b6"
+  },
+  {
+   "id": "metal.3",
+   "hex": "#b6b6db"
+  },
+  {
+   "id": "metal.4",
+   "hex": "#ffffff"
+  },
+  {
+   "id": "skin.2",
+   "hex": "#ffb692"
+  },
+  {
+   "id": "skin.3",
+   "hex": "#ffdbb6"
+  },
+  {
+   "id": "hair.2",
+   "hex": "#924924"
+  },
+  {
+   "id": "hair.3",
+   "hex": "#b69249"
+  },
+  {
+   "id": "red.0",
+   "hex": "#922424"
+  },
+  {
+   "id": "red.1",
+   "hex": "#db2449"
+  },
+  {
+   "id": "red.2",
+   "hex": "#ff6d49"
+  },
+  {
+   "id": "yellow.0",
+   "hex": "#b69224"
+  },
+  {
+   "id": "yellow.1",
+   "hex": "#ffb624"
+  },
+  {
+   "id": "yellow.2",
+   "hex": "#ffff6d"
+  },
+  {
+   "id": "purple.0",
+   "hex": "#49246d"
+  },
+  {
+   "id": "purple.1",
+   "hex": "#9249b6"
+  },
+  {
+   "id": "purple.2",
+   "hex": "#b692db"
+  },
+  {
+   "id": "pink.0",
+   "hex": "#b6496d"
+  },
+  {
+   "id": "pink.1",
+   "hex": "#db6db6"
+  },
+  {
+   "id": "pink.2",
+   "hex": "#ffb6db"
+  }
+ ],
+ "ramps": {
+  "outline": [
+   "outline.0"
+  ],
+  "grass": [
+   "grass.0",
+   "grass.1",
+   "grass.2",
+   "grass.3"
+  ],
+  "foliage": [
+   "foliage.0",
+   "foliage.1",
+   "foliage.2",
+   "grass.1",
+   "foliage.4"
+  ],
+  "pine": [
+   "foliage.0",
+   "pine.1",
+   "foliage.2",
+   "pine.3",
+   "pine.4"
+  ],
+  "bark": [
+   "bark.0",
+   "bark.2",
+   "bark.3"
+  ],
+  "dirt": [
+   "bark.2",
+   "bark.3",
+   "dirt.2",
+   "dirt.3",
+   "dirt.4"
+  ],
+  "water": [
+   "water.0",
+   "water.1",
+   "water.2",
+   "water.3",
+   "water.4"
+  ],
+  "stone": [
+   "stone.0",
+   "stone.1",
+   "stone.2",
+   "stone.3",
+   "stone.4"
+  ],
+  "wood": [
+   "bark.0",
+   "bark.2",
+   "dirt.2",
+   "wood.3",
+   "wood.4"
+  ],
+  "metal": [
+   "pine.1",
+   "metal.1",
+   "metal.2",
+   "metal.3",
+   "metal.4"
+  ],
+  "cloth": [
+   "stone.0",
+   "stone.1",
+   "metal.2",
+   "metal.3"
+  ],
+  "skin": [
+   "dirt.2",
+   "dirt.3",
+   "skin.2",
+   "skin.3"
+  ],
+  "hair": [
+   "bark.0",
+   "bark.2",
+   "hair.2",
+   "hair.3"
+  ],
+  "red": [
+   "red.0",
+   "red.1",
+   "red.2"
+  ],
+  "yellow": [
+   "yellow.0",
+   "yellow.1",
+   "yellow.2"
+  ],
+  "white": [
+   "metal.3",
+   "metal.4"
+  ],
+  "purple": [
+   "purple.0",
+   "purple.1",
+   "purple.2"
+  ],
+  "pink": [
+   "pink.0",
+   "pink.1",
+   "pink.2"
+  ]
+ },
+ "outline": "outline.0"
+}

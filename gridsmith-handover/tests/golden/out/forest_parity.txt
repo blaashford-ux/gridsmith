@@ -1,0 +1,3 @@
+meanBlockDiff=5.0
+sharedPalette=95.7 %
+objects=108

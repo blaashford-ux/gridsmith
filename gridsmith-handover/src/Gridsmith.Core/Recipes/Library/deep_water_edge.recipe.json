@@ -1,0 +1,27 @@
+{
+ "format": "recipe/1",
+ "id": "deep_water_edge",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 14,
+ "output": {
+  "kind": "terrain16",
+  "frames": 4,
+  "ms": 260
+ },
+ "steps": [
+  {
+   "op": "terrain_edge",
+   "id": "pool",
+   "material": "water",
+   "level": 1
+  },
+  {
+   "op": "water_ripples",
+   "material": "water",
+   "mask": "pool"
+  }
+ ]
+}

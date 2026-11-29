@@ -1,0 +1,131 @@
+{
+ "format": "recipe/1",
+ "id": "bush_berry",
+ "size": [
+  22,
+  18
+ ],
+ "seed": 32,
+ "output": {
+  "kind": "tile_variants",
+  "count": 2
+ },
+ "steps": [
+  {
+   "op": "leaf_clumps",
+   "material": "foliage",
+   "scale": 0.45,
+   "cx": 11,
+   "cy": 10,
+   "variety": 0.5
+  },
+  {
+   "op": "leaf_dapple",
+   "material": "foliage",
+   "count": 14
+  },
+  {
+   "op": "rect",
+   "rect": [
+    6,
+    9,
+    2,
+    1
+   ],
+   "material": "red",
+   "level": 2
+  },
+  {
+   "op": "rect",
+   "rect": [
+    6,
+    8,
+    1,
+    1
+   ],
+   "material": "pink",
+   "level": 3
+  },
+  {
+   "op": "rect",
+   "rect": [
+    13,
+    6,
+    2,
+    1
+   ],
+   "material": "red",
+   "level": 2
+  },
+  {
+   "op": "rect",
+   "rect": [
+    13,
+    5,
+    1,
+    1
+   ],
+   "material": "pink",
+   "level": 3
+  },
+  {
+   "op": "rect",
+   "rect": [
+    15,
+    11,
+    2,
+    1
+   ],
+   "material": "red",
+   "level": 2
+  },
+  {
+   "op": "rect",
+   "rect": [
+    15,
+    10,
+    1,
+    1
+   ],
+   "material": "pink",
+   "level": 3
+  },
+  {
+   "op": "rect",
+   "rect": [
+    9,
+    13,
+    2,
+    1
+   ],
+   "material": "red",
+   "level": 2
+  },
+  {
+   "op": "rect",
+   "rect": [
+    9,
+    12,
+    1,
+    1
+   ],
+   "material": "pink",
+   "level": 3
+  },
+  {
+   "op": "outline"
+  }
+ ],
+ "placement": {
+  "footprint": [
+   1,
+   1
+  ],
+  "anchor": [
+   11,
+   17
+  ],
+  "sortY": 16
+ },
+ "name": "Berry bush"
+}

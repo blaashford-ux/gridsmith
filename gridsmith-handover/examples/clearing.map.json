@@ -1,0 +1,71 @@
+{
+ "format": "map/1",
+ "id": "clearing",
+ "size": [
+  8,
+  5
+ ],
+ "tileSize": 16,
+ "tilesets": [
+  "forest_ground"
+ ],
+ "seed": 4,
+ "terrain": {
+  "legend": {
+   "g": "grass",
+   "p": "dirt_path",
+   "w": "shallow_water"
+  },
+  "rows": [
+   "gggggggg",
+   "gggggwwg",
+   "ppppgwwg",
+   "gggppppp",
+   "gggggggg"
+  ]
+ },
+ "layers": [
+  {
+   "id": "ground",
+   "kind": "ground"
+  },
+  {
+   "id": "collision",
+   "kind": "collision"
+  }
+ ],
+ "objects": [
+  {
+   "id": "rock_1",
+   "asset": "rock_large",
+   "at": [
+    32,
+    30
+   ]
+  }
+ ],
+ "markers": [
+  {
+   "id": "start",
+   "type": "spawn",
+   "at": [
+    8,
+    40
+   ]
+  },
+  {
+   "id": "east",
+   "type": "exit",
+   "area": [
+    112,
+    48,
+    16,
+    16
+   ],
+   "properties": {
+    "to": "village",
+    "marker": "west"
+   }
+  }
+ ]
+}

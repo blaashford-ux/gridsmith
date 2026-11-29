@@ -1,0 +1,26 @@
+{
+ "format": "recipe/1",
+ "id": "fern",
+ "size": [
+  16,
+  14
+ ],
+ "seed": 71,
+ "name": "Fern",
+ "output": {
+  "kind": "tile_variants",
+  "count": 3
+ },
+ "steps": [
+  {
+   "op": "blade_cluster",
+   "material": "foliage",
+   "blades": 7
+  },
+  {
+   "op": "outline",
+   "material": "foliage",
+   "level": 0
+  }
+ ]
+}

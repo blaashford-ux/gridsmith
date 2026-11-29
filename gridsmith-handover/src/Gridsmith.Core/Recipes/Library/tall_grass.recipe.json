@@ -1,0 +1,11 @@
+{
+ "format": "recipe/1",
+ "id": "tall_grass",
+ "size": [16, 14],
+ "seed": 41,
+ "output": { "kind": "tile_variants", "count": 3 },
+ "steps": [
+  { "op": "blade_cluster", "material": "grass", "blades": 6 },
+  { "op": "outline", "material": "grass", "level": 0 }
+ ]
+}

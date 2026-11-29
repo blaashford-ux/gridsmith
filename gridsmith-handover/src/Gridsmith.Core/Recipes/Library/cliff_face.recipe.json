@@ -1,0 +1,29 @@
+{
+ "format": "recipe/1",
+ "id": "cliff_face",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 92,
+ "name": "Cliff face",
+ "tileable": true,
+ "output": {
+  "kind": "tile_variants",
+  "count": 3
+ },
+ "steps": [
+  {
+   "op": "bricks",
+   "material": "stone",
+   "level": 2,
+   "brickW": 8,
+   "brickH": 4,
+   "mortarLevel": 0
+  },
+  {
+   "op": "ramp_shade",
+   "strength": 1
+  }
+ ]
+}

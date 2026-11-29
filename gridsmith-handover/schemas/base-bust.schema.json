@@ -1,0 +1,112 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "base_busts.json",
+ "type": "object",
+ "required": [
+  "format",
+  "size",
+  "anchor",
+  "layerOrder",
+  "palette",
+  "expressions",
+  "busts"
+ ],
+ "properties": {
+  "format": {
+   "const": "base-bust/1"
+  },
+  "size": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "anchor": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "layerOrder": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "palette": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "role",
+     "default"
+    ],
+    "properties": {
+     "role": {
+      "type": "string"
+     },
+     "default": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "expressions": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+   }
+  },
+  "busts": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "body",
+     "expression"
+    ],
+    "properties": {
+     "body": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1
+     },
+     "expression": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "minItems": 1
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "sampleHair": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    }
+   }
+  }
+ },
+ "additionalProperties": false
+}

@@ -1,0 +1,178 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "<id>.piece.json",
+ "type": "object",
+ "required": [
+  "format",
+  "id",
+  "slot",
+  "kind",
+  "facings",
+  "roles"
+ ],
+ "properties": {
+  "format": {
+   "const": "piece/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "name": {
+   "type": "string"
+  },
+  "slot": {
+   "enum": [
+    "hair",
+    "head",
+    "face",
+    "torso",
+    "legs",
+    "feet",
+    "back",
+    "hand_near",
+    "hand_far"
+   ]
+  },
+  "kind": {
+   "enum": [
+    "fitted",
+    "rigid",
+    "flowing"
+   ]
+  },
+  "bodies": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+   }
+  },
+  "oneSided": {
+   "type": "boolean"
+  },
+  "facings": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "image"
+    ],
+    "properties": {
+     "image": {
+      "type": "string"
+     },
+     "anchor": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "backImage": {
+      "type": "string"
+     },
+     "hideMask": {
+      "type": "string"
+     },
+     "order": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "roles": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "swatch",
+     "levels"
+    ],
+    "properties": {
+     "swatch": {
+      "enum": [
+       "main",
+       "trim",
+       "metal",
+       "hair",
+       "skin"
+      ]
+     },
+     "levels": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "grip": {
+   "type": "object",
+   "required": [
+    "point"
+   ],
+   "properties": {
+    "point": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "angles": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "number"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "flow": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "fixedRows": {
+     "type": "integer"
+    },
+    "sway": {
+     "type": "number"
+    },
+    "lagFrames": {
+     "type": "integer"
+    },
+    "strideFrames": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "hides": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "portrait": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "image": {
+     "type": "string"
+    },
+    "backImage": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "additionalProperties": false
+}

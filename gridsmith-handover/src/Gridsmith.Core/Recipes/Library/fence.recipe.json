@@ -1,0 +1,82 @@
+{
+ "format": "recipe/1",
+ "id": "fence",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 81,
+ "name": "Fence section",
+ "output": {
+  "kind": "tile_variants",
+  "count": 1
+ },
+ "steps": [
+  {
+   "op": "rect",
+   "rect": [
+    1,
+    3,
+    3,
+    12
+   ],
+   "material": "wood",
+   "level": 2
+  },
+  {
+   "op": "rect",
+   "rect": [
+    12,
+    3,
+    3,
+    12
+   ],
+   "material": "wood",
+   "level": 2
+  },
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    5,
+    16,
+    2
+   ],
+   "material": "wood",
+   "level": 3
+  },
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    10,
+    16,
+    2
+   ],
+   "material": "wood",
+   "level": 3
+  },
+  {
+   "op": "outline"
+  }
+ ],
+ "placement": {
+  "footprint": [
+   1,
+   1
+  ],
+  "anchor": [
+   8,
+   15
+  ],
+  "collision": [
+   [
+    0,
+    8,
+    16,
+    7
+   ]
+  ],
+  "sortY": 14
+ }
+}

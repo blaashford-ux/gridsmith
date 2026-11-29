@@ -1,0 +1,41 @@
+{
+ "format": "piece/1",
+ "id": "pickaxe",
+ "slot": "hand_near",
+ "kind": "rigid",
+ "bodies": [
+  "male",
+  "female"
+ ],
+ "oneSided": true,
+ "facings": {
+  "s": {
+   "image": "pickaxe/s.png",
+   "anchor": [
+    3,
+    12
+   ],
+   "order": 1
+  }
+ },
+ "roles": {
+  "head": {
+   "swatch": "metal",
+   "levels": 3
+  },
+  "handle": {
+   "swatch": "main",
+   "levels": 2
+  }
+ },
+ "grip": {
+  "point": [
+   3,
+   12
+  ],
+  "angles": {
+   "s": 0,
+   "e": 45
+  }
+ }
+}

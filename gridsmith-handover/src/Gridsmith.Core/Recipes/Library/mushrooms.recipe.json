@@ -1,0 +1,102 @@
+{
+ "format": "recipe/1",
+ "id": "mushrooms",
+ "size": [
+  12,
+  11
+ ],
+ "seed": 72,
+ "name": "Mushrooms",
+ "output": {
+  "kind": "tile_variants",
+  "count": 2
+ },
+ "steps": [
+  {
+   "op": "blob",
+   "id": "cap1",
+   "rect": [
+    1,
+    2,
+    7,
+    5
+   ],
+   "sides": 8,
+   "jitter": 0.2,
+   "material": "red",
+   "level": 2
+  },
+  {
+   "op": "blob",
+   "id": "cap2",
+   "rect": [
+    7,
+    5,
+    5,
+    4
+   ],
+   "sides": 7,
+   "jitter": 0.2,
+   "material": "red",
+   "level": 2
+  },
+  {
+   "op": "rect",
+   "rect": [
+    3,
+    6,
+    2,
+    3
+   ],
+   "material": "white",
+   "level": 3
+  },
+  {
+   "op": "rect",
+   "rect": [
+    9,
+    8,
+    1,
+    2
+   ],
+   "material": "white",
+   "level": 3
+  },
+  {
+   "op": "rect",
+   "rect": [
+    3,
+    3,
+    1,
+    1
+   ],
+   "material": "white",
+   "level": 4
+  },
+  {
+   "op": "rect",
+   "rect": [
+    5,
+    4,
+    1,
+    1
+   ],
+   "material": "white",
+   "level": 4
+  },
+  {
+   "op": "rect",
+   "rect": [
+    9,
+    6,
+    1,
+    1
+   ],
+   "material": "white",
+   "level": 4
+  },
+  {
+   "op": "outline"
+  }
+ ]
+}

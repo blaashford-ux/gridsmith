@@ -1,0 +1,167 @@
+{
+ "format": "theme/1",
+ "id": "pico8",
+ "name": "PICO-8",
+ "colorSpace": "fixed",
+ "credit": "PICO-8 is by Lexaloffle Games.",
+ "colors": [
+  {
+   "id": "pico8.00",
+   "hex": "#000000"
+  },
+  {
+   "id": "pico8.01",
+   "hex": "#1d2b53"
+  },
+  {
+   "id": "pico8.02",
+   "hex": "#7e2553"
+  },
+  {
+   "id": "pico8.03",
+   "hex": "#008751"
+  },
+  {
+   "id": "pico8.04",
+   "hex": "#ab5236"
+  },
+  {
+   "id": "pico8.05",
+   "hex": "#5f574f"
+  },
+  {
+   "id": "pico8.06",
+   "hex": "#c2c3c7"
+  },
+  {
+   "id": "pico8.07",
+   "hex": "#fff1e8"
+  },
+  {
+   "id": "pico8.08",
+   "hex": "#ff004d"
+  },
+  {
+   "id": "pico8.09",
+   "hex": "#ffa300"
+  },
+  {
+   "id": "pico8.10",
+   "hex": "#ffec27"
+  },
+  {
+   "id": "pico8.11",
+   "hex": "#00e756"
+  },
+  {
+   "id": "pico8.12",
+   "hex": "#29adff"
+  },
+  {
+   "id": "pico8.13",
+   "hex": "#83769c"
+  },
+  {
+   "id": "pico8.14",
+   "hex": "#ff77a8"
+  },
+  {
+   "id": "pico8.15",
+   "hex": "#ffccaa"
+  }
+ ],
+ "ramps": {
+  "outline": [
+   "pico8.00"
+  ],
+  "grass": [
+   "pico8.03",
+   "pico8.11"
+  ],
+  "foliage": [
+   "pico8.01",
+   "pico8.03",
+   "pico8.11"
+  ],
+  "pine": [
+   "pico8.01",
+   "pico8.03"
+  ],
+  "bark": [
+   "pico8.02",
+   "pico8.04"
+  ],
+  "dirt": [
+   "pico8.05",
+   "pico8.04",
+   "pico8.09",
+   "pico8.15"
+  ],
+  "water": [
+   "pico8.01",
+   "pico8.12",
+   "pico8.06",
+   "pico8.07"
+  ],
+  "stone": [
+   "pico8.05",
+   "pico8.13",
+   "pico8.06",
+   "pico8.07"
+  ],
+  "wood": [
+   "pico8.05",
+   "pico8.04",
+   "pico8.09",
+   "pico8.15"
+  ],
+  "metal": [
+   "pico8.01",
+   "pico8.05",
+   "pico8.13",
+   "pico8.06",
+   "pico8.07"
+  ],
+  "cloth": [
+   "pico8.01",
+   "pico8.05",
+   "pico8.13",
+   "pico8.06"
+  ],
+  "skin": [
+   "pico8.04",
+   "pico8.14",
+   "pico8.15",
+   "pico8.07"
+  ],
+  "hair": [
+   "pico8.00",
+   "pico8.02",
+   "pico8.04",
+   "pico8.09"
+  ],
+  "red": [
+   "pico8.02",
+   "pico8.04",
+   "pico8.14"
+  ],
+  "yellow": [
+   "pico8.09",
+   "pico8.10"
+  ],
+  "white": [
+   "pico8.06",
+   "pico8.07"
+  ],
+  "purple": [
+   "pico8.01",
+   "pico8.13"
+  ],
+  "pink": [
+   "pico8.02",
+   "pico8.14",
+   "pico8.15"
+  ]
+ },
+ "outline": "pico8.00"
+}

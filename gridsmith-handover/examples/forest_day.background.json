@@ -1,0 +1,59 @@
+{
+ "format": "background/1",
+ "id": "forest_day",
+ "size": [
+  640,
+  360
+ ],
+ "safe": [
+  80,
+  90,
+  480,
+  270
+ ],
+ "layers": [
+  {
+   "id": "sky",
+   "image": "forest_day/sky.png",
+   "scroll": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ground",
+   "image": "forest_day/ground.png",
+   "scroll": [
+    1,
+    1
+   ]
+  }
+ ],
+ "positions": {
+  "groundY": 300,
+  "party": [
+   [
+    200,
+    300
+   ],
+   [
+    160,
+    312
+   ],
+   [
+    120,
+    324
+   ]
+  ],
+  "enemies": [
+   [
+    460,
+    300
+   ],
+   [
+    510,
+    318
+   ]
+  ]
+ }
+}

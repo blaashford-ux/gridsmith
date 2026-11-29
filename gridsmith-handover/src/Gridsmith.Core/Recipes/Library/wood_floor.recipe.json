@@ -1,0 +1,23 @@
+{
+ "format": "recipe/1",
+ "id": "wood_floor",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 101,
+ "tileable": true,
+ "output": {
+  "kind": "tile_variants",
+  "count": 3
+ },
+ "steps": [
+  {
+   "op": "planks",
+   "material": "wood",
+   "level": 2,
+   "plankW": 4,
+   "gapLevel": 0
+  }
+ ]
+}

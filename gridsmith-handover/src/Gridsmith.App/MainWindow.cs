@@ -1,0 +1,647 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Gridsmith.Core.Api;
+using Gridsmith.Core.Commands;
+using Gridsmith.Ipc;
+using Gridsmith.Core.Projects;
+using Gridsmith.Core.Themes;
+using Gridsmith.Core.Util;
+
+namespace Gridsmith.App;
+
+public sealed class MainWindow : Window
+{
+    private readonly CanvasView _canvas = new();
+    private readonly WrapPanel _swatches = new() { Orientation = Orientation.Horizontal };
+    private readonly StackPanel _layerList = new() { Spacing = 2 };
+    private readonly TextBlock _status = new() { Margin = new Thickness(8, 2) };
+    private readonly TextBlock _frameLabel = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0) };
+    private readonly TextBlock _colorLabel = new() { Margin = new Thickness(0, 4) };
+    private ProjectSession? _session;
+    private DispatcherTimer? _autosave;
+    private int _frame;
+    private string? _layerId;
+    private readonly ContentControl _assetsHost = new() { Content = new TextBlock { Text = "Create or open a project to see its assets here.", Margin = new Thickness(12), TextWrapping = TextWrapping.Wrap } };
+    private readonly ContentControl _editorHost = new();
+    private readonly TextBlock _editorTitle = new();
+    private readonly TextBlock _emptyState = new() { Text = "Pick an asset on the left to edit it, or make a new one from the New menu.", Margin = new Thickness(24), TextWrapping = TextWrapping.Wrap, Opacity = 0.7 };
+    private readonly Grid _body = new() { ColumnDefinitions = new ColumnDefinitions("320,5,*") };
+    private Control? _pixelEditor;
+    private AssetBrowser? _browser;
+    private AssetRef? _current;
+    private readonly ToolHost _host = new();
+    private readonly AppSettings _settings = AppSettings.Load();
+    private PipeServer? _pipe;
+    private ActivityWindow? _activity;
+    private DispatcherTimer? _flash;
+
+    public MainWindow()
+    {
+        Title = "Gridsmith";
+        Width = 1280; Height = 820;
+        Content = Build();
+        _canvas.ColorPicked += id => { if (id != null) { _canvas.ColorId = id; UpdateColorLabel(); } };
+        _canvas.Error += m => _status.Text = m;
+        _canvas.Hover += (x, y) => _status.Text = $"({x}, {y})";
+        Closing += OnWindowClosing;
+        _host.SessionChanged += s =>
+        {
+            // Claude created or opened a project over the pipe: show it here.
+            if (s != null && !ReferenceEquals(s, _session)) Dispatcher.UIThread.Post(() => { if (!ReferenceEquals(s, _session)) Attach(s, fromHost: true); });
+        };
+        _host.Touched += ids => Dispatcher.UIThread.Post(() => Highlight(ids));
+        _pipe = new PipeServer(_host, f => Dispatcher.UIThread.InvokeAsync(f).GetTask());
+        _pipe.Start();
+        KeyDown += OnKey;
+        Opened += (_, _) => SetStatus("Create or open a project to begin (File menu).");
+        Opened += (_, _) =>
+        {
+            // Build automation: GRIDSMITH_MAKE_MCPB=<file> writes the connector and exits without showing anything.
+            if (Environment.GetEnvironmentVariable("GRIDSMITH_MAKE_MCPB") is { Length: > 0 } outFile)
+            {
+                try { var r = Core.Export.McpBundle.Build(Path.Combine(AppContext.BaseDirectory, "mcp-server"), outFile, typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "1.0.0", _settings.ProjectsFolder ?? AppSettings.SuggestedFolder); File.WriteAllText(outFile + ".log", $"ok {r.Files} files {r.Bytes} bytes"); }
+                catch (Exception e) { File.WriteAllText(outFile + ".log", "FAILED " + e); }
+                Close();
+            }
+        };
+        CrashLog.Notify = ex => Dispatcher.UIThread.Post(() => SetStatus("Something went wrong: " + ex.Message + "  (details: " + CrashLog.Path + ")"));
+        Opened += async (_, _) => { if (Environment.GetEnvironmentVariable("GRIDSMITH_SELFTEST") == null && Environment.GetEnvironmentVariable("GRIDSMITH_MAKE_MCPB") == null) { if (await EnsureProjectsFolder() && _session == null && _settings.LastProject is { } last && File.Exists(Path.Combine(last, "project.json"))) OpenFolder(last); } };
+        Opened += async (_, _) => { if (Environment.GetEnvironmentVariable("GRIDSMITH_SELFTEST") is { Length: > 0 } outFile) await SelfTest(outFile); };
+    }
+
+    private Control Build()
+    {
+        var menu = new Menu();
+        var file = new MenuItem { Header = "_File" };
+        file.Items.Add(Item("_New project...", NewProject, "Ctrl+N"));
+        file.Items.Add(Item("_Open project...", OpenProject, "Ctrl+O"));
+        file.Items.Add(Item("Set _projects folder...", SetProjectsFolder));
+        file.Items.Add(Item("_Save", () => Do(() => { _session!.Save(); SetStatus("Saved."); }), "Ctrl+S"));
+        file.Items.Add(Item("_Export PNG...", ExportPng, "Ctrl+E"));
+        var edit = new MenuItem { Header = "_Edit" };
+        edit.Items.Add(Item("_Undo", () => Do(() => _session!.Undo()), "Ctrl+Z"));
+        edit.Items.Add(Item("_Redo", () => Do(() => _session!.Redo()), "Ctrl+Y"));
+        var create = new MenuItem { Header = "_New" };
+        foreach (var k in AssetModel.Order)
+        {
+            AssetKind kk = k;
+            create.Items.Add(Item(k == AssetKind.Source ? "Source image (import a picture)..." : AssetModel.Label(k), () => CreateNew(kk)));
+            if (k is AssetKind.Object or AssetKind.Map) create.Items.Add(new Separator());
+        }
+        var image = new MenuItem { Header = "_Image" };
+        image.Items.Add(Item("Import image into the open asset...", ImportImage));
+        image.Items.Add(Item("Open convert workspace", OpenConvert));
+        var view = new MenuItem { Header = "_View" };
+        view.Items.Add(Item("Show or hide the _asset browser", OpenAssets, "Ctrl+B"));
+        view.Items.Add(Item("Fit to window", () => _canvas.FitToView()));
+        view.Items.Add(Item("Toggle grid", () => { _canvas.ShowGrid = !_canvas.ShowGrid; _canvas.Refresh(); }));
+        var claude = new MenuItem { Header = "_Claude" };
+        var pause = new MenuItem { Header = "Pause Claude's edits", ToggleType = MenuItemToggleType.CheckBox };
+        pause.Click += (_, _) => { _host.Paused = pause.IsChecked; SetStatus(_host.Paused ? "Claude is paused: edits are refused until you resume." : "Claude can edit again."); };
+        claude.Items.Add(pause);
+        claude.Items.Add(Item("Activity log...", () => { _activity ??= new ActivityWindow(_host); _activity.Closed += (_, _) => _activity = null; _activity.Show(this); }));
+        claude.Items.Add(Item("Approve a folder for Claude...", ApproveFolder));
+        claude.Items.Add(Item("Save Claude connector (.mcpb)...", SaveConnector));
+        menu.Items.Add(file); menu.Items.Add(create); menu.Items.Add(edit); menu.Items.Add(image); menu.Items.Add(view); menu.Items.Add(claude);
+
+        // tools
+        var tools = new StackPanel { Margin = new Thickness(6), Spacing = 4, Width = 90 };
+        var group = "tool";
+        foreach (var (t, label) in new[] { (Tool.Pencil, "Pencil (B)"), (Tool.Eraser, "Eraser (E)"), (Tool.Fill, "Fill (G)"), (Tool.Eyedropper, "Pick (I)") })
+        {
+            var rb = new RadioButton { Content = label, GroupName = group, IsChecked = t == Tool.Pencil };
+            rb.IsCheckedChanged += (_, _) => { if (rb.IsChecked == true) _canvas.Tool = t; };
+            tools.Children.Add(rb);
+        }
+        var pp = new CheckBox { Content = "Pixel perfect", IsChecked = true };
+        pp.IsCheckedChanged += (_, _) => _canvas.PixelPerfect = pp.IsChecked == true;
+        tools.Children.Add(pp);
+
+        // right panel
+        var addLayer = new Button { Content = "+ layer" };
+        addLayer.Click += (_, _) => Do(() =>
+        {
+            var d = CurrentDoc(); if (d == null) return;
+            int n = d.Def.Layers.Count + 1; string id = $"layer_{n}"; while (d.FindLayer(id) != null) id = $"layer_{++n}";
+            _session!.Execute(new AddLayerCommand(d.Id, id, $"Layer {n}"));
+            _layerId = id;
+        });
+        var prev = new Button { Content = "<" }; prev.Click += (_, _) => { _frame = Math.Max(0, _frame - 1); SyncCanvas(); };
+        var next = new Button { Content = ">" }; next.Click += (_, _) => { var d = CurrentDoc(); if (d != null) _frame = Math.Min(d.FrameCount - 1, _frame + 1); SyncCanvas(); };
+        var addFrame = new Button { Content = "+ frame" };
+        addFrame.Click += (_, _) => Do(() => { var d = CurrentDoc(); if (d == null) return; _session!.Execute(new AddFrameCommand(d.Id, copyPrevious: true)); _frame = d.FrameCount - 1; });
+        var frames = new StackPanel { Orientation = Orientation.Horizontal, Children = { prev, _frameLabel, next, addFrame } };
+
+        var right = new StackPanel { Margin = new Thickness(8), Spacing = 6, Width = 260 };
+        right.Children.Add(new TextBlock { Text = "Colour", FontWeight = FontWeight.Bold });
+        right.Children.Add(_colorLabel);
+        right.Children.Add(new ScrollViewer { Content = _swatches, MaxHeight = 260, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
+        right.Children.Add(new TextBlock { Text = "Layers", FontWeight = FontWeight.Bold });
+        right.Children.Add(_layerList);
+        right.Children.Add(addLayer);
+        right.Children.Add(new TextBlock { Text = "Frames", FontWeight = FontWeight.Bold });
+        right.Children.Add(frames);
+
+        var pixel = new DockPanel();
+        DockPanel.SetDock(tools, Dock.Left); pixel.Children.Add(tools);
+        pixel.Children.Add(new ScrollViewer { Content = right, Width = 276 }.WithDock(Dock.Right));
+        pixel.Children.Add(_canvas);
+        _pixelEditor = pixel; _editorHost.Content = _emptyState;
+
+        _editorTitle.Margin = new Thickness(10, 4); _editorTitle.FontWeight = FontWeight.Bold;
+        var center = new DockPanel();
+        DockPanel.SetDock(_editorTitle, Dock.Top); center.Children.Add(_editorTitle);
+        center.Children.Add(_editorHost);
+
+        _body.Children.Add(_assetsHost); Grid.SetColumn(_assetsHost, 0);
+        var split = new GridSplitter { Width = 5, Background = new SolidColorBrush(Color.FromRgb(50, 50, 58)) }; _body.Children.Add(split); Grid.SetColumn(split, 1);
+        _body.Children.Add(center); Grid.SetColumn(center, 2);
+
+        var dock = new DockPanel();
+        DockPanel.SetDock(menu, Dock.Top); dock.Children.Add(menu);
+        DockPanel.SetDock(_status, Dock.Bottom); dock.Children.Add(_status);
+        dock.Children.Add(_body);
+        return dock;
+    }
+
+    private static MenuItem Item(string header, Action a, string? gesture = null)
+    {
+        var m = new MenuItem { Header = header };
+        if (gesture != null) m.InputGesture = KeyGesture.Parse(gesture);
+        m.Click += (_, _) => a();
+        return m;
+    }
+
+    private void OnKey(object? sender, KeyEventArgs e)
+    {
+        bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        if (ctrl && e.Key == Key.Z) { Do(() => _session?.Undo()); e.Handled = true; }
+        else if (ctrl && e.Key == Key.Y) { Do(() => _session?.Redo()); e.Handled = true; }
+        else if (ctrl && e.Key == Key.S) { Do(() => { _session?.Save(); SetStatus("Saved."); }); e.Handled = true; }
+        else if (ctrl && e.Key == Key.N) { NewProject(); e.Handled = true; }
+        else if (ctrl && e.Key == Key.O) { OpenProject(); e.Handled = true; }
+        else if (ctrl && e.Key == Key.E) { ExportPng(); e.Handled = true; }
+        else if (ctrl && e.Key == Key.B) { OpenAssets(); e.Handled = true; }
+    }
+
+    // ---------- project handling ----------
+
+    private async void NewProject()
+    {
+        if (!await EnsureProjectsFolder()) return;
+        var dlg = new NewProjectDialog(_settings.ProjectsFolder!);
+        var result = await dlg.ShowDialog<NewProjectResult?>(this);
+        if (result == null) return;
+        Do(() =>
+        {
+            var proj = Project.CreateWithBundledTheme(result.Id, result.Name, result.ThemeId);
+            Attach(ProjectSession.CreateNew(result.Folder, proj));
+            _session!.Execute(new CreateDocumentCommand("hero", "sprite", proj.Info.Character.Size[0], proj.Info.Character.Size[1], 1, 200));
+            _session.Save();
+            _settings.LastProject = result.Folder; _settings.Save();
+            ShowAsset(new(AssetKind.Sprite, "hero"));
+            _canvas.FitToView();
+        });
+    }
+
+    /// <summary>The projects folder is asked for once, then remembered. Claude is allowed to work inside it.</summary>
+    private async Task<bool> EnsureProjectsFolder()
+    {
+        if (_settings.ProjectsFolder != null && Directory.Exists(_settings.ProjectsFolder)) { ApproveProjectsFolder(); return true; }
+        var chosen = await new ProjectsFolderDialog(_settings.ProjectsFolder ?? AppSettings.SuggestedFolder).ShowDialog<string?>(this);
+        if (chosen == null) return false;
+        _settings.ProjectsFolder = chosen; _settings.Save(); ApproveProjectsFolder();
+        SetStatus("Projects folder: " + chosen);
+        return true;
+    }
+
+    private void ApproveProjectsFolder()
+    {
+        if (_settings.ProjectsFolder == null) return;
+        _host.Approved.Add(_settings.ProjectsFolder);
+        try { ApprovedFolders.Save(_host.Approved.Roots); } catch (IOException) { /* approval still holds for this session */ }
+    }
+
+    private async void SetProjectsFolder()
+    {
+        var chosen = await new ProjectsFolderDialog(_settings.ProjectsFolder ?? AppSettings.SuggestedFolder).ShowDialog<string?>(this);
+        if (chosen == null) return;
+        _settings.ProjectsFolder = chosen; _settings.Save(); ApproveProjectsFolder(); SetStatus("Projects folder: " + chosen);
+    }
+
+    private async void OpenProject()
+    {
+        if (!await EnsureProjectsFolder()) return;
+        var folder = await new ProjectPickerDialog(_settings).ShowDialog<string?>(this);
+        if (folder == null) return;
+        OpenFolder(folder);
+    }
+
+    private void OpenFolder(string folder) => Do(() =>
+    {
+        var s = ProjectSession.Open(folder);
+        Attach(s);
+        _settings.LastProject = folder; _settings.Save();
+        if (s.RecoveryAvailable) _ = AskRecover(s); // recovery is offered, never applied silently
+    });
+
+    private async Task AskRecover(ProjectSession s)
+    {
+        var dlg = new ConfirmDialog("Recover unsaved work?", "Gridsmith found autosaved changes from a session that did not close cleanly. Recover them?", "Recover", "Discard");
+        bool yes = await dlg.ShowDialog<bool>(this);
+        Do(() => { if (yes) s.Recover(); else s.DiscardRecovery(); Rebuild(); });
+    }
+
+    private bool _closeConfirmed;
+
+    /// <summary>Saves the project if it has unsaved changes. Called whenever the editor switches to something else, so work is not lost.</summary>
+    private void SaveIfDirty()
+    {
+        if (_session is not { Dirty: true } s) return;
+        try { s.Save(); SetStatus("Saved."); } catch (Exception ex) { SetStatus("Could not save: " + ex.Message); }
+    }
+
+    private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (!_closeConfirmed && Environment.GetEnvironmentVariable("GRIDSMITH_SELFTEST") == null && _session is { Dirty: true } s)
+        {
+            e.Cancel = true;
+            bool? choice = await new SaveChangesDialog(s.Project.Info.Name).ShowDialog<bool?>(this);
+            if (choice == null) return;
+            if (choice == true) { try { s.Save(); } catch (Exception ex) { SetStatus("Could not save: " + ex.Message); return; } }
+            _closeConfirmed = true; Close(); return;
+        }
+        _pipe?.Dispose(); _session?.Dispose();
+    }
+
+    private void Attach(ProjectSession s, bool fromHost = false)
+    {
+        if (!ReferenceEquals(_session, s)) { SaveIfDirty(); _session?.Dispose(); }
+        if (!fromHost) _host.AttachSession(s, disposeOld: false);
+        _session = s;
+        _canvas.Session = s;
+        s.Bus.Changed += _ => Dispatcher.UIThread.Post(Rebuild);
+        _autosave?.Stop();
+        _autosave = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+        _autosave.Tick += (_, _) => { try { s.Autosave(); } catch { /* next tick tries again */ } };
+        _autosave.Start();
+        Title = $"Gridsmith - {s.Project.Info.Name}";
+        _canvas.ColorId = s.Project.Theme.File.Colors.Count > 1 ? s.Project.Theme.File.Colors[1].Id : s.Project.Theme.File.Colors[0].Id;
+        BuildSwatches();
+        _browser = new AssetBrowser(s);
+        _browser.Opened += ShowAsset; _browser.CreateRequested += CreateNew;
+        _browser.Deleted += r => { if (r == _current) ShowEmpty(); };
+        _browser.Renamed += (old, now) => { if (old == _current) { _current = null; ShowAsset(now); } };
+        _assetsHost.Content = _browser;
+        _frame = 0; _layerId = null; ShowEmpty();
+        Rebuild();
+        foreach (var d in s.Project.Documents.Values)
+            if (AssetModel.KindOfDocument(s.Project, d) is { } k) { ShowAsset(new(k, d.Id)); break; }
+    }
+
+    /// <summary>The picture being edited in the pixel editor, or null when the editor area shows something else.</summary>
+    private Core.Documents.Document? CurrentDoc() =>
+        _session != null && _current is { IsDocument: true } r && _session.Project.Documents.TryGetValue(r.Id, out var d) ? d : null;
+
+    private void ShowEmpty()
+    {
+        _current = null; _editorHost.Content = _emptyState; _editorTitle.Text = "";
+    }
+
+    private void ShowEditorTitle()
+    {
+        if (_current is not { } r || _session == null) { _editorTitle.Text = ""; return; }
+        var d = CurrentDoc();
+        _editorTitle.Text = d != null ? $"Editing {AssetModel.Label(r.Kind).ToLowerInvariant()}: {d.Id}  ({d.Width}x{d.Height})"
+            : r.Kind == AssetKind.Source ? "Source image: " + Path.GetFileName(r.Id)
+            : $"Editing {AssetModel.Label(r.Kind).ToLowerInvariant()}: {r.Id}";
+    }
+
+    /// <summary>Swaps the main editor to the one for this kind of asset.</summary>
+    private void ShowAsset(AssetRef r)
+    {
+        if (_session == null) return;
+        if (!AssetModel.Exists(_session.Project, r)) { SetStatus($"{AssetModel.Label(r.Kind)} '{r.Id}' does not exist."); return; }
+        if (r == _current && _editorHost.Content != _emptyState) { _browser?.Select(r); return; }
+        SaveIfDirty();      // leaving what was being edited: save it first
+        _current = r;
+        switch (r.Kind)
+        {
+            case AssetKind.Tileset: _editorHost.Content = new TilesetEditorView(_session, r.Id); break;
+            case AssetKind.Map: _editorHost.Content = new MapEditorView(_session, r.Id); break;
+            case AssetKind.Background: _editorHost.Content = new BackgroundEditorView(_session, r.Id); break;
+            case AssetKind.Recipe: _editorHost.Content = new RecipeEditorView(_session, r.Id); break;
+            case AssetKind.Source: _editorHost.Content = new SourceEditorView(_session, r.Id, ConvertSource); break;
+            default:
+                _editorHost.Content = _pixelEditor; _canvas.DocumentId = r.Id; _frame = 0;
+                _layerId = CurrentDoc()?.Def.Layers.LastOrDefault(l => l.Type == "pixel")?.Id;
+                Rebuild(); break;
+        }
+        ShowEditorTitle(); _browser?.Select(r);
+    }
+
+    /// <summary>New menu: makes a blank asset of the kind and opens its editor.</summary>
+    private async void CreateNew(AssetKind kind)
+    {
+        if (_session == null) { SetStatus("Open or create a project first."); return; }
+        SaveIfDirty();
+        if (kind == AssetKind.Source) { await ImportSource(); return; }
+        Do(() =>
+        {
+            var p = _session.Project; string id = AssetModel.NewId(p, kind);
+            switch (kind)
+            {
+                case AssetKind.Tileset: _session.Execute(new Core.Tiles.UpsertTilesCommand(id, 16, [])); break;
+                case AssetKind.Map: CreateBlankMap(id); break;
+                case AssetKind.Background:
+                {
+                    var (bg, pngs) = Core.Maps.BackgroundBuilder.Build(p, id, "forest_day", 1); _session.Execute(new Core.Maps.CreateBackgroundCommand(bg, pngs)); break;
+                }
+                case AssetKind.Recipe:
+                {
+                    string material = p.Theme.Materials.FirstOrDefault() ?? "grass";
+                    string json = "{\"format\":\"recipe/1\",\"id\":\"" + id + "\",\"name\":\"New recipe\",\"size\":[16,16],\"seed\":1,\"output\":{\"kind\":\"image\"},\"steps\":[{\"op\":\"ellipse\",\"rect\":[2,2,12,12],\"material\":\"" + material + "\",\"level\":1}]}";
+                    _session.Execute(new Core.Recipes.SaveRecipeCommand(Core.Recipes.RecipeJson.Parse(json))); break;
+                }
+                default:
+                {
+                    var (w, h) = AssetModel.DefaultSize(p, kind);
+                    _session.Execute(new CreateDocumentCommand(id, AssetModel.DocumentKind(kind), w, h)); break;
+                }
+            }
+            ShowAsset(new(kind, id));
+            if (_current?.IsDocument == true) _canvas.FitToView();
+        });
+    }
+
+    /// <summary>An empty map on the first tileset (a blank tileset is made too if the project has none yet).</summary>
+    private void CreateBlankMap(string id)
+    {
+        var p = _session!.Project;
+        string tsId = p.Tilesets.Keys.FirstOrDefault() ?? "";
+        if (tsId.Length == 0)
+        {
+            tsId = AssetModel.NewId(p, AssetKind.Tileset); _session.Execute(new Core.Tiles.UpsertTilesCommand(tsId, 16, []));
+            SetStatus($"Made an empty tileset '{tsId}' for this map. Add tiles and a terrain to it, then paint.");
+        }
+        var ts = p.Tilesets[tsId];
+        var map = new Core.Tiles.MapFile { Id = id, Name = id, Size = [40, 24], TileSize = ts.TileSize, Tilesets = [tsId] };
+        var terr = ts.Terrains.OrderBy(t => t.Priority).FirstOrDefault();
+        char c = terr != null ? Core.Maps.MapOps.LegendChar(map, terr.Id) : '.';
+        for (int y = 0; y < map.Size[1]; y++) map.Terrain.Rows.Add(new string(c, map.Size[0]));
+        foreach (var k in new[] { "ground", "ground_detail", "overhead", "collision" }) map.Layers.Add(new Core.Tiles.MapLayer { Id = k, Kind = k });
+        _session.Execute(new Core.Maps.CreateMapCommand(map));
+    }
+
+    private async Task ImportSource()
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Import a source image", AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("Images") { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif"] }],
+        });
+        if (files.Count == 0) return;
+        Do(() =>
+        {
+            string path = files[0].Path.LocalPath;
+            _session!.Execute(new AddSourceCommand(Path.GetFileName(path), File.ReadAllBytes(path)));
+            ShowAsset(new(AssetKind.Source, AddSourceCommand.PathFor(Path.GetFileName(path))));
+        });
+    }
+
+    /// <summary>Source editor: a blank asset of the chosen kind with the image attached as a conversion layer, then the Convert window.</summary>
+    private void ConvertSource(AssetKind kind, string sourcePath) => Do(() =>
+    {
+        var p = _session!.Project; string id = AssetModel.NewId(p, kind); var (w, h) = AssetModel.DefaultSize(p, kind);
+        _session.Execute(new CreateDocumentCommand(id, AssetModel.DocumentKind(kind), w, h));
+        _session.Execute(new ImportImageCommand(id, "photo", Path.GetFileName(sourcePath), p.Assets[sourcePath]));
+        ShowAsset(new(kind, id)); OpenConvert();
+    });
+
+    private void BuildSwatches()
+    {
+        _swatches.Children.Clear();
+        if (_session == null) return;
+        foreach (var c in _session.Project.Theme.File.Colors)
+        {
+            var rgb = Rgb.FromHex(c.Hex);
+            var b = new Button
+            {
+                Width = 22, Height = 22, Margin = new Thickness(1), Padding = new Thickness(0),
+                Background = new SolidColorBrush(Color.FromRgb(rgb.R, rgb.G, rgb.B)),
+            };
+            ToolTip.SetTip(b, $"{c.Id} {c.Hex}");
+            string id = c.Id;
+            b.Click += (_, _) => { _canvas.ColorId = id; UpdateColorLabel(); };
+            _swatches.Children.Add(b);
+        }
+        UpdateColorLabel();
+    }
+
+    private void UpdateColorLabel()
+    {
+        _colorLabel.Text = _canvas.ColorId == null ? "(none)" : $"{_canvas.ColorId}  {_session?.Project.Theme.Resolve(_canvas.ColorId).ToHex()}";
+    }
+
+    private void Rebuild()
+    {
+        if (_session == null) return;
+        if (_current != null && !AssetModel.Exists(_session.Project, _current)) ShowEmpty();
+        _layerList.Children.Clear();
+        var d = CurrentDoc();
+        if (d != null)
+        {
+            if (_layerId == null || d.FindLayer(_layerId) == null) _layerId = d.Def.Layers.LastOrDefault(l => l.Type == "pixel")?.Id;
+            _frame = Math.Clamp(_frame, 0, d.FrameCount - 1);
+            for (int i = d.Def.Layers.Count - 1; i >= 0; i--)
+            {
+                var l = d.Def.Layers[i];
+                var vis = new CheckBox { IsChecked = l.IsVisible, Content = "", MinWidth = 24 };
+                string lid = l.Id;
+                vis.IsCheckedChanged += (_, _) => Do(() => _session!.Execute(new SetLayerPropertiesCommand(d.Id, lid, visible: vis.IsChecked == true)));
+                var name = new Button { Content = (l.Name ?? l.Id) + (l.IsLocked ? " (locked)" : ""), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
+                if (l.Id == _layerId) name.Background = new SolidColorBrush(Color.FromRgb(50, 90, 140));
+                name.Click += (_, _) => { _layerId = lid; Rebuild(); };
+                var row = new DockPanel(); DockPanel.SetDock(vis, Dock.Left); row.Children.Add(vis); row.Children.Add(name);
+                _layerList.Children.Add(row);
+            }
+            _frameLabel.Text = $"Frame {_frame + 1}/{d.FrameCount}";
+        }
+        SyncCanvas();
+    }
+
+    private void SyncCanvas()
+    {
+        _canvas.LayerId = _layerId; _canvas.Frame = _frame;
+        var d = CurrentDoc();
+        if (d != null) _frameLabel.Text = $"Frame {_frame + 1}/{d.FrameCount}";
+        _canvas.Refresh();
+    }
+
+    private async void ImportImage()
+    {
+        var d = CurrentDoc(); if (d == null || _session == null) { SetStatus("Open a document first."); return; }
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Import image", AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("Images") { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif"] }],
+        });
+        if (files.Count == 0) return;
+        Do(() =>
+        {
+            string path = files[0].Path.LocalPath;
+            int n = 1; string id = "photo"; while (d.FindLayer(id) != null) id = $"photo_{++n}";
+            _session.Execute(new ImportImageCommand(d.Id, id, Path.GetFileName(path), File.ReadAllBytes(path)));
+            _layerId = id;
+            OpenConvert();
+        });
+    }
+
+    private void OpenAssets()
+    {
+        if (_session == null) { SetStatus("Open or create a project first."); return; }
+        bool show = !_assetsHost.IsVisible; _assetsHost.IsVisible = show;
+        _body.ColumnDefinitions[0].Width = show ? new GridLength(320) : new GridLength(0);
+    }
+
+    private void OpenConvert()
+    {
+        var d = CurrentDoc(); if (d == null || _session == null) return;
+        var layer = d.Def.Layers.LastOrDefault(l => l.Type == "conversion");
+        if (layer == null) { SetStatus("This document has no conversion layer. Import an image first."); return; }
+        new ConvertWindow(_session, d.Id, layer.Id).Show(this);
+    }
+
+    /// <summary>Builds a project with every kind of asset, opens each one in its editor, and reports whether anything threw. Used by build checks.</summary>
+    private async Task SelfTest(string resultFile)
+    {
+        try
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "gridsmith-selftest-" + Guid.NewGuid().ToString("N")[..8]);
+            var proj = Project.CreateWithBundledTheme("selftest", "Selftest", "endesga32");
+            Attach(ProjectSession.CreateNew(dir, proj));
+            int w = 640, h = 480; var px = new byte[w * h * 4];
+            for (int i = 0; i < w * h; i++) { px[i * 4] = (byte)(i % w / 3); px[i * 4 + 1] = (byte)(i / w / 2); px[i * 4 + 2] = 90; px[i * 4 + 3] = 255; }
+            _session!.Execute(new CreateDocumentCommand("hero", "sprite", 16, 32, 1, 200));
+            _session.Execute(new ImportImageCommand("hero", "photo", "wide photo.png", Core.Formats.Png.WriteRgba(w, h, px)));
+            ShowAsset(new(AssetKind.Sprite, "hero"));
+            _session.Execute(new Core.Recipes.RunRecipeCommand(Core.Recipes.RecipeLibrary.Get("oak")!, "oak", null, null, 2));
+            _session.Execute(new Core.Recipes.RunRecipeCommand(Core.Recipes.RecipeLibrary.Get("dirt_path_edge")!, "path"));
+            var bp = Core.Tiles.TileJson.ReadBlueprint(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "selftest.blueprint.json")));
+            _session.Execute(new Core.Maps.SaveBlueprintCommand(bp, true));
+            var (gres, gcmd) = Core.Maps.BlueprintGenerator.Generate(_session.Project, bp, "forest_ground", null, false, 0, CancellationToken.None, null);
+            if (gcmd != null) _session.Execute(gcmd);
+            _session.Execute(new Core.Maps.CreateMapCommand(Core.Maps.SampleMapBuilder.Build(_session.Project, "forest_ground", "sample", 30, 17, 4)));
+            var (bgf, bgp) = Core.Maps.BackgroundBuilder.Build(_session.Project, "forest_day", "forest_day", 1); _session.Execute(new Core.Maps.CreateBackgroundCommand(bgf, bgp));
+            _session.Execute(new AddSourceCommand("scene.png", Core.Formats.Png.WriteRgba(w, h, px)));
+            OpenConvert();
+
+            // New menu: every kind makes a blank asset and opens its editor
+            foreach (var kind in AssetModel.Order.Where(k => k != AssetKind.Source))
+            {
+                CreateNew(kind);
+                if (_current?.Kind != kind) throw new Exception($"New {kind} did not open its editor (status: {_status.Text})");
+                await Task.Delay(50);
+            }
+            // the add-to-tileset path used by the browser, then the tileset it made
+            var t = _session.Project.Documents["tile_1"]; var set = _session.Project.Tilesets["forest_ground"];
+            _session.Execute(new Core.Tiles.UpsertTilesCommand("forest_ground", set.TileSize, [Core.Tiles.TilesetOps.FromDocument(t, "tile_1", 0, 1)]));
+            if (AssetModel.TilesetsHolding(_session.Project, "tile_1").Count != 1) throw new Exception("a tile added to a tileset was not reported as belonging to it");
+
+            // select and open every file in the browser, which swaps the editor each time
+            int opened = _browser!.Exercise();
+            if (opened < 15) throw new Exception($"the browser only listed {opened} assets");
+            ShowAsset(new(AssetKind.Map, "sample")); await Task.Delay(300);
+            var mv = _editorHost.Content as MapEditorView ?? throw new Exception("map editor did not open");
+            mv.Exercise();
+            await Task.Delay(1500);
+            File.WriteAllText(resultFile, "ok");
+        }
+        catch (Exception e) { File.WriteAllText(resultFile, "FAILED: " + e); }
+        Close();
+    }
+
+    /// <summary>Saves the .mcpb bundle: drop it into Claude Desktop (Settings > Extensions) or double-click it to install.</summary>
+    private async void SaveConnector()
+    {
+        string server = Path.Combine(AppContext.BaseDirectory, "mcp-server");
+        if (!File.Exists(Path.Combine(server, Core.Export.McpBundle.ServerExe)))
+        {
+            SetStatus("The server files are missing next to the app (" + server + "). Rebuild the app with 'dotnet build src/Gridsmith.App' to create them.");
+            return;
+        }
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save Claude connector", SuggestedFileName = "Gridsmith.mcpb", DefaultExtension = "mcpb", ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType("Claude extension (MCPB)") { Patterns = ["*.mcpb"] }],
+        });
+        if (file == null) return;
+        string path = file.Path.LocalPath, version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+        string projects = _settings.ProjectsFolder ?? AppSettings.SuggestedFolder;
+        SetStatus("Building the Claude connector...");
+        try
+        {
+            var (files, bytes) = await Task.Run(() => Core.Export.McpBundle.Build(server, path, version, projects));
+            SetStatus($"Saved {path} ({bytes / 1048576.0:F0} MB, {files} files). Drop it into Claude Desktop (Settings > Extensions) or double-click it.");
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true }); } catch (Exception) { /* showing the file is a courtesy */ }
+        }
+        catch (Exception e) when (e is CommandException or IOException or UnauthorizedAccessException) { SetStatus("Could not save the connector: " + e.Message); }
+    }
+
+    private async void ApproveFolder()
+    {
+        var f = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Folder Claude may read images from and create projects in" });
+        if (f.Count == 0) return;
+        _host.Approved.Add(f[0].Path.LocalPath);
+        try { ApprovedFolders.Save(_host.Approved.Roots); SetStatus("Approved for Claude: " + f[0].Path.LocalPath); }
+        catch (IOException e) { SetStatus("Could not save the approval: " + e.Message); }
+    }
+
+    private void Highlight(IReadOnlyList<string> ids)
+    {
+        SetStatus("Claude changed: " + string.Join(", ", ids));
+        _canvas.FlashUntil = DateTime.UtcNow.AddSeconds(1.5); _canvas.Refresh();
+        _flash ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
+        _flash.Stop(); _flash.Tick -= EndFlash; _flash.Tick += EndFlash; _flash.Start();
+        Rebuild();
+    }
+    private void EndFlash(object? s, EventArgs e) { _flash?.Stop(); _canvas.Refresh(); }
+
+    private async void ExportPng()
+    {
+        var d = CurrentDoc(); if (d == null || _session == null) return;
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export PNG", SuggestedFileName = d.Id + ".png",
+            FileTypeChoices = [new FilePickerFileType("PNG") { Patterns = ["*.png"] }],
+        });
+        if (file == null) return;
+        Do(() =>
+        {
+            var bytes = PngExport.RenderFrame(_session.Project, d, _frame, 1);
+            File.WriteAllBytes(file.Path.LocalPath, bytes);
+            SetStatus($"Exported {file.Path.LocalPath}");
+        });
+    }
+
+    private void Do(Action a)
+    {
+        try { a(); Rebuild(); }
+        catch (CommandException e) { SetStatus(e.Message); }
+        catch (Core.Formats.FormatException2 e) { SetStatus(e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { SetStatus("File error: " + e.Message); }
+    }
+
+    private void SetStatus(string s) => _status.Text = s;
+}
+
+internal static class ControlExt
+{
+    public static T WithDock<T>(this T c, Dock d) where T : Control { DockPanel.SetDock(c, d); return c; }
+}

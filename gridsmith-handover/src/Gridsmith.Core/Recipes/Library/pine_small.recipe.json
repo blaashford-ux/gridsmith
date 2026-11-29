@@ -1,0 +1,53 @@
+{
+ "format": "recipe/1",
+ "id": "pine_small",
+ "size": [
+  24,
+  40
+ ],
+ "seed": 22,
+ "name": "Small pine",
+ "output": {
+  "kind": "tile_variants",
+  "count": 3
+ },
+ "steps": [
+  {
+   "op": "trunk",
+   "material": "bark",
+   "cx": 12,
+   "top": 30,
+   "bottom": 37,
+   "width": 4
+  },
+  {
+   "op": "conifer_tiers",
+   "material": "pine",
+   "tiers": 4,
+   "bottom": 31
+  },
+  {
+   "op": "outline",
+   "all": true
+  }
+ ],
+ "placement": {
+  "footprint": [
+   2,
+   3
+  ],
+  "anchor": [
+   12,
+   37
+  ],
+  "collision": [
+   [
+    9,
+    32,
+    6,
+    5
+   ]
+  ],
+  "sortY": 36
+ }
+}

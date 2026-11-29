@@ -1,0 +1,75 @@
+# Build phases
+
+Each phase ends when its **Done when** list passes. The one-line version of this table is in design-spec.md.
+
+## 1. Core
+Read: file-formats.md. Schemas: project, theme, document.
+- Solution layout, PCG32, command bus, undo history, checkpoints, autosave, crash recovery.
+- Project create/open/save; theme model with named ramps; Custom theme and the bundled themes in themes/.
+- Document model: layers, frames, cels, tags, slices, indexed palette.
+- Minimal UI: canvas with zoom, pencil with pixel-perfect mode, eraser, fill, eyedropper, layers, undo, PNG export.
+
+**Done when:** save and reload is lossless (compare every file); every command's undo restores byte-identical state; examples/project.json, forest-test.theme.json and every theme in themes/ load.
+
+## 2. Conversion
+Read: algorithms.md (Conversion).
+- Import, grid overlay with drag/scale/nudge, all sampling methods, background removal, quantise, dithers, overrides, presets, batch, multi-box.
+
+**Done when:** golden tests give exact pixels for each sampling method; a 4096×4096 source re-renders under 50 ms on grid drag; changing the grid offers keep/rescale/discard for overrides.
+
+## 3. MCP
+Read: mcp-tools.md. Schema: draw-ops.
+- Server, named pipe to a running app, headless fallback, activity log, pause, highlight of changes.
+- Tool groups: Project, Seeing, Conversion, Editing.
+
+**Done when:** from Claude Code, Claude creates a project, converts a photo to a 16×32 sprite, edits it and checks its own preview; every tool has an error-path test.
+
+## 4. Full editor and packs
+Read: export-pack.md. Schemas: pack, palettes.
+- Remaining drawing tools, selection, symmetry, brushes, palette editor, hardware profiles and validator.
+- GIF, APNG, sprite sheet, CSV and Tiled export.
+- Asset pack publish/export/import, hashes, Aseprite-style JSON, loader.ts, screen.ts, ids.ts, Phaser test page.
+- Palette and Output tool groups.
+
+**Done when:** each profile catches a deliberately broken document; republishing one sprite changes only its files and manifest entry; a tagged sheet plays in Phaser 4; screen.ts gives the right scale and view for 1920×950, 1920×1080, 2560×1440 and 125%/150% display scaling.
+
+## 5. Recipes
+Read: recipes.md. Schema: recipe. Reference: reference/forest.
+- Recipe engine, operations including the natural-shape ones, style sheet, parameter panel, variants, long-running jobs, Recipes tools.
+
+**Done when:** same recipe and seed give identical pixels; grass, a large rock and an oak made from chat are judged usable beside forest_4x.png.
+
+## 6. Tiles, maps and backgrounds
+Read: algorithms.md (Terrain edges), recipes.md (Blueprints). Schemas: blueprint, map, background.
+- Terrain (16-tile corner set; 47-tile for walls), cliffs, objects, building assembler, animated tiles, blueprint generation, checks, contact sheet, sample map, map editor with walk test, background editor.
+
+**Done when:** in a new project, "Create a complete outdoor forest tileset" produces every item in examples/forest.blueprint.json, passes checks under forest-test and one other theme, and gives a sample map that runs in Phaser; the user judges it at least as good as forest_4x.png. An interior and a battle background load too.
+
+**Watch:** bridge, cliffs, joining canopy and campfire were never prototyped. Build each early and show it. Break up same-kind trees (shape, size, hue variants).
+
+## Before 7: art test
+Take one layered character through base body transfer, a walk, a side-view battle pose and a portrait in Phaser. Show the user. Confirm 16×32 and 96×96 or change them. Use the draft bodies as they are: the user may rework them later and import replacements, so draft body quality does not block this test or phase 7.
+
+## 7. Rig and directions
+Read: algorithms.md (Directions). Schemas: rig, base-body, piece. Reference: reference/bodies.
+- Rig, part painting, base bodies with anchors (create, import), base body transfer, attachment piece editor with ghost body and live preview, Has weapon, mirroring with re-shade, flat spin, Rig tools.
+
+**Done when:** male and female reach eight usable facings, with and without a weapon; hair drawn once fits both; an imported body works (layout in file-formats.md); replacing a body rebuilds what uses it. Flowing pieces are deferred: build fitted and rigid only, and leave the `flowing` kind and `flow` fields reserved.
+
+## 8. Animation studio
+Read: algorithms.md (Animation). Schema: motion.
+- Workspace, timeline with onion skin, all templates, creature templates, overrides, checks, pose-sheet import, GIF export, layered export, random composer, Animation tools.
+
+**Done when:** a layered player has every field and battle animation at the frame counts in the spec; a seeded random character plays in Phaser with swapped colours.
+
+## 9. Portraits
+Schema: base-bust. Reference: reference/portraits.
+- Portrait workspace, layers including back hair, six expressions, shared swatches, sprite/portrait pairing by id, export, tools.
+
+**Done when:** a random character shows matching portrait and sprite in Phaser and the expression can be swapped.
+
+## 10. Release polish
+- SNES and Mega Drive binary export, Godot, Unity and plain web presets, CRT preview.
+- Installer and portable zip, shortcut editor, help, performance pass, notices, licence screen.
+
+**Done when:** a clean Windows machine installs it, connects Claude over MCP by following the help, and completes one sprite and one map.

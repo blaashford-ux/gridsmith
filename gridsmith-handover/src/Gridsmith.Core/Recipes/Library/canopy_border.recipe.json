@@ -1,0 +1,35 @@
+{
+ "format": "recipe/1",
+ "id": "canopy_border",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 41,
+ "name": "Joining canopy for forest borders",
+ "tileable": true,
+ "output": {
+  "kind": "tile_variants",
+  "count": 4
+ },
+ "steps": [
+  {
+   "op": "fill",
+   "material": "foliage",
+   "level": 2
+  },
+  {
+   "op": "noise",
+   "type": "value",
+   "scale": 3,
+   "material": "foliage",
+   "min": 0,
+   "max": 3
+  },
+  {
+   "op": "leaf_dapple",
+   "material": "foliage",
+   "count": 24
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "format": "recipe/1",
+ "id": "bg_cave_far",
+ "size": [
+  640,
+  360
+ ],
+ "seed": 9,
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "ellipse",
+   "rect": [
+    60,
+    120,
+    200,
+    140
+   ],
+   "material": "stone",
+   "level": 0
+  },
+  {
+   "op": "ellipse",
+   "rect": [
+    380,
+    90,
+    220,
+    180
+   ],
+   "material": "stone",
+   "level": 0
+  }
+ ],
+ "name": "Cave depths"
+}

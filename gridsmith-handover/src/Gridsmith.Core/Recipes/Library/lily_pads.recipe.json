@@ -1,0 +1,59 @@
+{
+ "format": "recipe/1",
+ "id": "lily_pads",
+ "size": [
+  16,
+  10
+ ],
+ "seed": 74,
+ "name": "Lily pads",
+ "output": {
+  "kind": "tile_variants",
+  "count": 2
+ },
+ "steps": [
+  {
+   "op": "blob",
+   "rect": [
+    1,
+    2,
+    7,
+    5
+   ],
+   "sides": 9,
+   "jitter": 0.25,
+   "material": "grass",
+   "level": 2
+  },
+  {
+   "op": "blob",
+   "rect": [
+    8,
+    4,
+    6,
+    4
+   ],
+   "sides": 8,
+   "jitter": 0.25,
+   "material": "grass",
+   "level": 1
+  },
+  {
+   "op": "flower_cluster",
+   "stem": "grass",
+   "petal": {
+    "material": [
+     "white",
+     "pink"
+    ],
+    "level": 4
+   },
+   "count": 1
+  },
+  {
+   "op": "outline",
+   "material": "grass",
+   "level": 0
+  }
+ ]
+}

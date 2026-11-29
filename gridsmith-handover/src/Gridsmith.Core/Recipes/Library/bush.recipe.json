@@ -1,0 +1,13 @@
+{
+ "format": "recipe/1",
+ "id": "bush",
+ "size": [22, 18],
+ "seed": 31,
+ "output": { "kind": "tile_variants", "count": 2 },
+ "steps": [
+  { "op": "leaf_clumps", "material": "foliage", "scale": 0.45, "cx": 11, "cy": 10, "variety": 0.5 },
+  { "op": "leaf_dapple", "material": "foliage", "count": 14 },
+  { "op": "outline" }
+ ],
+ "placement": { "footprint": [1, 1], "anchor": [11, 17], "sortY": 16 }
+}

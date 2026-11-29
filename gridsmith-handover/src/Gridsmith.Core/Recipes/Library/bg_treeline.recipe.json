@@ -1,0 +1,92 @@
+{
+ "format": "recipe/1",
+ "id": "bg_treeline",
+ "size": [
+  640,
+  360
+ ],
+ "seed": 4,
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "leaf_clumps",
+   "into": "trees",
+   "material": "foliage",
+   "scale": 1.1,
+   "cx": 40,
+   "cy": 270,
+   "variety": 0.6
+  },
+  {
+   "op": "leaf_clumps",
+   "into": "trees",
+   "material": "foliage",
+   "scale": 1.1,
+   "cx": 150,
+   "cy": 278,
+   "variety": 0.6
+  },
+  {
+   "op": "leaf_clumps",
+   "into": "trees",
+   "material": "foliage",
+   "scale": 1.1,
+   "cx": 260,
+   "cy": 286,
+   "variety": 0.6
+  },
+  {
+   "op": "leaf_clumps",
+   "into": "trees",
+   "material": "foliage",
+   "scale": 1.1,
+   "cx": 370,
+   "cy": 270,
+   "variety": 0.6
+  },
+  {
+   "op": "leaf_clumps",
+   "into": "trees",
+   "material": "foliage",
+   "scale": 1.1,
+   "cx": 480,
+   "cy": 278,
+   "variety": 0.6
+  },
+  {
+   "op": "leaf_clumps",
+   "into": "trees",
+   "material": "foliage",
+   "scale": 1.1,
+   "cx": 590,
+   "cy": 286,
+   "variety": 0.6
+  },
+  {
+   "op": "leaf_dapple",
+   "into": "trees",
+   "material": "foliage",
+   "count": 220
+  },
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    300,
+    640,
+    60
+   ],
+   "material": "foliage",
+   "level": 0
+  },
+  {
+   "op": "outline",
+   "into": "trees",
+   "material": "foliage",
+   "level": 0
+  }
+ ],
+ "name": "Tree line"
+}

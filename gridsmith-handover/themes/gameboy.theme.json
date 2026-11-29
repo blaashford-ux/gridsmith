@@ -1,0 +1,110 @@
+{
+ "format": "theme/1",
+ "id": "gameboy",
+ "name": "Game Boy (4 shades)",
+ "colorSpace": "fixed",
+ "credit": "The common green approximation of the original screen.",
+ "colors": [
+  {
+   "id": "gameboy.00",
+   "hex": "#0f380f"
+  },
+  {
+   "id": "gameboy.01",
+   "hex": "#306230"
+  },
+  {
+   "id": "gameboy.02",
+   "hex": "#8bac0f"
+  },
+  {
+   "id": "gameboy.03",
+   "hex": "#9bbc0f"
+  }
+ ],
+ "ramps": {
+  "outline": [
+   "gameboy.00"
+  ],
+  "grass": [
+   "gameboy.01",
+   "gameboy.02",
+   "gameboy.03"
+  ],
+  "foliage": [
+   "gameboy.00",
+   "gameboy.01",
+   "gameboy.02"
+  ],
+  "pine": [
+   "gameboy.00",
+   "gameboy.01",
+   "gameboy.02"
+  ],
+  "bark": [
+   "gameboy.00",
+   "gameboy.01"
+  ],
+  "dirt": [
+   "gameboy.01",
+   "gameboy.02"
+  ],
+  "water": [
+   "gameboy.00",
+   "gameboy.01",
+   "gameboy.02",
+   "gameboy.03"
+  ],
+  "stone": [
+   "gameboy.01",
+   "gameboy.02",
+   "gameboy.03"
+  ],
+  "wood": [
+   "gameboy.00",
+   "gameboy.01",
+   "gameboy.02",
+   "gameboy.03"
+  ],
+  "metal": [
+   "gameboy.00",
+   "gameboy.01",
+   "gameboy.02",
+   "gameboy.03"
+  ],
+  "cloth": [
+   "gameboy.01",
+   "gameboy.02"
+  ],
+  "skin": [
+   "gameboy.01",
+   "gameboy.02",
+   "gameboy.03"
+  ],
+  "hair": [
+   "gameboy.00",
+   "gameboy.01",
+   "gameboy.02"
+  ],
+  "red": [
+   "gameboy.01",
+   "gameboy.02"
+  ],
+  "yellow": [
+   "gameboy.02",
+   "gameboy.03"
+  ],
+  "white": [
+   "gameboy.03"
+  ],
+  "purple": [
+   "gameboy.01",
+   "gameboy.02"
+  ],
+  "pink": [
+   "gameboy.01",
+   "gameboy.03"
+  ]
+ },
+ "outline": "gameboy.00"
+}

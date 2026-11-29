@@ -1,0 +1,39 @@
+{
+ "format": "recipe/1",
+ "id": "forest_floor",
+ "size": [
+  16,
+  16
+ ],
+ "seed": 9,
+ "tileable": true,
+ "output": {
+  "kind": "tile_variants",
+  "count": 4
+ },
+ "steps": [
+  {
+   "op": "fill",
+   "material": "grass",
+   "level": 1
+  },
+  {
+   "op": "speckle",
+   "material": "grass",
+   "level": 0,
+   "count": 14
+  },
+  {
+   "op": "speckle",
+   "material": "foliage",
+   "level": 1,
+   "count": 6
+  },
+  {
+   "op": "speckle",
+   "material": "grass",
+   "level": 2,
+   "count": 4
+  }
+ ]
+}

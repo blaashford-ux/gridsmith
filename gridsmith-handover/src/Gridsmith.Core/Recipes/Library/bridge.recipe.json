@@ -1,0 +1,71 @@
+{
+ "format": "recipe/1",
+ "id": "bridge",
+ "size": [
+  48,
+  32
+ ],
+ "seed": 84,
+ "name": "Wooden bridge",
+ "output": {
+  "kind": "image"
+ },
+ "steps": [
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    6,
+    48,
+    20
+   ],
+   "material": "wood",
+   "level": 2,
+   "id": "deck"
+  },
+  {
+   "op": "planks",
+   "material": "wood",
+   "level": 2,
+   "plankW": 4,
+   "gapLevel": 0,
+   "mask": "deck"
+  },
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    4,
+    48,
+    3
+   ],
+   "material": "wood",
+   "level": 3
+  },
+  {
+   "op": "rect",
+   "rect": [
+    0,
+    25,
+    48,
+    3
+   ],
+   "material": "wood",
+   "level": 1
+  },
+  {
+   "op": "outline"
+  }
+ ],
+ "placement": {
+  "footprint": [
+   3,
+   2
+  ],
+  "anchor": [
+   24,
+   28
+  ],
+  "sortY": 27
+ }
+}

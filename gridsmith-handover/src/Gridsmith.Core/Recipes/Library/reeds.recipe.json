@@ -1,0 +1,26 @@
+{
+ "format": "recipe/1",
+ "id": "reeds",
+ "size": [
+  12,
+  20
+ ],
+ "seed": 73,
+ "name": "Reeds",
+ "output": {
+  "kind": "tile_variants",
+  "count": 2
+ },
+ "steps": [
+  {
+   "op": "blade_cluster",
+   "material": "grass",
+   "blades": 5
+  },
+  {
+   "op": "outline",
+   "material": "grass",
+   "level": 0
+  }
+ ]
+}

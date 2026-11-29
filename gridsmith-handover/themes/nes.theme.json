@@ -1,0 +1,330 @@
+{
+ "format": "theme/1",
+ "id": "nes",
+ "name": "NES",
+ "colorSpace": "fixed",
+ "credit": "The NES has no official RGB values. This is the Lospec \"Nintendo Entertainment System\" list.",
+ "colors": [
+  {
+   "id": "nes.00",
+   "hex": "#000000"
+  },
+  {
+   "id": "nes.01",
+   "hex": "#fcfcfc"
+  },
+  {
+   "id": "nes.02",
+   "hex": "#f8f8f8"
+  },
+  {
+   "id": "nes.03",
+   "hex": "#bcbcbc"
+  },
+  {
+   "id": "nes.04",
+   "hex": "#7c7c7c"
+  },
+  {
+   "id": "nes.05",
+   "hex": "#a4e4fc"
+  },
+  {
+   "id": "nes.06",
+   "hex": "#3cbcfc"
+  },
+  {
+   "id": "nes.07",
+   "hex": "#0078f8"
+  },
+  {
+   "id": "nes.08",
+   "hex": "#0000fc"
+  },
+  {
+   "id": "nes.09",
+   "hex": "#b8b8f8"
+  },
+  {
+   "id": "nes.10",
+   "hex": "#6888fc"
+  },
+  {
+   "id": "nes.11",
+   "hex": "#0058f8"
+  },
+  {
+   "id": "nes.12",
+   "hex": "#0000bc"
+  },
+  {
+   "id": "nes.13",
+   "hex": "#d8b8f8"
+  },
+  {
+   "id": "nes.14",
+   "hex": "#9878f8"
+  },
+  {
+   "id": "nes.15",
+   "hex": "#6844fc"
+  },
+  {
+   "id": "nes.16",
+   "hex": "#4428bc"
+  },
+  {
+   "id": "nes.17",
+   "hex": "#f8b8f8"
+  },
+  {
+   "id": "nes.18",
+   "hex": "#f878f8"
+  },
+  {
+   "id": "nes.19",
+   "hex": "#d800cc"
+  },
+  {
+   "id": "nes.20",
+   "hex": "#940084"
+  },
+  {
+   "id": "nes.21",
+   "hex": "#f8a4c0"
+  },
+  {
+   "id": "nes.22",
+   "hex": "#f85898"
+  },
+  {
+   "id": "nes.23",
+   "hex": "#e40058"
+  },
+  {
+   "id": "nes.24",
+   "hex": "#a80020"
+  },
+  {
+   "id": "nes.25",
+   "hex": "#f0d0b0"
+  },
+  {
+   "id": "nes.26",
+   "hex": "#f87858"
+  },
+  {
+   "id": "nes.27",
+   "hex": "#f83800"
+  },
+  {
+   "id": "nes.28",
+   "hex": "#a81000"
+  },
+  {
+   "id": "nes.29",
+   "hex": "#fce0a8"
+  },
+  {
+   "id": "nes.30",
+   "hex": "#fca044"
+  },
+  {
+   "id": "nes.31",
+   "hex": "#e45c10"
+  },
+  {
+   "id": "nes.32",
+   "hex": "#881400"
+  },
+  {
+   "id": "nes.33",
+   "hex": "#f8d878"
+  },
+  {
+   "id": "nes.34",
+   "hex": "#f8b800"
+  },
+  {
+   "id": "nes.35",
+   "hex": "#ac7c00"
+  },
+  {
+   "id": "nes.36",
+   "hex": "#503000"
+  },
+  {
+   "id": "nes.37",
+   "hex": "#d8f878"
+  },
+  {
+   "id": "nes.38",
+   "hex": "#b8f818"
+  },
+  {
+   "id": "nes.39",
+   "hex": "#00b800"
+  },
+  {
+   "id": "nes.40",
+   "hex": "#007800"
+  },
+  {
+   "id": "nes.41",
+   "hex": "#b8f8b8"
+  },
+  {
+   "id": "nes.42",
+   "hex": "#58d854"
+  },
+  {
+   "id": "nes.43",
+   "hex": "#00a800"
+  },
+  {
+   "id": "nes.44",
+   "hex": "#006800"
+  },
+  {
+   "id": "nes.45",
+   "hex": "#b8f8d8"
+  },
+  {
+   "id": "nes.46",
+   "hex": "#58f898"
+  },
+  {
+   "id": "nes.47",
+   "hex": "#00a844"
+  },
+  {
+   "id": "nes.48",
+   "hex": "#005800"
+  },
+  {
+   "id": "nes.49",
+   "hex": "#00fcfc"
+  },
+  {
+   "id": "nes.50",
+   "hex": "#00e8d8"
+  },
+  {
+   "id": "nes.51",
+   "hex": "#008888"
+  },
+  {
+   "id": "nes.52",
+   "hex": "#004058"
+  },
+  {
+   "id": "nes.53",
+   "hex": "#f8d8f8"
+  },
+  {
+   "id": "nes.54",
+   "hex": "#787878"
+  }
+ ],
+ "ramps": {
+  "outline": [
+   "nes.00"
+  ],
+  "grass": [
+   "nes.40",
+   "nes.43",
+   "nes.42",
+   "nes.41"
+  ],
+  "foliage": [
+   "nes.48",
+   "nes.44",
+   "nes.40",
+   "nes.43",
+   "nes.42"
+  ],
+  "pine": [
+   "nes.52",
+   "nes.48",
+   "nes.44",
+   "nes.40",
+   "nes.47"
+  ],
+  "bark": [
+   "nes.36",
+   "nes.32",
+   "nes.35",
+   "nes.31"
+  ],
+  "dirt": [
+   "nes.36",
+   "nes.35",
+   "nes.30",
+   "nes.29"
+  ],
+  "water": [
+   "nes.12",
+   "nes.11",
+   "nes.07",
+   "nes.06",
+   "nes.01"
+  ],
+  "stone": [
+   "nes.04",
+   "nes.03",
+   "nes.02"
+  ],
+  "wood": [
+   "nes.36",
+   "nes.35",
+   "nes.33"
+  ],
+  "metal": [
+   "nes.52",
+   "nes.54",
+   "nes.04",
+   "nes.03",
+   "nes.02"
+  ],
+  "cloth": [
+   "nes.52",
+   "nes.54",
+   "nes.04",
+   "nes.03"
+  ],
+  "skin": [
+   "nes.35",
+   "nes.30",
+   "nes.25",
+   "nes.29"
+  ],
+  "hair": [
+   "nes.36",
+   "nes.35"
+  ],
+  "red": [
+   "nes.32",
+   "nes.23",
+   "nes.26"
+  ],
+  "yellow": [
+   "nes.35",
+   "nes.34",
+   "nes.33"
+  ],
+  "white": [
+   "nes.03",
+   "nes.02"
+  ],
+  "purple": [
+   "nes.16",
+   "nes.14"
+  ],
+  "pink": [
+   "nes.23",
+   "nes.22",
+   "nes.21"
+  ]
+ },
+ "outline": "nes.00"
+}

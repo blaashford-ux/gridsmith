@@ -1,0 +1,20 @@
+{
+ "format": "recipe/1",
+ "id": "oak",
+ "name": "Oak tree",
+ "size": [48, 60],
+ "seed": 11,
+ "params": {
+  "variety": { "type": "number", "default": 0.6, "min": 0, "max": 1, "label": "Variety" },
+  "leaves": { "type": "int", "default": 55, "min": 0, "max": 300, "label": "Leaf highlights" }
+ },
+ "output": { "kind": "tile_variants", "count": 3 },
+ "steps": [
+  { "op": "trunk", "material": "bark", "cx": 24, "top": 34, "bottom": 57, "width": 8 },
+  { "op": "leaf_clumps", "into": "canopy", "material": "foliage", "variety": "$variety" },
+  { "op": "leaf_dapple", "into": "canopy", "material": "foliage", "count": "$leaves" },
+  { "op": "outline", "into": "canopy", "material": "foliage", "level": 0 },
+  { "op": "outline", "all": true }
+ ],
+ "placement": { "footprint": [3, 4], "anchor": [24, 57], "collision": [[20, 48, 8, 9]], "sortY": 56 }
+}
