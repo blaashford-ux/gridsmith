@@ -85,7 +85,7 @@ function facingOfTag(tag: string): string {
 }
 
 /** The layer's picture with its reserved key colours replaced by the chosen swatches. */
-function recolor(source: CanvasImageSource, w: number, h: number, pal: Palettes, spec: CharacterSpec): HTMLCanvasElement {
+export function recolor(source: CanvasImageSource, w: number, h: number, pal: Palettes, spec: CharacterSpec): HTMLCanvasElement {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true })!; ctx.imageSmoothingEnabled = false; ctx.drawImage(source, 0, 0);
   const img = ctx.getImageData(0, 0, w, h); const d = img.data;

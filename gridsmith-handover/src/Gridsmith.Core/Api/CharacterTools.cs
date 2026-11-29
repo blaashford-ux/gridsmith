@@ -233,10 +233,12 @@ public sealed partial class ToolHost
             var facings = a.Arr("facings")?.Select(x => x!.GetValue<string>()).ToList() ?? ["s"]; if (facings.Count == 1 && facings[0] == "all") facings = Facing.All.ToList();
             var pc = new PieceFile { Id = id, Name = a.Opt("name"), Slot = slot, Kind = kind, Bodies = a.Arr("bodies")?.Select(x => x!.GetValue<string>()).ToList() ?? ["male", "female"], OneSided = a.OptBool("oneSided") ?? (slot is "hand_near" or "hand_far") };
             foreach (var f in facings) { Facing.Require(f, "facings"); pc.Facings[f] = new PieceFacing { Image = "", Anchor = kind == "rigid" ? BodyLibrary.Get(s.Project, "male").AnchorOf(Slots.AnchorName(slot), Facing.Source(f)) : null }; }
-            s.Execute(new CreatePieceCommand(pc, size));
+            Dictionary<string, Img>? portrait = null;
+            if (a.OptBool("portrait") ?? false) { var f0 = BustLibrary.File; portrait = new() { ["portrait"] = new Img(f0.Size[0], f0.Size[1]) }; if (slot == "hair") portrait["portrait.back"] = new Img(f0.Size[0], f0.Size[1]); }
+            s.Execute(new CreatePieceCommand(pc, size, null, portrait));
         }
         var piece = s.Project.Pieces[id]; var body = BodyLibrary.Get(s.Project, piece.Bodies?.FirstOrDefault() ?? "male");
-        var r = new ToolResponse { Data = Ok(new JsonObject { ["pieceId"] = id, ["slot"] = piece.Slot, ["kind"] = piece.Kind, ["facings"] = new JsonArray(piece.Facings.Keys.Select(f => (JsonNode?)f).ToArray()), ["paintWith"] = $"draw documentId \"piece:{id}:<facing>\", layer \"art\", frame 0" }, [id]) };
+        var r = new ToolResponse { Data = Ok(new JsonObject { ["pieceId"] = id, ["slot"] = piece.Slot, ["kind"] = piece.Kind, ["facings"] = new JsonArray(piece.Facings.Keys.Select(f => (JsonNode?)f).ToArray()), ["paintWith"] = $"draw documentId \"piece:{id}:<facing>\", layer \"art\", frame 0" + (piece.Portrait != null ? $"; the portrait art is piece:{id}:portrait" + (piece.Portrait.BackImage != null ? $" and piece:{id}:portrait.back (behind the shoulders)" : "") : "") }, [id]) };
         r.Images.Add(PiecePreview(s.Project, piece, body.Id, null)); return r;
     }
 

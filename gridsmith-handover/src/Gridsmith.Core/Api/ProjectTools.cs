@@ -106,6 +106,8 @@ public sealed partial class ToolHost
         "check_animation" => CheckAnimationTool(a),
         "set_generation_rules" => SetGenerationRulesTool(a),
         "preview_random_characters" => PreviewRandomCharactersTool(a),
+        "set_expression" => SetExpressionTool(a),
+        "preview_portrait" => PreviewPortraitTool(a),
         _ => throw new ToolError("not_found", $"tool '{tool}' does not exist in this version.", "tool", ToolNames),
     };
 
@@ -123,7 +125,7 @@ public sealed partial class ToolHost
         "create_map", "edit_tilemap", "place_object", "set_markers", "preview_map", "check_map", "create_background", "set_battle_positions", "delete_asset",
         "suggest_rig", "set_parts", "set_surface_rules", "set_has_weapon", "build_directions", "spin_sprite", "list_bodies", "create_body", "import_body", "list_pieces", "create_piece", "set_piece_anchor", "fit_piece", "preview_piece", "create_character", "check_character",
         "list_animations", "animate", "set_motion", "adjust_pose", "set_timing", "preview_animation", "check_animation",
-        "set_generation_rules", "preview_random_characters",
+        "set_generation_rules", "preview_random_characters", "set_expression", "preview_portrait",
     ];
 
     // ---------- helpers ----------

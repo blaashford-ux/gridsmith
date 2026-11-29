@@ -104,6 +104,13 @@
      "levels": {
       "type": "integer",
       "minimum": 1
+     },
+     "colors": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "theme colour ids this role is painted in, dark to light; they take the chosen swatch in exported sheets"
      }
     },
     "additionalProperties": false
@@ -169,6 +176,16 @@
     },
     "backImage": {
      "type": "string"
+    },
+    "swap": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "swap role to the colour ids the portrait art uses for it, dark to light"
     }
    },
    "additionalProperties": false

@@ -44,7 +44,7 @@ public class LayeredCharacterTests
     public void ALayeredCharacterPublishesOneSheetPerItemWithTheSameLayoutAndKeyColours()
     {
         using var s = Town(); var rep = PackPublisher.Publish(s, ["villager_m", "villager_f"]);
-        string root = PackPublisher.PackRoot(s.Project.Info.GameFolder!); var pack = Json(root, "pack.json"); var assets = pack["assets"]!.AsArray().ToDictionary(a => a!["id"]!.GetValue<string>(), a => a!.AsObject());
+        string root = PackPublisher.PackRoot(s.Project.Info.GameFolder!); var pack = Json(root, "pack.json"); var assets = pack["assets"]!.AsArray().Where(a => a!["type"]!.GetValue<string>() == "layer").ToDictionary(a => a!["id"]!.GetValue<string>(), a => a!.AsObject());
         Assert.Equal(["body_female", "body_male", "short_hair", "trousers", "tunic"], assets.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray());
         Assert.All(assets.Values, a => { Assert.Equal("layer", a["type"]!.GetValue<string>()); Assert.Equal([48, 48], a["frame"]!.AsArray().Select(x => x!.GetValue<int>()).ToArray()); Assert.Equal(0.5, a["origin"]![0]!.GetValue<double>()); Assert.Equal(1.0, a["origin"]![1]!.GetValue<double>()); });
         Assert.Equal("body", assets["body_male"]["slot"]!.GetValue<string>()); Assert.Equal("hair", assets["short_hair"]["slot"]!.GetValue<string>()); Assert.Equal("outfit", assets["tunic"]["slot"]!.GetValue<string>()); Assert.Equal(["female", "male"], assets["tunic"]["bodies"]!.AsArray().Select(x => x!.GetValue<string>()).ToArray());
@@ -73,6 +73,7 @@ public class LayeredCharacterTests
         // republishing changes nothing; the working sprites are not published on their own
         s.Execute(new AnimateCommand("villager_m", ["field_walk"])); var again = PackPublisher.Publish(s, null); Assert.DoesNotContain(again.Written, f => f.Contains("villager_m.field_walk"));
         Assert.DoesNotContain(Json(root, "pack.json")["assets"]!.AsArray(), a => a!["id"]!.GetValue<string>().Contains("field_walk"));
+        Assert.Contains(Json(root, "pack.json")["assets"]!.AsArray(), a => a!["type"]!.GetValue<string>() == "portrait"); // portraits go out with the sprites
     }
 
     [Fact]

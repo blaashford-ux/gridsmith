@@ -49,12 +49,17 @@ try {
   page.on('pageerror', (e) => logs.push('pageerror: ' + e.message));
   await page.goto(`http://127.0.0.1:${port}/?mode=${mode}&asset=${asset}&tag=${tag}&w=${w}&h=${h}&objects=${objects}&still=${still}&kind=${kind}&seed=${seed}`);
   await page.waitForFunction(() => window.__gs && (window.__gs.ready || window.__gs.errors.length), null, { timeout: 30000 });
-  await page.waitForTimeout(mode === 'sheet' ? 1500 : 800);
+  await page.waitForTimeout(mode === 'sheet' || mode === 'character' ? 2200 : 800); // a tag must be seen to loop, even on a busy machine
   const gs = await page.evaluate(() => JSON.parse(JSON.stringify(window.__gs)));
   if (shot) await page.locator('canvas').first().screenshot({ path: shot });
   result = { gs, logs };
 } finally { await browser.close(); server.close(); }
 
+if (mode === 'portrait') {
+  const pt = result.gs.portrait; const ok = result.gs.ready && !result.gs.errors.length && pt && pt.keyLeft === 0 && pt.faceDiff > 0 && pt.expressions.length === 6;
+  console.log(JSON.stringify({ ok, portrait: pt, errors: result.gs.errors }));
+  process.exit(ok ? 0 : 1);
+}
 if (mode === 'sheet' || mode === 'character') {
   const distinct = new Set(result.gs.frames);
   const ch = result.gs.character; const charOk = mode !== 'character' || (ch && ch.same && ch.keyLeft === 0);

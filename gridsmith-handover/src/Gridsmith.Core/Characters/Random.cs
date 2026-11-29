@@ -111,9 +111,14 @@ public static class RandomCharacters
 public static class LayeredColors
 {
     /// <summary>The role and key level of a pixel, or null when it is not swappable. Pieces name their swappable colours in their roles.</summary>
-    public static (string Role, int Level)? RoleOf(Project p, Img img, int x, int y, PieceFile? piece)
+    public static (string Role, int Level)? RoleOf(Project p, Img img, int x, int y, PieceFile? piece, Dictionary<string, List<string>>? swap = null)
     {
         var c = img[x, y]; if (c == null) return null;
+        if (swap != null)
+        {
+            foreach (var (swapRole, swapCols) in swap) if (swapCols.IndexOf(c) is >= 0 and var si) return (swapRole, SwapRoles.KeyIndex(si, swapCols.Count));
+            return null;
+        }
         if (piece != null)
         {
             foreach (var (_, r) in piece.Roles)
@@ -126,14 +131,14 @@ public static class LayeredColors
     }
 
     /// <param name="swatch">Colours for a role (four hex values) to draw instead of the theme's; null leaves the theme colour. For the exported sheets pass the key colours.</param>
-    public static byte[] ToRgba(Project p, Img img, Func<string, string[]?> swatch, PieceFile? piece)
+    public static byte[] ToRgba(Project p, Img img, Func<string, string[]?> swatch, PieceFile? piece, Dictionary<string, List<string>>? portraitSwap = null)
     {
         var o = new byte[img.W * img.H * 4];
         for (int i = 0; i < img.C.Length; i++)
         {
             var c = img.C[i]; if (c == null) continue; int x = i % img.W, y = i / img.W;
             Rgb rgb;
-            if (RoleOf(p, img, x, y, piece) is { } rl && swatch(rl.Role) is { } cols) rgb = Rgb.FromHex(cols[Math.Clamp(rl.Level, 0, cols.Length - 1)]);
+            if (RoleOf(p, img, x, y, piece, portraitSwap) is { } rl && swatch(rl.Role) is { } cols) rgb = Rgb.FromHex(cols[Math.Clamp(rl.Level, 0, cols.Length - 1)]);
             else rgb = p.Theme.Resolve(c);
             o[i * 4] = rgb.R; o[i * 4 + 1] = rgb.G; o[i * 4 + 2] = rgb.B; o[i * 4 + 3] = 255;
         }

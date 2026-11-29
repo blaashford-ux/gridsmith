@@ -120,8 +120,8 @@ Piece art is painted with draw, using `documentId: "piece:<id>:<facing>"`, layer
 ## Portraits and characters (phase 9; rules and random preview from phase 8)
 | Tool | Arguments |
 | --- | --- |
-| set_expression | documentId, expression |
-| preview_portrait | spec{body, items, swatches}, expression? |
+| set_expression | documentId (a character), expression → sets its default expression, shows it |
+| preview_portrait | spec{body, items, swatches}, expression? → all six expressions when omitted |
 | set_generation_rules | kind, rules{bodies, slots, swatches}, swatches? {role:{name:[4 hex]}} → characters.json |
 | preview_random_characters | kind, count, seed → image, specs (seed, seed+1 ...) |
 

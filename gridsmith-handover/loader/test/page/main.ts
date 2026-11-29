@@ -1,6 +1,6 @@
 // Test page: loads a published pack with the real loader. Modes: sheet (play a tag), map (build a map), background.
 import Phaser from 'phaser';
-import { loadPack, spriteFor, playTag, loadMap, loadBackground, randomCharacter, composeCharacter, characterSprite } from '../../src/loader.ts';
+import { loadPack, spriteFor, playTag, loadMap, loadBackground, randomCharacter, composeCharacter, characterSprite, portraitFor, setExpression } from '../../src/loader.ts';
 import { computeScreen } from '../../src/screen.ts';
 
 const params = new URLSearchParams(location.search);
@@ -34,6 +34,23 @@ class Main extends Phaser.Scene {
       } else if (mode === 'background') {
         const b = loadBackground(this, loaded, assetId);
         window.__gs.background = { layers: b.layers.length, positions: b.positions, safe: b.safe };
+      } else if (mode === 'portrait') {
+        const spec = randomCharacter(loaded, kind, seedN);
+        const sprite = composeCharacter(this, loaded, spec);
+        const portrait = portraitFor(this, loaded, spec, 'neutral', 240, 200);
+        const data = (e: string) => { setExpression(portrait, e); const c = this.textures.getFrame(portrait.textureKey, e); return portrait.canvas.getContext('2d')!.getImageData(c.cutX, c.cutY, c.cutWidth, c.cutHeight).data; };
+        const neutral = Array.from(data('neutral')); const happy = Array.from(data('happy'));
+        let faceDiff = 0; for (let i = 0; i < neutral.length; i++) if (neutral[i] !== happy[i]) faceDiff++;
+        const keys = new Set<number>(); for (const ks of Object.values(loaded.palettes.keys)) for (const k of ks) keys.add(parseInt(k.slice(1), 16));
+        const colourSet = (px: ArrayLike<number>) => { const m = new Map<number, number>(); for (let i = 0; i < px.length; i += 4) { if (px[i + 3] === 0) continue; const c = (px[i] << 16) | (px[i + 1] << 8) | px[i + 2]; m.set(c, (m.get(c) ?? 0) + 1); } return m; };
+        const pc = colourSet(portrait.canvas.getContext('2d')!.getImageData(0, 0, portrait.canvas.width, portrait.canvas.height).data);
+        const sc = colourSet(sprite.canvases['field'].getContext('2d')!.getImageData(0, 0, sprite.canvases['field'].width, sprite.canvases['field'].height).data);
+        let keyLeft = 0; for (const [c, n] of pc) if (keys.has(c)) keyLeft += n;
+        const hits = (m: Map<number, number>, role: string) => { const name = spec.swatches[role]; return (loaded.palettes.swatches[role]?.[name] ?? []).reduce((n, h) => n + (m.get(parseInt(h.slice(1), 16)) ?? 0), 0); };
+        window.__gs.portrait = {
+          spec, expressions: portrait.expressions, faceDiff, keyLeft, size: [portrait.image.width, portrait.image.height], frame: portrait.image.frame.name,
+          portraitHair: hits(pc, 'hair'), spriteHair: hits(sc, 'hair'), portraitSkin: hits(pc, 'skin'), spriteSkin: hits(sc, 'skin'), portraitMain: hits(pc, 'main'), spriteMain: hits(sc, 'main'),
+        };
       } else if (mode === 'character') {
         const spec = randomCharacter(loaded, kind, seedN);
         const again = randomCharacter(loaded, kind, seedN);

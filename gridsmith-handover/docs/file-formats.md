@@ -18,7 +18,8 @@ MyProject/
   characters/<id>.character.json   body, pieces worn, Has weapon, swatches (character/1; no schema yet)
   maps/<id>.map.json           schema: map
   backgrounds/<id>.background.json + PNGs
-  characters.json              random generation rules (same shape as pack.characters.rules)
+  characters.json              random generation rules and swatches (characters/1: rules like pack.characters.rules, plus swatches {role:{name:[4 hex]}})
+  motion/<character>.<animation>.motion.json   an adjusted motion (schema: motion); without one the shipped template is used
   publish.json                 asset ids, tile slot assignments, last published hashes
   .gridsmith/                  lock file, autosave, history, thumbnails (git-ignored)
 ```
@@ -52,7 +53,8 @@ Importing under an existing body id lists the characters and pieces that use it,
 - Anchors in body and bust files are pixel positions (body [8,31] is a bottom-row pixel). Project and pack anchors are points on the frame: [24,48] is the bottom edge centre of a 48×48 frame. A 16×32 body sits at (16,16) in that frame.
 - A map file is the editable source. Published maps are Tiled JSON built from it (export-pack.md).
 - base_bodies.json uses part keys H,T,P,A,B,L,R and has no head, hand or back anchors yet. Add them under each facing's `anchors` in phase 7.
-- characters.json and publish.json have no schema yet: add them in phases 8 and 4.
+- characters.json, character/1 and publish.json have no schema yet.
+- A piece may carry portrait art: documents `<id>.portrait` (and `<id>.portrait.back` for hair behind the shoulders), 96x96, kind piece_art. `portrait.swap` names the colours that take swatches. A character's `expression` is its default face.
 - Schema file names match the files above, plus draw-ops (MCP arguments), pack and palettes (export).
 
 ## Validating

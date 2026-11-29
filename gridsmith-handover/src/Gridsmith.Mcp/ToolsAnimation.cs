@@ -34,4 +34,10 @@ public sealed partial class GridsmithTools
 
     [McpServerTool(Name = "preview_random_characters", ReadOnly = true), Description("Shows a crowd of random characters of a kind so bad combinations show up: seeds seed, seed+1 ... with their specs. Needs generation rules. Example: {\"kind\":\"townsfolk\",\"count\":16,\"seed\":1}")]
     public CallToolResult PreviewRandomCharacters([Description("player|woman|townsfolk|mob")] string kind, int count, long? seed = null) => Go("preview_random_characters", A(("kind", kind), ("count", count), ("seed", seed.HasValue ? (double?)seed.Value : null)));
+
+    [McpServerTool(Name = "set_expression"), Description("Sets a character's default portrait expression (neutral, happy, sad, angry, surprised, embarrassed) and shows the portrait. In the game the face is swapped by changing the portrait's frame to the expression name. Example: {\"documentId\":\"hero\",\"expression\":\"happy\"}")]
+    public CallToolResult SetExpression(string documentId, [Description("neutral|happy|sad|angry|surprised|embarrassed")] string expression) => Go("set_expression", A(("documentId", documentId), ("expression", expression)));
+
+    [McpServerTool(Name = "preview_portrait", ReadOnly = true), Description("Draws a layered 96x96 portrait for a spec {body, items:{hair,outfit,accessory piece ids}, swatches:{hair,skin,main swatch names}}: back hair, body bust, outfit, the face for the expression, hair, accessories. Without an expression all six are shown. Pieces need portrait art (paint it with draw on documentId \"piece:<id>:portrait\"; the starter short_hair and tunic have it). Example: {\"spec\":{\"body\":\"female\",\"items\":{\"hair\":\"short_hair\"}},\"expression\":\"happy\"}")]
+    public CallToolResult PreviewPortrait(JsonElement spec, string? expression = null) => Go("preview_portrait", A(("spec", spec), ("expression", expression)));
 }

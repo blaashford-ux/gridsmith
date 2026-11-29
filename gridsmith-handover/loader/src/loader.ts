@@ -33,6 +33,8 @@ export { loadMap, loadBackground } from './world';
 export type { LoadedMap, LoadedBackground, MapMarker, MapRect } from './world';
 export { composeCharacter, characterSprite, randomCharacter, Pcg32 } from './characters';
 export type { CharacterSpec, ComposedCharacter, Palettes } from './characters';
+export { portraitFor, setExpression } from './portraits';
+export type { Portrait } from './portraits';
 
 export interface LoadedPack { pack: Pack; baseUrl: string; byId: Map<string, PackAsset>; palettes: Palettes }
 
@@ -58,6 +60,13 @@ export async function loadPack(scene: Phaser.Scene, baseUrl: string): Promise<Lo
   const palettes = (palRes.ok ? await palRes.json() : { format: 'palettes/1', keys: {}, swatches: {} }) as Palettes;
   for (const a of pack.assets) {
     byId.set(a.id, a);
+    if (a.type === 'portrait') {
+      // portrait sheets: <id> under 'portrait|<id>' (and |back for the layer behind the shoulders)
+      const sh = (a as any).sheet as { image: string; data: string; back?: { image: string; data: string } } | undefined;
+      const v = (p: string) => `${baseUrl}${p}?v=${(a.files.find((f) => f.path === p)?.hash ?? '').replace('sha256:', '').slice(0, 12)}`;
+      if (sh) { scene.load.aseprite(`portrait|${a.id}`, v(sh.image), v(sh.data)); if (sh.back) scene.load.aseprite(`portrait|${a.id}|back`, v(sh.back.image), v(sh.back.data)); }
+      continue;
+    }
     if (a.type === 'layer') {
       // layer sheets: one per body and set, registered as <id>|<body>|<set> (and |back for a back sheet); composeCharacter draws them together
       const sheets = (a as any).sheets as Record<string, Record<string, { image: string; data: string; back?: { image: string; data: string } }>> | undefined;

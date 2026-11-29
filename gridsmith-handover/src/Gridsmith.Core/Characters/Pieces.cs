@@ -202,10 +202,24 @@ public static class CharacterRenderer
 // ---------- commands ----------
 
 /// <summary>Adds a piece and the documents that hold its art. Art is given per facing as pictures of colour ids.</summary>
-public sealed class CreatePieceCommand(PieceFile piece, int[] size, IReadOnlyDictionary<string, Img>? art = null) : Command
+public sealed class CreatePieceCommand(PieceFile piece, int[] size, IReadOnlyDictionary<string, Img>? art = null, IReadOnlyDictionary<string, Img>? portraitArt = null) : Command
 {
     private readonly List<string> _docs = [];
     public override string Name => $"Create piece {piece.Id}";
+
+    /// <summary>For each swap role, the colour ids a picture uses for it (by the material each pixel was drawn as), dark to light.</summary>
+    public static Dictionary<string, List<string>> PortraitSwapColors(Project p, Img img)
+    {
+        var res = new Dictionary<string, SortedDictionary<int, string>>();
+        for (int i = 0; i < img.C.Length; i++)
+        {
+            if (img.C[i] == null) continue; var sh = img.ShadeAt(p.Theme, i % img.W, i / img.W); if (sh == null) continue;
+            var role = SwapRoles.RoleOfMaterial(sh.Value.Material); if (role == null) continue;
+            if (!res.TryGetValue(role, out var d)) res[role] = d = new(); d[sh.Value.Level] = img.C[i]!;
+        }
+        return res.ToDictionary(kv => kv.Key, kv => kv.Value.Values.Distinct().ToList());
+    }
+
     public override void Validate(Project p)
     {
         Ids.Require(piece.Id, "id");
@@ -225,6 +239,17 @@ public sealed class CreatePieceCommand(PieceFile piece, int[] size, IReadOnlyDic
             string id = $"{piece.Id}.{f}"; pf.Image = id;
             var img = art != null && art.TryGetValue(f, out var a) ? a : new Img(size[0], size[1]);
             p.Documents[id] = DocImg.ToDocument(id, "piece_art", img, size[0], size[1]); _docs.Add(id);
+        }
+        if (portraitArt is { Count: > 0 })
+        {
+            piece.Portrait = new PiecePortrait();
+            foreach (var (k, img) in portraitArt)
+            {
+                string id = $"{piece.Id}.{k}"; if (p.Documents.ContainsKey(id)) throw new CommandException($"id: document '{id}' already exists.");
+                p.Documents[id] = DocImg.ToDocument(id, "piece_art", img, img.W, img.H); _docs.Add(id);
+                if (k == "portrait") piece.Portrait.Image = id; else piece.Portrait.BackImage = id;
+                foreach (var (role, ids) in PortraitSwapColors(p, img)) { piece.Portrait.Swap ??= new(); if (!piece.Portrait.Swap.TryGetValue(role, out var ex)) piece.Portrait.Swap[role] = ex = []; foreach (var c in ids) if (!ex.Contains(c)) ex.Add(c); }
+            }
         }
         p.Pieces[piece.Id] = piece;
     }
@@ -375,7 +400,7 @@ public static class StarterPieces
             string? mat = SwapRoles.MaterialOf(role.Swatch); if (mat == null) continue;
             role.Colors = pal.Values.Where(v => v.StartsWith(mat + ".")).OrderBy(v => v, StringComparer.Ordinal).Select(v => Shade.Resolve(p.Theme, v)).Distinct().ToList();
         }
-        return new CreatePieceCommand(piece, size, art);
+        return new CreatePieceCommand(piece, size, art, StarterPortraits.For(p, starterId));
     }
 
     private static Command Fitted(Project p, string starterId, string newId)
@@ -397,7 +422,7 @@ public static class StarterPieces
             }
             art[f] = img; piece.Facings[f] = new PieceFacing { Image = "" };
         }
-        return new CreatePieceCommand(piece, [fw, fh], art);
+        return new CreatePieceCommand(piece, [fw, fh], art, StarterPortraits.For(p, starterId));
     }
 }
 

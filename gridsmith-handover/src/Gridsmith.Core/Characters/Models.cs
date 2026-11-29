@@ -63,6 +63,8 @@ public sealed class RigFile
     public string Format { get; set; } = "rig/1";
     public string Id { get; set; } = "";
     public string BodyType { get; set; } = "humanoid";
+    /// <summary>The portrait expression shown by default (neutral, happy, sad, angry, surprised, embarrassed).</summary>
+    public string? Expression { get; set; }
     public List<PartDef> Parts { get; set; } = [];
     /// <summary>anchor name -> facing -> point.</summary>
     public Dictionary<string, Dictionary<string, int[]>> Anchors { get; set; } = new();
@@ -118,7 +120,13 @@ public sealed class PieceGrip
     public Dictionary<string, double>? Angles { get; set; }
 }
 public sealed class PieceFlow { public int? FixedRows { get; set; } public double? Sway { get; set; } public int? LagFrames { get; set; } public Dictionary<string, string>? StrideFrames { get; set; } }
-public sealed class PiecePortrait { public string? Image { get; set; } public string? BackImage { get; set; } }
+public sealed class PiecePortrait
+{
+    public string? Image { get; set; }
+    public string? BackImage { get; set; }
+    /// <summary>Swap role (skin, hair, main) to the theme colour ids the portrait art is painted in for it, dark to light. These pixels take the chosen swatch in the exported portrait.</summary>
+    public Dictionary<string, List<string>>? Swap { get; set; }
+}
 
 public sealed class PieceFile
 {
@@ -157,6 +165,8 @@ public sealed class CharacterFile
     public string? Source { get; set; }
     /// <summary>For a creature: humanoid, quadruped, bird, blob or object. Picks the parts and the motion templates.</summary>
     public string BodyType { get; set; } = "humanoid";
+    /// <summary>The portrait expression shown by default (neutral, happy, sad, angry, surprised, embarrassed).</summary>
+    public string? Expression { get; set; }
 }
 
 // ---------- a picture of colour ids ----------

@@ -262,8 +262,11 @@ public static class PackPublisher
             else built.Add(Build(p, p.GetDocument(id)));
         }
         if (charIds.Count > 0)
-            foreach (var la in LayeredExport.Build(p, charIds.Select(i => p.Characters[i]).ToList()))
+        {
+            var chars = charIds.Select(i => p.Characters[i]).ToList();
+            foreach (var la in LayeredExport.Build(p, chars).Concat(PortraitExport.Build(p, chars)))
                 built.Add(new Built { Id = la.Id, Type = la.Type, Files = la.Files, Entry = la.Entry });
+        }
         var dup = built.GroupBy(b => b.Id).FirstOrDefault(g => g.Count() > 1 && g.Select(x => x.Type).Distinct().Count() > 1);
         if (dup != null) throw new CommandException($"id: '{dup.Key}' would be published as both {string.Join(" and ", dup.Select(x => x.Type).Distinct())}. Rename one so asset ids stay unique.");
         built = built.GroupBy(b => b.Id + "|" + b.Type).Select(g => g.First()).ToList();
@@ -299,7 +302,7 @@ public static class PackPublisher
         foreach (var e in entries) { string id = e["id"]!.GetValue<string>(); if (p.Documents.TryGetValue(id, out var dd)) tags[id] = (dd.Def.Tags ?? []).Select(t => t.Name).ToList(); }
         var runtime = new Dictionary<string, byte[]>
         {
-            ["loader.ts"] = Embedded("loader.ts"), ["characters.ts"] = Embedded("characters.ts"), ["screen.ts"] = Embedded("screen.ts"), ["world.ts"] = Embedded("world.ts"), ["autotile.ts"] = Embedded("autotile.ts"), ["LICENSE.txt"] = LicenseText(),
+            ["loader.ts"] = Embedded("loader.ts"), ["characters.ts"] = Embedded("characters.ts"), ["portraits.ts"] = Embedded("portraits.ts"), ["screen.ts"] = Embedded("screen.ts"), ["world.ts"] = Embedded("world.ts"), ["autotile.ts"] = Embedded("autotile.ts"), ["LICENSE.txt"] = LicenseText(),
             ["ids.ts"] = IdsTs(p, entries, tags), ["palettes.json"] = Palettes(p), ["README.md"] = Readme(p, entries, tags),
         };
         foreach (var (name, bytes) in runtime)
