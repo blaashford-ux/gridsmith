@@ -148,6 +148,15 @@ public sealed partial class ToolHost
         var s = Need(); var d = Doc(a); string fmt = a.OneOf("format", Exporters.Formats);
         string path = CheckPath(a.Str("path"), "path"); int scale = a.OptInt("scale") ?? 1;
         bool overwrite = a.OptBool("overwrite") ?? false;
+        if (Exporters.IsMultiFile(fmt))
+        {
+            string dir = Path.GetDirectoryName(path)!; string stem = Path.GetFileNameWithoutExtension(path);
+            var (list, warns) = Exporters.ExportFiles(s.Project, d, fmt, stem, a.OptInt("frame"), a.Opt("resPath"));
+            var clash = list.Where(f => File.Exists(Path.Combine(dir, f.Name))).Select(f => f.Name).ToList();
+            if (clash.Count > 0 && !overwrite) throw new ToolError("needs_overwrite", $"path: {string.Join(", ", clash)} already exist in '{dir}'. Pass overwrite: true to replace them.", "path");
+            foreach (var (name, bytes) in list) { CheckPath(Path.Combine(dir, name), "path"); GsJson.WriteAtomic(Path.Combine(dir, name), bytes); }
+            return new ToolResponse { Data = new JsonObject { ["files"] = new JsonArray(list.Select(f => (JsonNode?)Path.Combine(dir, f.Name)).ToArray()), ["warnings"] = new JsonArray(warns.Select(w => (JsonNode?)w).ToArray()) } };
+        }
         string jsonPath = Path.ChangeExtension(path, ".json");
         if ((File.Exists(path) || (fmt == "sheet" && File.Exists(jsonPath))) && !overwrite)
             throw new ToolError("needs_overwrite", $"path: '{path}' (or its .json) already exists. Pass overwrite: true to replace it.", "path");

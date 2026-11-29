@@ -45,6 +45,15 @@ public sealed partial class ToolHost
         int scale = Previews.ChooseScale(rw, rh, requested);
         var rgba = Previews.Rgba(Session!.Project, d, frame, layers);
         var resp = new ToolResponse();
+        if (a.OptBool("crt") == true)
+        {
+            // a CRT preview of the area: scanlines, phosphor mask and bloom, for looking only
+            var (cx, cy, cw, ch) = rect ?? (0, 0, d.Width, d.Height); var crop = new byte[cw * ch * 4];
+            for (int yy = 0; yy < ch; yy++) Buffer.BlockCopy(rgba, ((cy + yy) * d.Width + cx) * 4, crop, yy * cw * 4, cw * 4);
+            int cs = Math.Clamp(scale, 2, 16); var (crt, crw, crh) = Conversion.CrtFilter.Apply(crop, cw, ch, cs);
+            resp.Images.Add(new ToolImage { Label = $"{d.Id} frame {frame} CRT preview at {cs}x", Png = Previews.Render(crt, crw, crh, null, 1, false) });
+        }
+        else
         resp.Images.Add(new ToolImage { Label = $"{d.Id} frame {frame} at {scale}x", Png = Previews.Render(rgba, d.Width, d.Height, rect, scale, labels) });
         if (rw * rh <= 64 * 64 && scale > 1) resp.Images.Add(new ToolImage { Label = "1x", Png = Previews.Render(rgba, d.Width, d.Height, rect, 1, false) });
         resp.Data["documentId"] = d.Id; resp.Data["frame"] = frame; resp.Data["scale"] = scale;

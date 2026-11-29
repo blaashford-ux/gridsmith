@@ -71,8 +71,8 @@ public sealed partial class GridsmithTools(Backend backend)
     // ---------- seeing ----------
 
     [McpServerTool(Name = "render_preview", ReadOnly = true), Description("Returns an upscaled PNG of a document frame (nearest-neighbour, longest side at most 1024 px) and, for small areas, the 1x image. labels true adds coordinate labels so you can place pixels exactly. Example: {\"documentId\":\"hero\",\"frame\":0,\"scale\":12,\"labels\":true}")]
-    public CallToolResult RenderPreview([Description("Document id")] string documentId, int? frame = null, [Description("Layer ids to show; default all visible")] string[]? layers = null, int? scale = null, bool? labels = null, [Description("[x,y,w,h] area")] int[]? rect = null)
-        => Go("render_preview", A(("documentId", documentId), ("frame", frame), ("layers", layers), ("scale", scale), ("labels", labels), ("rect", rect)));
+    public CallToolResult RenderPreview([Description("Document id")] string documentId, int? frame = null, [Description("Layer ids to show; default all visible")] string[]? layers = null, int? scale = null, bool? labels = null, [Description("[x,y,w,h] area")] int[]? rect = null, [Description("CRT look: scanlines, phosphor mask, bloom (for looking only)")] bool? crt = null)
+        => Go("render_preview", A(("documentId", documentId), ("frame", frame), ("layers", layers), ("scale", scale), ("labels", labels), ("rect", rect), ("crt", crt)));
 
     [McpServerTool(Name = "preview_contact_sheet", ReadOnly = true), Description("Several documents on one captioned sheet, to compare variants. Example: {\"ids\":[\"hero\",\"villager\"],\"columns\":2}")]
     public CallToolResult PreviewContactSheet([Description("Document ids")] string[] ids, int? columns = null)
@@ -155,8 +155,8 @@ public sealed partial class GridsmithTools(Backend backend)
     // ---------- output and history (phase 4) ----------
 
     [McpServerTool(Name = "export"), Description("Writes a document to a file inside an approved folder: png, gif, apng, or sheet (PNG plus Aseprite-style JSON next to it). Replacing a file needs overwrite true. Example: {\"documentId\":\"hero\",\"format\":\"sheet\",\"path\":\"C:/out/hero.png\"}")]
-    public CallToolResult Export(string documentId, [Description("png|gif|apng|sheet")] string format, string path, int? scale = null, bool? overwrite = null, int? columns = null, int? padding = null, int? extrude = null, int? frame = null)
-        => Go("export", A(("documentId", documentId), ("format", format), ("path", path), ("scale", scale), ("overwrite", overwrite), ("columns", columns), ("padding", padding), ("extrude", extrude), ("frame", frame)));
+    public CallToolResult Export(string documentId, [Description("png|gif|apng|sheet|snes|megadrive|web|godot|unity")] string format, string path, int? scale = null, bool? overwrite = null, int? columns = null, int? padding = null, int? extrude = null, int? frame = null, [Description("Godot: the res:// folder the PNG will live in")] string? resPath = null)
+        => Go("export", A(("documentId", documentId), ("format", format), ("path", path), ("scale", scale), ("overwrite", overwrite), ("columns", columns), ("padding", padding), ("extrude", extrude), ("frame", frame), ("resPath", resPath)));
 
     [McpServerTool(Name = "link_game_folder"), Description("Links the project to the game's repository folder (must be approved by the user). Assets publish to <folder>/assets/gfx. Example: {\"path\":\"C:/games/forest\"}")]
     public CallToolResult LinkGameFolder(string path) => Go("link_game_folder", A(("path", path)));

@@ -64,6 +64,28 @@ public static class Directions
         double d = ((degrees % 360) + 360) % 360;
         if (d == 0) return src.Clone();
         if (src.W == src.H && d % 90 == 0) return Quarter(src, (int)(d / 90));
+        // the same picture turned the same way comes up again and again (every frame of an animation, every facing, every export), so keep the last results
+        long key = Fingerprint(src, d);
+        lock (RotateCache) if (RotateCache.TryGetValue(key, out var hit)) return hit.Clone();
+        var made = RotateCore(src, d);
+        lock (RotateCache) { if (RotateCache.Count > 400) RotateCache.Clear(); RotateCache[key] = made; }
+        return made.Clone();
+    }
+
+    private static readonly Dictionary<long, Img> RotateCache = new();
+
+    private static long Fingerprint(Img s, double degrees)
+    {
+        unchecked
+        {
+            long h = 1469598103934665603L; h = (h ^ s.W) * 1099511628211L; h = (h ^ s.H) * 1099511628211L; h = (h ^ BitConverter.DoubleToInt64Bits(degrees)) * 1099511628211L;
+            for (int i = 0; i < s.C.Length; i++) { h = (h ^ (s.C[i] == null ? 0 : s.C[i]!.GetHashCode())) * 1099511628211L; h = (h ^ s.P[i]) * 1099511628211L; h = (h ^ (s.M[i] == null ? 0 : s.M[i]!.GetHashCode())) * 1099511628211L; }
+            return h;
+        }
+    }
+
+    private static Img RotateCore(Img src, double d)
+    {
         var big = Scale2x(Scale2x(Scale2x(src)));
         double rad = d * Math.PI / 180, cos = Math.Cos(rad), sin = Math.Sin(rad);
         double cx = big.W / 2.0, cy = big.H / 2.0;

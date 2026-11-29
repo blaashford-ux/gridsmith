@@ -10,6 +10,7 @@ using Gridsmith.Core.Api;
 using Gridsmith.Core.Commands;
 using Gridsmith.Ipc;
 using Gridsmith.Core.Projects;
+using Gridsmith.Core.Settings;
 using Gridsmith.Core.Themes;
 using Gridsmith.Core.Util;
 
@@ -40,6 +41,9 @@ public sealed class MainWindow : Window
     private PipeServer? _pipe;
     private ActivityWindow? _activity;
     private DispatcherTimer? _flash;
+    private Shortcuts _shortcuts = Shortcuts.Load();
+    private readonly Dictionary<string, Action> _commands = new();
+    private readonly Dictionary<Tool, RadioButton> _toolButtons = new();
 
     public MainWindow()
     {
@@ -79,14 +83,14 @@ public sealed class MainWindow : Window
     {
         var menu = new Menu();
         var file = new MenuItem { Header = "_File" };
-        file.Items.Add(Item("_New project...", NewProject, "Ctrl+N"));
-        file.Items.Add(Item("_Open project...", OpenProject, "Ctrl+O"));
+        file.Items.Add(Cmd("project.new", "_New project...", NewProject));
+        file.Items.Add(Cmd("project.open", "_Open project...", OpenProject));
         file.Items.Add(Item("Set _projects folder...", SetProjectsFolder));
-        file.Items.Add(Item("_Save", () => Do(() => { _session!.Save(); SetStatus("Saved."); }), "Ctrl+S"));
-        file.Items.Add(Item("_Export PNG...", ExportPng, "Ctrl+E"));
+        file.Items.Add(Cmd("project.save", "_Save", () => Do(() => { _session!.Save(); SetStatus("Saved."); })));
+        file.Items.Add(Cmd("project.export_png", "_Export PNG...", ExportPng));
         var edit = new MenuItem { Header = "_Edit" };
-        edit.Items.Add(Item("_Undo", () => Do(() => _session!.Undo()), "Ctrl+Z"));
-        edit.Items.Add(Item("_Redo", () => Do(() => _session!.Redo()), "Ctrl+Y"));
+        edit.Items.Add(Cmd("edit.undo", "_Undo", () => Do(() => _session!.Undo())));
+        edit.Items.Add(Cmd("edit.redo", "_Redo", () => Do(() => _session!.Redo())));
         var create = new MenuItem { Header = "_New" };
         foreach (var k in AssetModel.Order)
         {
@@ -98,9 +102,9 @@ public sealed class MainWindow : Window
         image.Items.Add(Item("Import image into the open asset...", ImportImage));
         image.Items.Add(Item("Open convert workspace", OpenConvert));
         var view = new MenuItem { Header = "_View" };
-        view.Items.Add(Item("Show or hide the _asset browser", OpenAssets, "Ctrl+B"));
-        view.Items.Add(Item("Fit to window", () => _canvas.FitToView()));
-        view.Items.Add(Item("Toggle grid", () => { _canvas.ShowGrid = !_canvas.ShowGrid; _canvas.Refresh(); }));
+        view.Items.Add(Cmd("view.assets", "Show or hide the _asset browser", OpenAssets));
+        view.Items.Add(Cmd("view.fit", "Fit to window", () => _canvas.FitToView()));
+        view.Items.Add(Cmd("view.grid", "Toggle grid", () => { _canvas.ShowGrid = !_canvas.ShowGrid; _canvas.Refresh(); }));
         var claude = new MenuItem { Header = "_Claude" };
         var pause = new MenuItem { Header = "Pause Claude's edits", ToggleType = MenuItemToggleType.CheckBox };
         pause.Click += (_, _) => { _host.Paused = pause.IsChecked; SetStatus(_host.Paused ? "Claude is paused: edits are refused until you resume." : "Claude can edit again."); };
@@ -108,15 +112,22 @@ public sealed class MainWindow : Window
         claude.Items.Add(Item("Activity log...", () => { _activity ??= new ActivityWindow(_host); _activity.Closed += (_, _) => _activity = null; _activity.Show(this); }));
         claude.Items.Add(Item("Approve a folder for Claude...", ApproveFolder));
         claude.Items.Add(Item("Save Claude connector (.mcpb)...", SaveConnector));
-        menu.Items.Add(file); menu.Items.Add(create); menu.Items.Add(edit); menu.Items.Add(image); menu.Items.Add(view); menu.Items.Add(claude);
+        var help = new MenuItem { Header = "_Help" };
+        help.Items.Add(Cmd("help.open", "_Help topics", () => OpenHelp()));
+        help.Items.Add(Item("_Connect Claude", () => OpenHelp("connect-claude")));
+        help.Items.Add(Item("_Keyboard shortcuts...", EditShortcuts));
+        help.Items.Add(new Separator());
+        help.Items.Add(Item("_About Gridsmith and notices", () => new AboutWindow().ShowDialog(this)));
+        menu.Items.Add(file); menu.Items.Add(create); menu.Items.Add(edit); menu.Items.Add(image); menu.Items.Add(view); menu.Items.Add(claude); menu.Items.Add(help);
 
         // tools
         var tools = new StackPanel { Margin = new Thickness(6), Spacing = 4, Width = 90 };
         var group = "tool";
-        foreach (var (t, label) in new[] { (Tool.Pencil, "Pencil (B)"), (Tool.Eraser, "Eraser (E)"), (Tool.Fill, "Fill (G)"), (Tool.Eyedropper, "Pick (I)") })
+        foreach (var (t, label, cmdId) in new[] { (Tool.Pencil, "Pencil", "tool.pencil"), (Tool.Eraser, "Eraser", "tool.eraser"), (Tool.Fill, "Fill", "tool.fill"), (Tool.Eyedropper, "Pick", "tool.eyedropper") })
         {
-            var rb = new RadioButton { Content = label, GroupName = group, IsChecked = t == Tool.Pencil };
+            var rb = new RadioButton { Content = $"{label} ({_shortcuts.Gesture(cmdId) ?? "no key"})", GroupName = group, IsChecked = t == Tool.Pencil };
             rb.IsCheckedChanged += (_, _) => { if (rb.IsChecked == true) _canvas.Tool = t; };
+            _toolButtons[t] = rb; _commands[cmdId] = () => rb.IsChecked = true;
             tools.Children.Add(rb);
         }
         var pp = new CheckBox { Content = "Pixel perfect", IsChecked = true };
@@ -178,16 +189,30 @@ public sealed class MainWindow : Window
         return m;
     }
 
+    /// <summary>A menu item whose key comes from the shortcut settings and which the key handler can run.</summary>
+    private MenuItem Cmd(string id, string header, Action a)
+    {
+        _commands[id] = a; var m = new MenuItem { Header = header };
+        if (_shortcuts.Gesture(id) is { } g) { try { m.InputGesture = KeyGesture.Parse(g); } catch (FormatException) { /* an odd key just shows no hint */ } }
+        m.Click += (_, _) => a();
+        return m;
+    }
+
     private void OnKey(object? sender, KeyEventArgs e)
     {
-        bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
-        if (ctrl && e.Key == Key.Z) { Do(() => _session?.Undo()); e.Handled = true; }
-        else if (ctrl && e.Key == Key.Y) { Do(() => _session?.Redo()); e.Handled = true; }
-        else if (ctrl && e.Key == Key.S) { Do(() => { _session?.Save(); SetStatus("Saved."); }); e.Handled = true; }
-        else if (ctrl && e.Key == Key.N) { NewProject(); e.Handled = true; }
-        else if (ctrl && e.Key == Key.O) { OpenProject(); e.Handled = true; }
-        else if (ctrl && e.Key == Key.E) { ExportPng(); e.Handled = true; }
-        else if (ctrl && e.Key == Key.B) { OpenAssets(); e.Handled = true; }
+        var g = ShortcutsWindow.GestureOf(e); if (g == null) return;
+        bool bare = !e.KeyModifiers.HasFlag(KeyModifiers.Control) && !e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+        if (bare && e.Source is TextBox) return; // typing in a box is not a shortcut
+        foreach (var c in Shortcuts.Commands)
+            if (_shortcuts.Gesture(c.Id) == g && _commands.TryGetValue(c.Id, out var act)) { act(); e.Handled = true; return; }
+    }
+
+    private void OpenHelp(string? topic = null) { var w = new HelpWindow(topic); w.Show(this); }
+
+    private async void EditShortcuts()
+    {
+        var w = new ShortcutsWindow(Shortcuts.Load()); await w.ShowDialog(this);
+        if (w.Saved) SetStatus("Shortcuts saved. They apply the next time Gridsmith starts.");
     }
 
     // ---------- project handling ----------
@@ -541,6 +566,9 @@ public sealed class MainWindow : Window
             var (bgf, bgp) = Core.Maps.BackgroundBuilder.Build(_session.Project, "forest_day", "forest_day", 1); _session.Execute(new Core.Maps.CreateBackgroundCommand(bgf, bgp));
             _session.Execute(new AddSourceCommand("scene.png", Core.Formats.Png.WriteRgba(w, h, px)));
             OpenConvert();
+            // the help, about and shortcut windows build, and every default shortcut is bound to something
+            _ = new HelpWindow(); _ = new HelpWindow("connect-claude"); _ = new AboutWindow(); _ = new ShortcutsWindow(new Shortcuts());
+            foreach (var sc in Shortcuts.Commands) if (_shortcuts.Gesture(sc.Id) != null && !_commands.ContainsKey(sc.Id)) throw new Exception($"shortcut {sc.Id} is not bound to a command");
 
             // New menu: every kind makes a blank asset and opens its editor
             foreach (var kind in AssetModel.Order.Where(k => k != AssetKind.Source))

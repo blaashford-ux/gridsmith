@@ -7,6 +7,8 @@
     <EmbeddedResource Include="Blueprints\*.blueprint.json" LogicalName="blueprints/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\reference\bodies\base_bodies.json" LogicalName="bodies/base_bodies.json" />
     <EmbeddedResource Include="Characters\starter_pieces.json" LogicalName="characters/starter_pieces.json" />
+    <EmbeddedResource Include="..\..\docs\help\*.md" LogicalName="help/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="notices/THIRD-PARTY-NOTICES.md" />
     <EmbeddedResource Include="..\..\reference\portraits\base_busts.json" LogicalName="busts/base_busts.json" />
     <EmbeddedResource Include="Characters\Motion\*.motion.json" LogicalName="motion/%(Filename)%(Extension)" />
   </ItemGroup>

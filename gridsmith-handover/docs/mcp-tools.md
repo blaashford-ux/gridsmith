@@ -28,7 +28,7 @@ stdio server using the official C# SDK. It talks to the running app over a named
 ## Seeing (phase 3)
 | Tool | Arguments | Returns |
 | --- | --- | --- |
-| render_preview | documentId, frame?, layers?, scale?, labels?, rect? | images |
+| render_preview | documentId, frame?, layers?, scale?, labels?, rect?, crt? | images (crt: scanlines, phosphor mask and bloom, for looking only) |
 | preview_contact_sheet | ids[], columns? | image |
 | read_pixels | documentId, layer?, frame?, rect? | legend and rows (≤ 64×64 per call) |
 | compare | a{documentId,frame?}, b{…} | side-by-side, difference image, changed count |
@@ -153,7 +153,7 @@ Piece art is painted with draw, using `documentId: "piece:<id>:<facing>"`, layer
 ## Output and history (phase 4)
 | Tool | Arguments |
 | --- | --- |
-| export | documentId, format, path, scale?, overwrite? |
+| export | documentId, format (png, gif, apng, sheet; snes and megadrive write `<name>.chr` or `.tiles.bin`, `.pal` and `.map`; web, godot and unity write a sheet and that engine's data), path, scale?, overwrite?, resPath? (Godot res:// folder) |
 | link_game_folder | path (the user must approve in the app, or in config when headless) |
 | publish | ids?[] or all, dryRun? → files that changed |
 | export_pack | path, includeSources?, overwrite? |

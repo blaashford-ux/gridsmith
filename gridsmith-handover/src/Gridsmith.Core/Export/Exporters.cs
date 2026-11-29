@@ -233,7 +233,17 @@ public static class ApngWriter
 
 public static class Exporters
 {
-    public static readonly string[] Formats = ["png", "gif", "apng", "sheet"];
+    public static readonly string[] Formats = ["png", "gif", "apng", "sheet", "snes", "megadrive", "web", "godot", "unity"];
+    /// <summary>Formats that write several files (tiles, palette and tilemap; or a sheet and an engine's data).</summary>
+    public static bool IsMultiFile(string format) => HardwareExport.Targets.Contains(format) || Presets.Names.Contains(format);
+
+    /// <summary>The files of a multi-file format, named after the stem (hardware) or the asset (presets). Warnings (padding, tile limits) come back in the second value.</summary>
+    public static (List<(string Name, byte[] Bytes)> Files, List<string> Warnings) ExportFiles(Project p, Document d, string format, string stem, int? frame = null, string? resPath = null)
+    {
+        if (HardwareExport.Targets.Contains(format)) { var r = HardwareExport.Build(p, d, format, frame ?? 0); return (HardwareExport.Files(r, format).Select(f => (stem + f.Ext, f.Bytes)).ToList(), r.Warnings); }
+        if (Presets.Names.Contains(format)) return (Presets.Build(p, d, format, resPath), []);
+        throw new CommandException($"format: '{format}' does not write several files.");
+    }
 
     /// <summary>Renders a document to a file format. For sheet, returns the PNG and the JSON text via the extra output.</summary>
     public static (byte[] Main, byte[]? Json) Export(Project p, Document d, string format, int scale = 1, SheetOptions? sheet = null, int? frame = null)
