@@ -26,11 +26,16 @@ if ($LASTEXITCODE -ne 0) { throw "publishing the MCP server failed" }
 Copy-Item (Join-Path $Root "THIRD-PARTY-NOTICES.md") $app
 Copy-Item (Join-Path $Root "LICENSE") $app
 Copy-Item (Join-Path $Root "docs\help") (Join-Path $app "help") -Recurse
+# the agent skills ship inside the app too (Claude > Save agent skills...) and are released as a separate download
+& (Join-Path $PSScriptRoot "package-skills.ps1") -Root $Root
+New-Item -ItemType Directory -Force (Join-Path $app "skills") | Out-Null
+Copy-Item (Join-Path $dist "Gridsmith-skills.zip") (Join-Path $app "skills")
 Set-Content (Join-Path $app "README.txt") @"
 Gridsmith $Version (portable)
 
 Run Gridsmith.exe. Nothing is installed and nothing is written outside your projects folder and %APPDATA%\Gridsmith.
 To connect Claude: Claude > Save Claude connector (.mcpb)... in the app, then drag the file into Claude Desktop > Settings > Extensions.
+So it uses Gridsmith well: Claude > Save agent skills (.zip)... (Claude and GPT guides; see README.md inside the zip).
 Help is in the app (F1) and in the help folder. Gridsmith itself is 0BSD (LICENSE). Notices: THIRD-PARTY-NOTICES.md.
 "@
 

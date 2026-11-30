@@ -43,7 +43,7 @@ loader/                   TypeScript pack loader and a Phaser test page
 - Do not copy GPL or AGPL code. Write the RotSprite-style rotation from the published method.
 - Bundle the themes in themes/ and keep their credits. The fixed-palette values were copied from third-party listings (themes/README.md): before release, check them and each palette's terms against the authors' own publications.
 - The exported loader carries a licence that needs no attribution (such as MIT-0).
-- The app's own licence is 0BSD (LICENSE): as permissive as an OSI-approved licence gets, no attribution needed. Whether the source is public is not decided; ask before publishing it.
+- The app's own licence is 0BSD (LICENSE): as permissive as an OSI-approved licence gets, no attribution needed. The source is public at github.com/blaashford-ux/gridsmith.
 
 ## Working method
 - One phase at a time. Plan, get approval, build, run its acceptance tests, report what passed and what did not.

@@ -115,6 +115,7 @@ public sealed class MainWindow : Window
         claude.Items.Add(Item("Activity log...", () => { _activity ??= new ActivityWindow(_host); _activity.Closed += (_, _) => _activity = null; _activity.Show(this); }));
         claude.Items.Add(Item("Approve a folder for Claude...", ApproveFolder));
         claude.Items.Add(Item("Save Claude connector (.mcpb)...", SaveConnector));
+        claude.Items.Add(Item("Save agent skills (.zip)...", SaveSkills));
         var help = new MenuItem { Header = "_Help" };
         help.Items.Add(Cmd("help.open", "_Help topics", () => OpenHelp()));
         help.Items.Add(Item("_Connect Claude", () => OpenHelp("connect-claude")));
@@ -794,6 +795,27 @@ public sealed class MainWindow : Window
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true }); } catch (Exception) { /* showing the file is a courtesy */ }
         }
         catch (Exception e) when (e is CommandException or IOException or UnauthorizedAccessException) { SetStatus("Could not save the connector: " + e.Message); }
+    }
+
+    /// <summary>Saves the skills zip: guides for Claude and GPT on driving Gridsmith well. It is built by tools/package.ps1 and sits beside the app.</summary>
+    private async void SaveSkills()
+    {
+        string source = Path.Combine(AppContext.BaseDirectory, "skills", "Gridsmith-skills.zip");
+        if (!File.Exists(source)) { SetStatus("The skills zip is not next to the app (" + source + "). It is made by tools/package.ps1; the released portable app has it."); return; }
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save agent skills", SuggestedFileName = "Gridsmith-skills.zip", DefaultExtension = "zip", ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType("Zip file") { Patterns = ["*.zip"] }],
+        });
+        if (file == null) return;
+        string path = file.Path.LocalPath;
+        try
+        {
+            await Task.Run(() => File.Copy(source, path, true));
+            SetStatus($"Saved {path}. Open README.md inside it for how to add the skills to Claude or a GPT.");
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true }); } catch (Exception) { /* showing the file is a courtesy */ }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { SetStatus("Could not save the skills: " + e.Message); }
     }
 
     private async void ApproveFolder()

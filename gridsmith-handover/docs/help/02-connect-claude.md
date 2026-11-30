@@ -21,3 +21,6 @@ Only the open project and folders you approve (Claude > Approve a folder for Cla
 - Fully quit and restart Claude Desktop after installing the extension.
 - Make sure the Gridsmith window is open or the projects folder exists: the connector runs by itself when the window is closed.
 - Ask Claude to call `get_state`. If it answers, the connection works.
+
+## Make Claude (or a GPT) good at it
+The connector gives the assistant the tools. The **agent skills** teach it how to use them well for each kind of asset: sprites, tiles and sets, maps, characters, animation and portraits, sounds, and publishing. Choose Claude > Save agent skills (.zip)... and open README.md inside the zip: it explains adding them to Claude Code, Claude.ai and Claude Desktop, a Custom GPT, or any assistant that reads AGENTS.md. They are also a separate download next to the connector on the release page.
