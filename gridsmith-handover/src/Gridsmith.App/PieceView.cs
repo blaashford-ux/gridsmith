@@ -17,7 +17,7 @@ internal sealed class PieceEditorView : StudioView
 {
     private readonly string _id; private string _key = "s";
     private readonly CanvasView _canvas = new() { MinHeight = 380, MinWidth = 320 };
-    private readonly StackPanel _tabs = new() { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(8, 6) };
+    private readonly WrapPanel _tabs = new() { Margin = new Thickness(8, 6) };
     private readonly StackPanel _info = new() { Spacing = 4 }; private readonly StackPanel _facing = new() { Spacing = 4 }; private readonly StackPanel _grip = new() { Spacing = 4 };
     private readonly StackPanel _roles = new() { Spacing = 4 }; private readonly StackPanel _fits = new() { Spacing = 2 };
     private readonly ContentControl _strip = new(); private readonly TextBlock _warnings = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange };
@@ -68,12 +68,23 @@ internal sealed class PieceEditorView : StudioView
     }
     private bool _fitted;
 
+    /// <summary>Opens the tab of a facing or of one of its layers (for example "s.hide"), for the self-test.</summary>
+    internal void SelectTab(string key) { _key = key; Refresh(); _canvas.FitToView(); }
+
     private string _pickWhat = "anchor";
     private PieceFile? Piece => P.Pieces.GetValueOrDefault(_id);
     private string BodyId => _ghost.SelectedItem as string ?? Piece?.Bodies?.FirstOrDefault() ?? "male";
 
     /// <summary>The document being painted for the chosen tab.</summary>
-    private string? DocOf(PieceFile pc) => _key switch { "portrait" => pc.Portrait?.Image, "portrait.back" => pc.Portrait?.BackImage, _ => pc.Facings.TryGetValue(_key, out var pf) ? pf.Image : null };
+    private string? DocOf(PieceFile pc) => _key switch
+    {
+        "portrait" => pc.Portrait?.Image, "portrait.back" => pc.Portrait?.BackImage,
+        _ => pc.Facings.TryGetValue(BaseKey, out var pf) ? (LayerOf == "back" ? pf.BackImage : LayerOf == "hide" ? pf.HideMask : pf.Image) : null,
+    };
+    /// <summary>The facing a tab belongs to ("s" for "s", "s.back" and "s.hide").</summary>
+    private string BaseKey => _key.StartsWith("portrait") ? _key : _key.Split('.')[0];
+    /// <summary>"back" or "hide" on a layer tab of a facing; null on the facing's own art and on the portrait tabs.</summary>
+    private string? LayerOf => !_key.StartsWith("portrait") && _key.Contains('.') ? _key[(_key.IndexOf('.') + 1)..] : null;
 
     private (byte[] Rgba, int W, int H, int Ox, int Oy)? Ghost()
     {
@@ -85,10 +96,10 @@ internal sealed class PieceEditorView : StudioView
                 var bust = BustLibrary.BustFor(BodyId); var img = PortraitRender.Body(P, bust); img.Blit(PortraitRender.Expression(P, bust, "neutral"), 0, 0);
                 return (img.ToRgba(P.Theme), img.W, img.H, 0, 0);
             }
-            var body = BodyLibrary.Get(P, BodyId); var bi = Directions.BodyFacing(body, P.Theme, _key); var rgba = bi.ToRgba(P.Theme);
+            var body = BodyLibrary.Get(P, BodyId); var bi = Directions.BodyFacing(body, P.Theme, BaseKey); var rgba = bi.ToRgba(P.Theme);
             if (pc.Kind == "fitted") { var (ox, oy) = CharacterRenderer.BodyOffset(P, body); return (rgba, bi.W, bi.H, ox, oy); }
-            var pf = pc.Facings.GetValueOrDefault(_key); var target = body.AnchorFor(Slots.AnchorName(pc.Slot), _key);
-            var pivot = pf?.Anchor ?? pc.Grip?.Point ?? [0, 0]; if (target == null) return (rgba, bi.W, bi.H, 0, 0);
+            var pf = pc.Facings.GetValueOrDefault(BaseKey); var target = body.AnchorFor(Slots.AnchorName(pc.Slot), BaseKey);
+            var pivot = LayerOf == "hide" ? pc.Grip?.Point ?? [0, 0] : pf?.Anchor ?? pc.Grip?.Point ?? [0, 0]; // a hide mask is placed by the grip (or the corner), not by the anchor if (target == null) return (rgba, bi.W, bi.H, 0, 0);
             return (rgba, bi.W, bi.H, pivot[0] - target[0], pivot[1] - target[1]);
         }
         catch (CommandException) { return null; }
@@ -97,7 +108,7 @@ internal sealed class PieceEditorView : StudioView
     private IEnumerable<(int X, int Y, Color Color)> Marks()
     {
         var pc = Piece; if (pc == null || _key.StartsWith("portrait")) yield break;
-        if (pc.Facings.TryGetValue(_key, out var pf) && pf.Anchor != null) yield return (pf.Anchor[0], pf.Anchor[1], Colors.Yellow);
+        if (LayerOf != "hide" && pc.Facings.TryGetValue(BaseKey, out var pf) && pf.Anchor != null) yield return (pf.Anchor[0], pf.Anchor[1], Colors.Yellow);
         if (pc.Grip != null && pc.Slot is "hand_near" or "hand_far") yield return (pc.Grip.Point[0], pc.Grip.Point[1], Colors.Cyan);
     }
 
@@ -107,9 +118,12 @@ internal sealed class PieceEditorView : StudioView
         _fill = true;
         // tabs
         var keys = Facing.All.Where(pc.Facings.ContainsKey).ToList(); if (pc.Portrait?.Image != null) keys.Add("portrait"); if (pc.Portrait?.BackImage != null) keys.Add("portrait.back");
-        if (!keys.Contains(_key)) _key = keys.FirstOrDefault() ?? "s";
+        if (!keys.Contains(BaseKey) && !keys.Contains(_key)) _key = keys.FirstOrDefault() ?? "s";
         _tabs.Children.Clear();
-        foreach (var k in keys) { string kk = k; var rb = new RadioButton { Content = k.StartsWith("portrait") ? k.Replace("portrait", "portrait ").Trim() : k.ToUpperInvariant(), GroupName = "piecetab" + GetHashCode(), IsChecked = k == _key }; rb.IsCheckedChanged += (_, _) => { if (rb.IsChecked == true && !_fill) { _key = kk; _canvas.DocumentId = DocOf(pc); Refresh(); _canvas.FitToView(); } }; _tabs.Children.Add(rb); }
+        var shown = new List<string>();
+        foreach (var k in keys) { shown.Add(k); if (!k.StartsWith("portrait") && pc.Facings.TryGetValue(k, out var lf)) { if (lf.BackImage != null) shown.Add(k + ".back"); if (lf.HideMask != null) shown.Add(k + ".hide"); } }
+        if (!shown.Contains(_key)) _key = shown.FirstOrDefault() ?? "s";
+        foreach (var k in shown) { string kk = k; var rb = new RadioButton { Content = k.StartsWith("portrait") ? k.Replace("portrait", "portrait ").Trim() : k.ToUpperInvariant().Replace(".BACK", " back").Replace(".HIDE", " hide"), GroupName = "piecetab" + GetHashCode(), IsChecked = k == _key }; rb.IsCheckedChanged += (_, _) => { if (rb.IsChecked == true && !_fill) { _key = kk; _canvas.DocumentId = DocOf(pc); Refresh(); _canvas.FitToView(); } }; _tabs.Children.Add(rb); }
         if (Facing.All.Any(f => !pc.Facings.ContainsKey(f))) _tabs.Children.Add(Btn("+ facing", AddFacing, "Draw another facing, blank or started from a copy of one you have."));
         _canvas.DocumentId = DocOf(pc);
         // bodies for the ghost
@@ -122,8 +136,21 @@ internal sealed class PieceEditorView : StudioView
         // this facing
         _facing.Children.Clear();
         if (_key.StartsWith("portrait")) _facing.Children.Add(new TextBlock { Text = "Portrait art is painted over the bust at 96x96. Pixels painted in skin, hair or cloth colours take the chosen swatch in the exported portrait.", TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
+        else if (LayerOf != null && pc.Facings.ContainsKey(BaseKey))
+        {
+            _facing.Children.Add(new TextBlock { Text = LayerOf == "back" ? $"Back layer of {BaseKey.ToUpperInvariant()}: drawn behind the body, placed like the facing's own art (for example hair that falls behind the shoulders)." : $"Hide mask of {BaseKey.ToUpperInvariant()}: every pixel painted here (any colour) is cut out of the slots this piece hides ({(pc.Hides is { Count: > 0 } ? string.Join(", ", pc.Hides) : "none chosen yet: use Choose what it hides")}). The mask is only used, never shown." + (pc.Kind == "rigid" ? " On a hanging piece the mask's top-left corner sits on the body's anchor (the ghost shows where it lands)." : ""), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
+            string layer = LayerOf, bk = BaseKey;
+            _facing.Children.Add(Btn("Remove this layer", async () => { if (Owner == null || !await new ConfirmDialog($"Remove the {layer} layer of {bk.ToUpperInvariant()}?", "Its drawing is deleted. You can undo with Ctrl+Z.", "Remove", "Keep").ShowDialog<bool>(Owner)) return; _key = bk; Run(new SetPieceLayerCommand(_id, bk, layer, true), $"Removed the {layer} layer."); }));
+        }
         else if (pc.Facings.TryGetValue(_key, out var pf))
         {
+            foreach (var layer in SetPieceLayerCommand.Layers)
+                if ((layer == "back" ? pf.BackImage : pf.HideMask) == null)
+                {
+                    string ly = layer, fk = _key;
+                    _facing.Children.Add(Btn(layer == "back" ? "Add a back layer" : "Add a hide mask", () => { if (Run(new SetPieceLayerCommand(_id, fk, ly), $"Added a {ly} layer to {fk.ToUpperInvariant()}.")) { _key = fk + "." + ly; Refresh(); _canvas.FitToView(); } },
+                        layer == "back" ? "A second drawing behind the body, for parts that fall behind it (hair behind the shoulders)." : "A mask: what you paint is cut out of the slots this piece hides (a hat flattening the hair under it)."));
+                }
             if (pc.Kind == "rigid")
             {
                 var ax = new NumericUpDown { Width = 140, Minimum = -64, Maximum = 256, FormatString = "0", Value = pf.Anchor?[0] ?? 0 }; var ay = new NumericUpDown { Width = 140, Minimum = -64, Maximum = 256, FormatString = "0", Value = pf.Anchor?[1] ?? 0 };

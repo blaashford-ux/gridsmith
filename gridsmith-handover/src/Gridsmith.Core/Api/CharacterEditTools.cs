@@ -68,4 +68,17 @@ public sealed partial class ToolHost
         string doc = back ? $"piece:{pid}:portrait.back" : $"piece:{pid}:portrait";
         return new ToolResponse { Data = Ok(new JsonObject { ["pieceId"] = pid, ["paintWith"] = $"draw documentId \"{doc}\", layer \"art\", frame 0 (96x96, over the bust)" }, [pid]) };
     }
+
+    private ToolResponse SetPieceLayerTool(Args a)
+    {
+        var s = Need(); string pid = a.Str("pieceId"), facing = a.Str("facing"), layer = a.Str("layer"); bool remove = a.OptBool("remove") ?? false;
+        try { s.Execute(new SetPieceLayerCommand(pid, facing, layer, remove)); }
+        catch (CommandException e)
+        {
+            string code = e.Message.StartsWith("pieceId") && e.Message.Contains("does not exist") ? "not_found" : "invalid_argument";
+            throw new ToolError(code, "set_piece_layer: " + e.Message, e.Message.StartsWith("layer") ? "layer" : e.Message.StartsWith("facing") ? "facing" : "pieceId", e.Message.StartsWith("layer") ? SetPieceLayerCommand.Layers : null);
+        }
+        string doc = $"piece:{pid}:{facing}.{layer}";
+        return new ToolResponse { Data = Ok(new JsonObject { ["pieceId"] = pid, ["facing"] = facing, ["layer"] = layer, ["removed"] = remove, ["paintWith"] = remove ? "nothing: the layer is gone" : $"draw documentId \"{doc}\", layer \"art\", frame 0" + (layer == "hide" ? " (any painted pixel is cut out of the slots the piece hides)" : " (drawn behind the body)") }, [pid]) };
+    }
 }

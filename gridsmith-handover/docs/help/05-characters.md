@@ -13,7 +13,7 @@ Click a character-family asset in the browser, or make one from the **New** menu
 
 - **Body:** the five drawn facings with the part map. Your own bodies can be painted pixel by pixel, part by part, and have their anchors (head, hand, back) moved. Built-in bodies are read-only: *Copy to a new body* first. *Replace from PNGs* shows which characters and pieces would be rebuilt.
 - **Rig:** which body part each pixel of a sprite belongs to. Paint parts, place pivots, set the draw order and wrap rules, then *Make a character with 8 facings* or a flat spin.
-- **Piece:** draw each facing over a ghost of the body, place the anchor and grip, set draw order, what it hides and its colour roles, refit it to another body, and watch all eight facings update as you draw.
+- **Piece:** draw each facing over a ghost of the body, place the anchor and grip, set draw order, what it hides and its colour roles, give a facing a back layer (drawn behind the body) or a hide mask (painted pixels are cut out of the slots it hides), refit it to another body, and watch all eight facings update as you draw.
 - **Character:** kind, body, the pieces worn, colour swatches, random characters from a seed, the rules that random characters follow, checks, and export of the layered sheets.
 - **Animation studio:** pick an animation, press *Animate*, watch every facing play with an onion skin, adjust amplitude, bob, swing and stride, change a frame's length or move a part on one frame, and see the checks. *Touch up frames* opens the built frames; paint on the *overrides* layer and a rebuild keeps it.
 - **Portrait studio:** the 96x96 portrait in layers with a switch for each of the six expressions, portrait art painted per piece over the bust, checks, and export.

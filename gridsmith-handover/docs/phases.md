@@ -74,9 +74,17 @@ Schema: base-bust. Reference: reference/portraits.
 
 **Done when:** a clean Windows machine installs it, connects Claude over MCP by following the help, and completes one sprite and one map.
 
+## 11. World links
+Read: proposal-world-links.md. Schemas: map (marker properties `oneWay`, `entry`, `facing`), new world. Builds on phase 6 exit markers and `check_map`.
+- Cross-map checks (reciprocal exits and doors, seam alignment and terrain for edge exits, landing cells, facing, orphans), World window, `world.json` always exported with a `loadWorld` loader helper, tools `check_world`, `link_maps`, `get_world`.
+
+**Done when:** acceptance tests 1 to 11 in the proposal pass; two sample maps joined by a road and a village-to-house door pair load in the Phaser test page and resolve through `loadWorld` to the right markers and facings; the game keeps all transition behaviour.
+
+**Watch:** this adds no game logic. Gridsmith stores and validates links; it never decides what happens when the player uses one.
+
 ## Build status
 Phases 1 to 10 have engine, MCP tools and tests. What is not built, and why it matters for the "Done when" lines:
-- **Windows for phases 7 to 9:** built as app windows opened from the asset browser and the New menu: Body, Rig, Piece (ghost body, live preview), Character, Animation studio (timeline, onion skin, motion settings, pose and timing) and Portrait studio. They save as you work and use the same commands as the MCP tools (four tools were added so Claude can do everything a window can: set_piece, edit_body, delete_character_asset, add_piece_portrait). Not in them yet: painting a piece's hide masks and back layers per facing, and renaming characters, pieces and bodies.
+- **Windows for phases 7 to 9:** built as app windows opened from the asset browser and the New menu: Body, Rig, Piece (ghost body, live preview), Character, Animation studio (timeline, onion skin, motion settings, pose and timing) and Portrait studio. They save as you work and use the same commands as the MCP tools (five tools were added so Claude can do everything a window can: set_piece, edit_body, delete_character_asset, add_piece_portrait, set_piece_layer). A piece's facings can have a back layer and a hide mask, painted in the Piece window (tool: set_piece_layer). Not in them yet: renaming characters, pieces and bodies.
 - **Pickers:** every drop-down was replaced by a modal picker with search and preview (the operating system's own file and folder dialogs are still used for files on disk).
 - **Phase 10:** the portable zip builds and starts without .NET on PATH (tools/package.ps1); the installer script (installer/gridsmith.iss) is written but needs Inno Setup and has not been run, and no clean Windows machine has been tried. The installer has no licence page because the app's licence is undecided.
 - **Art:** the base bodies, starter pieces, motions and busts are drafts to be judged by eye; flowing pieces, pose-sheet import beyond the existing multi-box conversion, hide-mask sheets in the layered export, and the command palette are not done.

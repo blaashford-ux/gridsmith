@@ -1,4 +1,5 @@
 using Gridsmith.Core.Commands;
+using Gridsmith.Core.Documents;
 using Gridsmith.Core.Projects;
 using Gridsmith.Core.Tiles;
 using Gridsmith.Core.Util;
@@ -166,4 +167,40 @@ public sealed class AddPiecePortraitCommand(string pieceId, bool back = false) :
         pc.Portrait ??= new PiecePortrait(); if (back) pc.Portrait.BackImage = _doc; else pc.Portrait.Image = _doc;
     }
     public override void Undo(Project p) { p.Documents.Remove(_doc!); p.Pieces[pieceId].Portrait = _old; }
+}
+
+/// <summary>
+/// Adds, or removes, a second drawing on one facing of a piece: a back layer (drawn behind the body, such as the hair behind the shoulders)
+/// or a hide mask (every pixel painted here is cut out of the pieces in the slots this piece hides). The new drawing is blank, the size of the facing's art, named &lt;piece&gt;.&lt;facing&gt;.back or .hide.
+/// </summary>
+public sealed class SetPieceLayerCommand(string pieceId, string facing, string layer, bool remove = false) : Command
+{
+    public static readonly string[] Layers = ["back", "hide"];
+    private PieceFacing? _old; private Document? _oldDoc; private string? _doc;
+    public override string Name => $"{(remove ? "Remove" : "Add")} {layer} layer on {pieceId} {facing}";
+    private static string DocOf(string pieceId, string facing, string layer) => $"{pieceId}.{facing}.{layer}";
+    public override void Validate(Project p)
+    {
+        var pc = p.Pieces.GetValueOrDefault(pieceId) ?? throw new CommandException($"pieceId: piece '{pieceId}' does not exist. Pieces: {string.Join(", ", p.Pieces.Keys)}.");
+        if (!Layers.Contains(layer)) throw new CommandException($"layer: '{layer}' must be one of {string.Join(", ", Layers)}.");
+        Facing.Require(facing);
+        if (!pc.Facings.TryGetValue(facing, out var pf)) throw new CommandException($"facing: piece '{pieceId}' has no art drawn for '{facing}'. It has: {string.Join(", ", pc.Facings.Keys)}. A mirrored facing uses the layers of the facing it is mirrored from.");
+        bool has = (layer == "back" ? pf.BackImage : pf.HideMask) != null;
+        if (remove && !has) throw new CommandException($"layer: '{pieceId}' {facing} has no {layer} layer to remove.");
+        if (!remove && has) throw new CommandException($"layer: '{pieceId}' {facing} already has a {layer} layer ({DocOf(pieceId, facing, layer)}).");
+        if (!remove && p.Documents.ContainsKey(DocOf(pieceId, facing, layer))) throw new CommandException($"id: document '{DocOf(pieceId, facing, layer)}' already exists.");
+    }
+    public override void Apply(Project p)
+    {
+        var pf = p.Pieces[pieceId].Facings[facing]; _old = TileJson.Clone(pf); _doc = DocOf(pieceId, facing, layer); _oldDoc = p.Documents.GetValueOrDefault(_doc);
+        if (remove) { p.Documents.Remove(_doc); if (layer == "back") pf.BackImage = null; else pf.HideMask = null; return; }
+        var src = p.GetDocument(pf.Image);
+        p.Documents[_doc] = DocImg.ToDocument(_doc, "piece_art", new Img(src.Width, src.Height), src.Width, src.Height);
+        if (layer == "back") pf.BackImage = _doc; else pf.HideMask = _doc;
+    }
+    public override void Undo(Project p)
+    {
+        p.Pieces[pieceId].Facings[facing] = _old!;
+        if (_oldDoc != null) p.Documents[_doc!] = _oldDoc; else p.Documents.Remove(_doc!);
+    }
 }

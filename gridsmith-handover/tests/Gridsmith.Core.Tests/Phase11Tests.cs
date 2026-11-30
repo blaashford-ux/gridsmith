@@ -124,6 +124,29 @@ public class Phase11Tests
         Assert.Contains("no rig", Assert.Throws<CommandException>(() => DirectionBuilder.Make(bare.Project, "plain", null, null, null)).Message);
     }
 
+    [Fact]
+    public void BackLayersAndHideMasksCanBeAddedPaintedAndRemoved()
+    {
+        var w = new ToolWorld(); w.NewProject("megadrive");
+        w.Call("create_piece", "{\"id\":\"cap\",\"from\":\"starter:short_hair\"}");
+        var s = w.Host.Session!; var pf = s.Project.Pieces["cap"].Facings["s"];
+        var r = w.Call("set_piece_layer", "{\"pieceId\":\"cap\",\"facing\":\"s\",\"layer\":\"hide\"}");
+        Assert.Equal("cap.s.hide", pf.HideMask); Assert.True(s.Project.Documents.ContainsKey("cap.s.hide"));
+        w.Call("set_piece_layer", "{\"pieceId\":\"cap\",\"facing\":\"s\",\"layer\":\"back\"}");
+        Assert.Equal("cap.s.back", pf.BackImage);
+        Assert.Contains("already has", w.Fail("set_piece_layer", "{\"pieceId\":\"cap\",\"facing\":\"s\",\"layer\":\"back\"}").Message);
+        string ink = s.Project.Theme.File.Colors[0].Id;
+        w.Call("draw", "{\"documentId\":\"piece:cap:s.back\",\"layer\":\"art\",\"frame\":0,\"ops\":[{\"op\":\"rect\",\"rect\":[0,0,2,2],\"color\":\"" + ink + "\",\"fill\":true}]}");
+        Assert.NotNull(s.Project.Documents["cap.s.back"]);
+        s.Undo(); s.Undo(); s.Undo(); Assert.Null(s.Project.Pieces["cap"].Facings["s"].BackImage);
+        s.Redo(); s.Redo(); s.Redo(); Assert.Equal("cap.s.back", s.Project.Pieces["cap"].Facings["s"].BackImage);
+        w.Call("set_piece_layer", "{\"pieceId\":\"cap\",\"facing\":\"s\",\"layer\":\"back\",\"remove\":true}");
+        Assert.False(s.Project.Documents.ContainsKey("cap.s.back")); Assert.Null(s.Project.Pieces["cap"].Facings["s"].BackImage);
+        Assert.Equal("invalid_argument", w.Fail("set_piece_layer", "{\"pieceId\":\"cap\",\"facing\":\"s\",\"layer\":\"banana\"}").Code);
+        Assert.Equal("invalid_argument", w.Fail("set_piece_layer", "{\"pieceId\":\"cap\",\"facing\":\"s\",\"layer\":\"back\",\"remove\":true}").Code);
+        Assert.Equal("invalid_argument", w.Fail("set_piece_layer", "{\"pieceId\":\"cap\",\"facing\":\"sw\",\"layer\":\"back\"}").Code);
+    }
+
     // ---------- the tools ----------
 
     [Fact]

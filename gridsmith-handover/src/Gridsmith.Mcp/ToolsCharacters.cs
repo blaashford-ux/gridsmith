@@ -62,6 +62,9 @@ public sealed partial class GridsmithTools
     [McpServerTool(Name = "add_piece_portrait"), Description("Gives an existing piece portrait art: a blank 96x96 picture to paint over the bust (draw documentId \"piece:<id>:portrait\"), or with back=true a second layer behind the shoulders (long hair). Example: {\"pieceId\":\"short_hair\"}")]
     public CallToolResult AddPiecePortrait(string pieceId, bool? back = null) => Go("add_piece_portrait", A(("pieceId", pieceId), ("back", back)));
 
+    [McpServerTool(Name = "set_piece_layer"), Description("Adds (or with remove=true deletes) a second drawing on one facing of a piece: layer \"back\" is drawn behind the body (hair behind the shoulders), layer \"hide\" is a mask whose painted pixels are cut out of the slots the piece hides. The new drawing is blank; paint it with draw documentId \"piece:<id>:<facing>.back\" or \".hide\". A mirrored facing uses the layers of the facing it mirrors. Example: {\"pieceId\":\"short_hair\",\"facing\":\"s\",\"layer\":\"back\"}")]
+    public CallToolResult SetPieceLayer(string pieceId, string facing, string layer, bool? remove = null) => Go("set_piece_layer", A(("pieceId", pieceId), ("facing", facing), ("layer", layer), ("remove", remove)));
+
     [McpServerTool(Name = "preview_piece", ReadOnly = true), Description("Shows a piece worn on a body in the chosen facings (default all eight). Example: {\"pieceId\":\"sword\",\"bodyId\":\"female\",\"facings\":[\"s\",\"e\",\"w\"]}")]
     public CallToolResult PreviewPiece(string pieceId, string bodyId, JsonElement? facings = null, string? animation = null) => Go("preview_piece", A(("pieceId", pieceId), ("bodyId", bodyId), ("facings", facings), ("animation", animation)));
 

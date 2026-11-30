@@ -724,6 +724,11 @@ public sealed class MainWindow : Window
             ShowAsset(r); if (_current != r) throw new Exception($"{r.Kind} {r.Id} did not open (status: {_status.Text})");
             await Task.Delay(700); Shot("studio_" + r.Kind.ToString().ToLowerInvariant() + "_" + r.Id); n++;
         }
+        // a back layer and a hide mask on the hair, painted through the same commands and shown on their own tabs
+        _session.Execute(new SetPieceLayerCommand("short_hair", "s", "back")); _session.Execute(new SetPieceLayerCommand("short_hair", "s", "hide"));
+        _session.Execute(new EditPieceCommand("short_hair", new PieceEdit(Hides: ["head"])));
+        var hairDoc = p.Documents["short_hair.s.back"]; _session.Execute(new PaintCommand("short_hair.s.back", hairDoc.Def.Layers[0].Id, 0, [new Core.Documents.Pt(2, 6), new Core.Documents.Pt(3, 6), new Core.Documents.Pt(2, 7), new Core.Documents.Pt(3, 7)], p.Theme.File.Colors[5].Id, "Pencil"));
+        ShowAsset(new AssetRef(AssetKind.Piece, "short_hair")); if (_editorHost.Content is PieceEditorView pv) { foreach (var tab in new[] { "s.back", "s.hide" }) { pv.SelectTab(tab); await Task.Delay(500); Shot("studio_piece_hair_" + tab.Replace('.', '_')); } } else throw new Exception("the piece window did not open");
         // every New entry of the studio kinds is listed, and the browser opens each of them
         if (_browser!.Exercise(k => AssetModel.IsStudio(k)) < 8) throw new Exception("the browser did not list the character assets");
         // the picker window, with search and a preview
