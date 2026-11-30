@@ -81,6 +81,8 @@ public sealed class MapFile
     public int TileSize { get; set; } = 16;
     public List<string> Tilesets { get; set; } = [];
     public long? Seed { get; set; }
+    /// <summary>True for a map the player can legitimately start in, so the world checks do not call it an orphan when no exit leads to it.</summary>
+    public bool? Entry { get; set; }
     public MapTerrain Terrain { get; set; } = new();
     public List<MapLayer> Layers { get; set; } = [];
     public List<MapObject> Objects { get; set; } = [];

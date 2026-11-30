@@ -82,6 +82,14 @@ Read: proposal-world-links.md. Schemas: map (marker properties `oneWay`, `entry`
 
 **Watch:** this adds no game logic. Gridsmith stores and validates links; it never decides what happens when the player uses one.
 
+## 13. UI kit (menu graphics and fonts)
+Read: plan-phase-13.md, proposal-ui-kit.md. Schemas: ui, font (new). Builds on phase 4 (slices, packs), phase 5 (recipes, theme ramps) and phase 11 (derived manifest pattern). Phase 12 (audio) is separate and independent.
+- Font asset (bitmap, BMFont XML export, glyph metrics, starter fonts, glyph sheet and BMFont import, TTF import only), UI kit asset (roles for panels, buttons with states, bars, controls, cursors, icons, dialogue box, text styles, theme-token colours), nine-slice renderer, UI recipes, `check_ui` and `check_font`, previews including `preview_ui_screen`, `ui.json`, `ui.ts` loader helpers, UI kit and Font windows.
+
+**Done when:** from a clean project Claude produces a menu kit and a body font that the user approves by eye; the Phaser test page builds a title menu, inventory, dialogue box and HUD bars from `loadUi` alone; a second theme recolours the kit with nothing else edited; every check fires on a broken fixture; `ui.measure` equals the rendered text width.
+
+**Watch:** this adds no game logic. Gridsmith stores, previews and checks UI art and fonts; the game owns layout, navigation and text.
+
 ## Build status
 Phases 1 to 10 have engine, MCP tools and tests. What is not built, and why it matters for the "Done when" lines:
 - **Windows for phases 7 to 9:** built as app windows opened from the asset browser and the New menu: Body, Rig, Piece (ghost body, live preview), Character, Animation studio (timeline, onion skin, motion settings, pose and timing) and Portrait studio. They save as you work and use the same commands as the MCP tools (five tools were added so Claude can do everything a window can: set_piece, edit_body, delete_character_asset, add_piece_portrait, set_piece_layer). A piece's facings can have a back layer and a hide mask, painted in the Piece window (tool: set_piece_layer). Characters, pieces and your own bodies can be renamed (F2 or the Rename button; tool: rename_character_asset), and everything that names them follows. Rigs and built-in bodies cannot be renamed.

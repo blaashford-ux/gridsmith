@@ -26,8 +26,7 @@ public static class MapChecks
             if (a.X < b.X + b.W && b.X < a.X + a.W && a.Y < b.Y + b.H && b.Y < a.Y + a.H) res.Add(new("overlaps", $"'{a.Object}' and '{b.Object}' collide with each other", a.X / T, a.Y / T));
         }
         // pixel-block cells from objects, for reachability
-        var solid = (bool[])blocked.Clone();
-        foreach (var r in rects) for (int y = Math.Max(0, r.Y / T); y <= Math.Min(h - 1, (r.Y + r.H - 1) / T); y++) for (int x = Math.Max(0, r.X / T); x <= Math.Min(w - 1, (r.X + r.W - 1) / T); x++) solid[y * w + x] = true;
+        var solid = SolidCells(blocked, rects, w, h, T);
         // markers
         foreach (var mk in m.Markers)
         {
@@ -72,6 +71,19 @@ public static class MapChecks
         }
         else res.Add(new("markers", "the map has no spawn marker, so reachability could not be checked"));
         return res;
+    }
+
+    /// <summary>Cells a player cannot stand in: terrain that blocks, plus every cell an object's collision rectangle touches.</summary>
+    public static bool[] SolidCells(Project p, MapFile m)
+    {
+        var (blocked, rects) = MapRenderer.Collision(p, m); return SolidCells(blocked, rects, m.Size[0], m.Size[1], m.TileSize);
+    }
+
+    private static bool[] SolidCells(bool[] blocked, List<(int X, int Y, int W, int H, string Object)> rects, int w, int h, int T)
+    {
+        var solid = (bool[])blocked.Clone();
+        foreach (var r in rects) for (int y = Math.Max(0, r.Y / T); y <= Math.Min(h - 1, (r.Y + r.H - 1) / T); y++) for (int x = Math.Max(0, r.X / T); x <= Math.Min(w - 1, (r.X + r.W - 1) / T); x++) solid[y * w + x] = true;
+        return solid;
     }
 
     /// <summary>

@@ -235,6 +235,7 @@ public sealed partial class ToolHost
                 if ((mk.At == null) == (mk.Area == null)) throw new CommandException($"markers[{i}]: give exactly one of at ([x, y]) or area ([x, y, w, h]).");
                 if (mk.At is { Length: not 2 } || mk.Area is { Length: not 4 }) throw new CommandException($"markers[{i}]: at needs 2 numbers and area needs 4.");
                 if (o["properties"] is JsonObject po) mk.Properties = po.ToDictionary(kv => kv.Key, kv => JsonSerializer.SerializeToElement(kv.Value));
+                if (WorldGraph.ValidateProps(mk) is { } bad) throw new CommandException($"markers[{i}].properties: {bad}");
                 mm.Markers.Add(mk);
             }
         }));
