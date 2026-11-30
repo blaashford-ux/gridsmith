@@ -8,9 +8,9 @@ namespace Gridsmith.Core.Tests;
 /// <summary>World links, step 1: the link graph and the cross-map checks (docs/proposal-world-links.md). Fixtures are small hand-built maps, no generated tilesets.</summary>
 public class WorldLinkTests
 {
-    private const int T = 16, W = 10, H = 6;
+    internal const int T = 16, W = 10, H = 6;
 
-    private static Project NewProject()
+    internal static Project NewProject()
     {
         var p = TestSupport.NewProject("megadrive");
         // grass and road walk; water blocks
@@ -21,10 +21,10 @@ public class WorldLinkTests
         return p;
     }
 
-    private static JsonElement J(object v) => JsonSerializer.SerializeToElement(v);
+    internal static JsonElement J(object v) => JsonSerializer.SerializeToElement(v);
 
     /// <summary>A W x H map of grass with a road along row 3.</summary>
-    private static MapFile AddMap(Project p, string id, int roadRow = 3, int w = W, int h = H)
+    internal static MapFile AddMap(Project p, string id, int roadRow = 3, int w = W, int h = H)
     {
         var m = new MapFile { Id = id, Size = [w, h], TileSize = T, Tilesets = ["t"] };
         char g = MapOps.LegendChar(m, "grass"), r = MapOps.LegendChar(m, "road"); MapOps.LegendChar(m, "water");
@@ -32,12 +32,12 @@ public class WorldLinkTests
         p.Maps[id] = m; return m;
     }
 
-    private static void SetCell(MapFile m, int x, int y, string terrain)
+    internal static void SetCell(MapFile m, int x, int y, string terrain)
     {
         char c = MapOps.LegendChar(m, terrain); var row = m.Terrain.Rows[y].ToCharArray(); row[x] = c; m.Terrain.Rows[y] = new string(row);
     }
 
-    private static MapMarker Mark(MapFile m, string id, string type, int[] area, string? to = null, string? marker = null, string? facing = null, bool? oneWay = null)
+    internal static MapMarker Mark(MapFile m, string id, string type, int[] area, string? to = null, string? marker = null, string? facing = null, bool? oneWay = null)
     {
         var mk = new MapMarker { Id = id, Type = type, Area = area };
         if (to != null || marker != null || facing != null || oneWay != null)

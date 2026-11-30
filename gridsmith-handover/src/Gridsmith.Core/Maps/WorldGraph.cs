@@ -17,9 +17,11 @@ public static class WorldGraph
 {
     public static readonly string[] Facings = ["up", "down", "left", "right"];
 
-    /// <summary>A marker property as text, or null when it is absent.</summary>
+    /// <summary>A marker property as text (booleans as "true" or "false"), or null when it is absent.</summary>
     public static string? Str(MapMarker mk, string key) =>
-        mk.Properties != null && mk.Properties.TryGetValue(key, out var v) ? (v.ValueKind == JsonValueKind.String ? v.GetString() : v.ToString()) : null;
+        mk.Properties != null && mk.Properties.TryGetValue(key, out var v)
+            ? v.ValueKind switch { JsonValueKind.String => v.GetString(), JsonValueKind.True => "true", JsonValueKind.False => "false", _ => v.ToString() }
+            : null;
 
     public static bool Flag(MapMarker mk, string key) => Str(mk, key) is { } s && s.Equals("true", StringComparison.OrdinalIgnoreCase);
 
