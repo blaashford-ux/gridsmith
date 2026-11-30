@@ -1,8 +1,8 @@
-; Inno Setup script for the Gridsmith installer. Build the portable folder first (tools\package.ps1), then:  iscc installer\gridsmith.iss /DAppVersion=0.11.0
+; Inno Setup script for the Gridsmith installer. Build the portable folder first (tools\package.ps1), then:  iscc installer\gridsmith.iss /DAppVersion=0.11.1
 ; Needs Inno Setup 6 (free). The installer is not code-signed; Windows SmartScreen will warn until a certificate is bought (open question in the design spec).
 ; No licence page: the app is 0BSD (LICENSE), which asks nothing of the user, so there is nothing to accept.
 #ifndef AppVersion
-  #define AppVersion "0.11.0"
+  #define AppVersion "0.11.1"
 #endif
 
 [Setup]
