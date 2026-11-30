@@ -81,4 +81,13 @@ public sealed partial class ToolHost
         string doc = $"piece:{pid}:{facing}.{layer}";
         return new ToolResponse { Data = Ok(new JsonObject { ["pieceId"] = pid, ["facing"] = facing, ["layer"] = layer, ["removed"] = remove, ["paintWith"] = remove ? "nothing: the layer is gone" : $"draw documentId \"{doc}\", layer \"art\", frame 0" + (layer == "hide" ? " (any painted pixel is cut out of the slots the piece hides)" : " (drawn behind the body)") }, [pid]) };
     }
+
+    private ToolResponse RenameCharacterAssetTool(Args a)
+    {
+        var s = Need(); string kind = a.OneOf("kind", "body", "piece", "character"), id = a.Str("id"), to = a.Str("newId");
+        var k = kind switch { "body" => CharacterAssetKind.Body, "piece" => CharacterAssetKind.Piece, _ => CharacterAssetKind.Character };
+        try { s.Execute(new RenameCharacterAssetCommand(k, id, to)); }
+        catch (CommandException e) { throw new ToolError(e.Message.Contains("does not exist") ? "not_found" : "invalid_argument", "rename_character_asset: " + e.Message, e.Message.StartsWith("newId") ? "newId" : "id"); }
+        return new ToolResponse { Data = Ok(new JsonObject { ["kind"] = kind, ["id"] = to, ["was"] = id, ["note"] = kind == "piece" ? "The piece's art documents were renamed with it (piece:<newId>:<facing>)." : kind == "character" ? "Its built animations were renamed with it." : "Characters and pieces that use the body now name it." }, [to]) };
+    }
 }

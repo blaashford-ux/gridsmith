@@ -210,7 +210,7 @@ internal sealed class PieceEditorView : StudioView
     {
         _fits.Children.Clear();
         if (pc.Kind != "fitted") { _fits.Children.Add(new TextBlock { Text = "Rigid pieces hang from an anchor and fit any body.", Opacity = 0.7, TextWrapping = TextWrapping.Wrap }); return; }
-        foreach (var (b, docs) in pc.Fits ?? new()) _fits.Children.Add(new TextBlock { Text = $"Fitted to {b}: {string.Join(", ", docs.Keys)} (touch up in the documents {_id}.<facing>.{b})", TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
+        foreach (var (b, docs) in pc.Fits ?? new()) _fits.Children.Add(new TextBlock { Text = $"Fitted to {b}: {string.Join(", ", docs.Keys)} (touch up in the documents {string.Join(", ", docs.Values)})", TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
         _fits.Children.Add(Btn("Fit to a body...", FitToBody, "Refits the art row by row to another body's outline."));
     }
 

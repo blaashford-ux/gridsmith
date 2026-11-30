@@ -128,7 +128,7 @@ public sealed class RenameCommand(RenameKind kind, string oldId, string newId, s
     public override void Undo(Project p) => Do(p, newId, oldId);
 
     private static void RenameIn(List<string>? l, string a, string b) { if (l == null) return; for (int i = 0; i < l.Count; i++) if (l[i] == a) l[i] = b; }
-    private static void RenameKey<T>(OrderedDictionary<string, T> d, string a, string b)
+    internal static void RenameKey<T>(OrderedDictionary<string, T> d, string a, string b)
     {
         if (!d.ContainsKey(a)) return; var items = d.ToList(); d.Clear();
         foreach (var (k, v) in items) d[k == a ? b : k] = v;

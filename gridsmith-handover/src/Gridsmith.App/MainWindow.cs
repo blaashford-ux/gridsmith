@@ -731,6 +731,11 @@ public sealed class MainWindow : Window
         ShowAsset(new AssetRef(AssetKind.Piece, "short_hair")); if (_editorHost.Content is PieceEditorView pv) { foreach (var tab in new[] { "s.back", "s.hide" }) { pv.SelectTab(tab); await Task.Delay(500); Shot("studio_piece_hair_" + tab.Replace('.', '_')); } } else throw new Exception("the piece window did not open");
         // every New entry of the studio kinds is listed, and the browser opens each of them
         if (_browser!.Exercise(k => AssetModel.IsStudio(k)) < 8) throw new Exception("the browser did not list the character assets");
+        // renaming a character asset keeps everything that names it working, and its window opens under the new name
+        _session.Execute(new RenameCharacterAssetCommand(CharacterAssetKind.Piece, "short_hair", "crop")); _session.Execute(new RenameCharacterAssetCommand(CharacterAssetKind.Body, "guard", "knight"));
+        ShowAsset(new AssetRef(AssetKind.Piece, "crop")); if (_current != new AssetRef(AssetKind.Piece, "crop")) throw new Exception("the renamed piece did not open");
+        ShowAsset(new AssetRef(AssetKind.Body, "knight")); if (_current != new AssetRef(AssetKind.Body, "knight")) throw new Exception("the renamed body did not open");
+        await Task.Delay(500); Shot("studio_renamed_body_knight"); ShowAsset(new AssetRef(AssetKind.Face, "tester"));
         // the picker window, with search and a preview
         var dlg = new PickerDialog("Pick a piece", AssetPreviews.Pieces(p), ["tunic"]); dlg.Show(this); await Task.Delay(1500); Shot("picker_pieces", dlg);
         var themes = new PickerDialog("Colour theme", AssetPreviews.Themes(), ["endesga32"]); themes.Show(this); await Task.Delay(800); Shot("picker_themes", themes); themes.Close();

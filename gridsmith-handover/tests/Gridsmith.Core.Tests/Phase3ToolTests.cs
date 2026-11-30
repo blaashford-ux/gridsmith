@@ -323,6 +323,7 @@ public class ToolErrorPathTests
         ["set_piece_anchor", "{\"pieceId\":\"nope\",\"facing\":\"s\"}", "not_found", "nope"],
         ["fit_piece", "{\"pieceId\":\"nope\",\"bodyId\":\"male\"}", "not_found", "nope"],
         ["add_piece_portrait", "{\"pieceId\":\"nope\"}", "not_found", "nope"],
+        ["rename_character_asset", "{\"kind\":\"piece\",\"id\":\"nope\",\"newId\":\"other\"}", "not_found", "nope"],
         ["set_piece_layer", "{\"pieceId\":\"nope\",\"facing\":\"s\",\"layer\":\"back\"}", "not_found", "nope"],
         ["set_piece", "{\"pieceId\":\"nope\"}", "not_found", "nope"],
         ["edit_body", "{\"bodyId\":\"nope\",\"facing\":\"s\",\"anchors\":{\"head\":[1,1]}}", "not_found", "nope"],

@@ -284,7 +284,7 @@ public sealed class AssetBrowser : UserControl
             }
         }
         _details.Text = string.Join("\n", lines);
-        _delete.IsVisible = true; _delete.IsEnabled = CanDelete(r); _rename.IsVisible = true; _rename.IsEnabled = CanDelete(r) && !AssetModel.IsStudio(r.Kind);
+        _delete.IsVisible = true; _delete.IsEnabled = CanDelete(r); _rename.IsVisible = true; _rename.IsEnabled = CanRename(r);
         ToolTip.SetTip(_delete, r.Kind == AssetKind.Source ? "Imported originals are never deleted by Gridsmith." : "Delete this asset. Undo with Ctrl+Z.");
     }
 
@@ -293,6 +293,13 @@ public sealed class AssetBrowser : UserControl
         try { a(); _msg.Text = ""; }
         catch (CommandException e) { _msg.Text = e.Message; }
     }
+
+    /// <summary>Characters, pieces and the project's own bodies can be renamed (the animation and portrait windows belong to the character, so they rename it). Rigs and built-in bodies cannot.</summary>
+    private bool CanRename(AssetRef r) => r.Kind switch
+    {
+        AssetKind.Body => _s.Project.Bodies.ContainsKey(r.Id), AssetKind.Piece or AssetKind.Character or AssetKind.Animation or AssetKind.Face => true,
+        AssetKind.Rig => false, _ => CanDelete(r),
+    };
 
     private bool CanDelete(AssetRef r) => r.Kind != AssetKind.Source && r.Kind != AssetKind.Face && !(r.Kind == AssetKind.Recipe && !_s.Project.Recipes.ContainsKey(r.Id)) && !(r.Kind == AssetKind.Body && !_s.Project.Bodies.ContainsKey(r.Id));
 
@@ -360,7 +367,7 @@ public sealed class AssetBrowser : UserControl
 
     private async Task RenameSelected()
     {
-        if (_multi.Count != 1 || !CanDelete(_multi[0]) || AssetModel.IsStudio(_multi[0].Kind) || TopLevel.GetTopLevel(this) is not Window w) return;
+        if (_multi.Count != 1 || !CanRename(_multi[0]) || TopLevel.GetTopLevel(this) is not Window w) return;
         var r = _multi[0]; var p = _s.Project;
         bool published = r.IsDocument && (p.Publish.Assets.ContainsKey(r.Id) || p.Publish.Published.ContainsKey(r.Id));
         string? warn = published ? "This asset is already published to the game folder. Your game code that refers to the old name must be updated, and the files already in the game folder keep the old name until you publish again." : null;
@@ -368,8 +375,13 @@ public sealed class AssetBrowser : UserControl
         if (name == null || name == r.Id) return;
         Try(() =>
         {
-            var rk = r.Kind switch { AssetKind.Tileset => RenameKind.Tileset, AssetKind.Map => RenameKind.Map, AssetKind.Background => RenameKind.Background, AssetKind.Recipe => RenameKind.Recipe, _ => RenameKind.Document };
-            _s.Execute(new RenameCommand(rk, r.Id, name)); _msg.Text = $"Renamed to '{name}'.";
+            if (AssetModel.IsStudio(r.Kind)) _s.Execute(new RenameCharacterAssetCommand(r.Kind switch { AssetKind.Body => CharacterAssetKind.Body, AssetKind.Piece => CharacterAssetKind.Piece, _ => CharacterAssetKind.Character }, r.Id, name));
+            else
+            {
+                var rk = r.Kind switch { AssetKind.Tileset => RenameKind.Tileset, AssetKind.Map => RenameKind.Map, AssetKind.Background => RenameKind.Background, AssetKind.Recipe => RenameKind.Recipe, _ => RenameKind.Document };
+                _s.Execute(new RenameCommand(rk, r.Id, name));
+            }
+            _msg.Text = $"Renamed to '{name}'.";
             var now = new AssetRef(r.Kind, name); Renamed?.Invoke(r, now); Rebuild(); Select(now);
         });
         ShowDetailsKeepMessage();

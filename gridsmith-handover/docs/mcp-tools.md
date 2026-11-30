@@ -98,6 +98,7 @@ Natural requests such as "autumn, no water, add a cabin" are Claude's job: it ex
 | set_piece_anchor | pieceId, facing, point?, order?, copyFrom? |
 | add_piece_portrait | pieceId, back? |
 | set_piece_layer | pieceId, facing, layer (back, hide), remove? |
+| rename_character_asset | kind (body, piece, character), id, newId |
 | set_piece | pieceId, name?, bodies?, oneSided?, gripPoint?, gripAngles?, hides?, roles? |
 | edit_body | bodyId, facing, pixels?, parts?, anchors? |
 | delete_character_asset | kind (body, piece, character, rig, motion), id |

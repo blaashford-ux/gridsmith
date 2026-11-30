@@ -204,3 +204,106 @@ public sealed class SetPieceLayerCommand(string pieceId, string facing, string l
         if (_oldDoc != null) p.Documents[_doc!] = _oldDoc; else p.Documents.Remove(_doc!);
     }
 }
+
+public enum CharacterAssetKind { Body, Piece, Character }
+
+/// <summary>
+/// Renames a body of the project, a piece or a character, and everything that refers to it, as one undo step.
+/// A body is named by the characters that stand on it and the pieces made for it; a piece by the characters that wear it and by the documents holding its art (piece.facing, piece.facing.back, piece.portrait...);
+/// a character by its built animations (character.animation, in documents and motions). Built-in bodies cannot be renamed.
+/// </summary>
+public sealed class RenameCharacterAssetCommand(CharacterAssetKind kind, string oldId, string newId) : Command
+{
+    public override string Name => $"Rename {kind.ToString().ToLowerInvariant()} {oldId} to {newId}";
+
+    /// <summary>The documents that belong to the asset, mapped to their new ids (a piece's art, a character's animations).</summary>
+    private Dictionary<string, string> Moves(Project p, string a, string b)
+    {
+        var res = new Dictionary<string, string>();
+        string Map(string id) => id == a ? b : id.StartsWith(a + ".") ? b + id[a.Length..] : id;
+        void Add(string? id) { if (id != null && p.Documents.ContainsKey(id) && Map(id) != id) res[id] = Map(id); }
+        if (kind == CharacterAssetKind.Piece && p.Pieces.TryGetValue(a, out var pc))
+        {
+            foreach (var f in pc.Facings.Values) { Add(f.Image); Add(f.BackImage); Add(f.HideMask); }
+            Add(pc.Portrait?.Image); Add(pc.Portrait?.BackImage);
+            if (pc.Fits != null) foreach (var d in pc.Fits.Values) foreach (var id in d.Values) Add(id);
+        }
+        else if (kind == CharacterAssetKind.Character)
+            foreach (var an in Animations.All) Add($"{a}.{an.Name}");
+        return res;
+    }
+
+    public override void Validate(Project p)
+    {
+        Ids.Require(newId, "newId");
+        if (newId == oldId) throw new CommandException("newId: that is already the name.");
+        switch (kind)
+        {
+            case CharacterAssetKind.Body:
+                if (BodyLibrary.BuiltInIds.Contains(oldId)) throw new CommandException($"id: '{oldId}' is a built-in body and cannot be renamed. Copy it to a new body instead.");
+                if (!p.Bodies.ContainsKey(oldId)) throw new CommandException($"id: body '{oldId}' does not exist. Your bodies: {string.Join(", ", p.Bodies.Keys)}.");
+                if (p.Bodies.ContainsKey(newId) || BodyLibrary.BuiltInIds.Contains(newId)) throw new CommandException($"newId: '{newId}' is already used by another body.");
+                break;
+            case CharacterAssetKind.Piece:
+                if (!p.Pieces.ContainsKey(oldId)) throw new CommandException($"id: piece '{oldId}' does not exist. Pieces: {string.Join(", ", p.Pieces.Keys)}.");
+                if (p.Pieces.ContainsKey(newId)) throw new CommandException($"newId: '{newId}' is already used by another piece.");
+                break;
+            default:
+                if (!p.Characters.ContainsKey(oldId)) throw new CommandException($"id: character '{oldId}' does not exist. Characters: {string.Join(", ", p.Characters.Keys)}.");
+                if (p.Characters.ContainsKey(newId)) throw new CommandException($"newId: '{newId}' is already used by another character.");
+                break;
+        }
+        foreach (var (from, to) in Moves(p, oldId, newId)) if (p.Documents.ContainsKey(to)) throw new CommandException($"newId: document '{to}' (the new name of '{from}') already exists.");
+        if (kind == CharacterAssetKind.Character) foreach (var an in Animations.All) if (p.Motions.ContainsKey($"{oldId}.{an.Name}") && p.Motions.ContainsKey($"{newId}.{an.Name}")) throw new CommandException($"newId: motion '{newId}.{an.Name}' already exists.");
+    }
+
+    public override void Apply(Project p) => Do(p, oldId, newId);
+    public override void Undo(Project p) => Do(p, newId, oldId);
+
+    private static void Swap(List<string>? l, string a, string b) { if (l == null) return; for (int i = 0; i < l.Count; i++) if (l[i] == a) l[i] = b; }
+
+    private void Do(Project p, string a, string b)
+    {
+        var moves = Moves(p, a, b);
+        string Map(string? id) => id != null && moves.TryGetValue(id, out var to) ? to : id ?? "";
+        switch (kind)
+        {
+            case CharacterAssetKind.Body:
+            {
+                var bf = p.Bodies[a]; p.Bodies.Remove(a); p.Bodies[b] = bf; if (bf.Bodies.Remove(a, out var drawn)) bf.Bodies[b] = drawn; // the file names its body too
+                foreach (var c in p.Characters.Values) if (c.Body == a) c.Body = b;
+                foreach (var pc in p.Pieces.Values)
+                {
+                    Swap(pc.Bodies, a, b);
+                    if (pc.Fits != null && pc.Fits.Remove(a, out var fits)) pc.Fits[b] = fits;
+                }
+                break;
+            }
+            case CharacterAssetKind.Piece:
+            {
+                foreach (var (from, to) in moves) MoveDoc(p, from, to);
+                var pc = p.Pieces[a]; p.Pieces.Remove(a); pc.Id = b; p.Pieces[b] = pc;
+                foreach (var f in pc.Facings.Values) { f.Image = Map(f.Image); if (f.BackImage != null) f.BackImage = Map(f.BackImage); if (f.HideMask != null) f.HideMask = Map(f.HideMask); }
+                if (pc.Portrait != null) { if (pc.Portrait.Image != null) pc.Portrait.Image = Map(pc.Portrait.Image); if (pc.Portrait.BackImage != null) pc.Portrait.BackImage = Map(pc.Portrait.BackImage); }
+                if (pc.Fits != null) foreach (var d in pc.Fits.Values) foreach (var k in d.Keys.ToList()) d[k] = Map(d[k]);
+                foreach (var c in p.Characters.Values) Swap(c.Pieces, a, b);
+                break;
+            }
+            default:
+            {
+                foreach (var (from, to) in moves) MoveDoc(p, from, to);
+                var ch = p.Characters[a]; p.Characters.Remove(a); ch.Id = b; p.Characters[b] = ch;
+                foreach (var an in Animations.All)
+                    if (p.Motions.Remove($"{a}.{an.Name}", out var mo)) { mo.Id = $"{b}.{an.Name}"; p.Motions[mo.Id] = mo; }
+                break;
+            }
+        }
+        p.Version++;
+    }
+
+    private static void MoveDoc(Project p, string from, string to)
+    {
+        var d = p.Documents[from]; p.Documents.Remove(from); d.Def.Id = to; p.Documents[to] = d;
+        RenameCommand.RenameKey(p.Publish.Assets, from, to); RenameCommand.RenameKey(p.Publish.Published, from, to);
+    }
+}

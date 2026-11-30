@@ -147,6 +147,35 @@ public class Phase11Tests
         Assert.Equal("invalid_argument", w.Fail("set_piece_layer", "{\"pieceId\":\"cap\",\"facing\":\"sw\",\"layer\":\"back\"}").Code);
     }
 
+    [Fact]
+    public void BodiesPiecesAndCharactersCanBeRenamedWithEverythingThatNamesThem()
+    {
+        var w = new ToolWorld(); w.NewProject("megadrive"); var s = w.Host.Session!; var p = s.Project;
+        w.Call("create_body", "{\"id\":\"guard\",\"from\":\"male\"}");
+        foreach (var sp in new[] { "short_hair", "sword" }) s.Execute(StarterPieces.Create(p, sp, sp));
+        s.Execute(new EditPieceCommand("short_hair", new PieceEdit(Bodies: ["guard"])));
+        s.Execute(new SaveCharacterCommand(new CharacterFile { Id = "hero", Kind = "player", Body = "guard", HasWeapon = true, Pieces = ["short_hair", "sword"] }));
+        s.Execute(new AnimateCommand("hero", ["field_idle"]));
+        s.Execute(new SetPieceLayerCommand("short_hair", "s", "back"));
+
+        s.Execute(new SaveMotionCommand(new MotionFile { Id = "hero.field_idle", Animation = "field_idle", Facings = new() { ["default"] = [new MotionFrame()] } }));
+        w.Call("rename_character_asset", "{\"kind\":\"body\",\"id\":\"guard\",\"newId\":\"knight\"}");
+        Assert.True(p.Bodies.ContainsKey("knight")); Assert.Equal("knight", p.Characters["hero"].Body); Assert.Contains("knight", p.Pieces["short_hair"].Bodies!);
+        w.Call("rename_character_asset", "{\"kind\":\"piece\",\"id\":\"short_hair\",\"newId\":\"crop\"}");
+        var crop = p.Pieces["crop"]; Assert.False(p.Pieces.ContainsKey("short_hair")); Assert.Contains("crop", p.Characters["hero"].Pieces);
+        Assert.Equal("crop.s", crop.Facings["s"].Image); Assert.Equal("crop.s.back", crop.Facings["s"].BackImage); Assert.Equal("crop.portrait", crop.Portrait!.Image);
+        Assert.True(p.Documents.ContainsKey("crop.s.back")); Assert.Equal("crop.s", p.Documents["crop.s"].Id); Assert.False(p.Documents.ContainsKey("short_hair.s"));
+        w.Call("rename_character_asset", "{\"kind\":\"character\",\"id\":\"hero\",\"newId\":\"knight_a\"}");
+        Assert.True(p.Documents.ContainsKey("knight_a.field_idle")); Assert.True(p.Motions.ContainsKey("knight_a.field_idle")); Assert.Equal("knight_a.field_idle", p.Motions["knight_a.field_idle"].Id);
+        Assert.NotNull(CharacterRenderer.Render(p, p.Characters["knight_a"], "s"));
+        for (int i = 0; i < 3; i++) Assert.True(s.Undo());
+        Assert.True(p.Bodies.ContainsKey("guard") && p.Characters.ContainsKey("hero") && p.Pieces.ContainsKey("short_hair") && p.Documents.ContainsKey("short_hair.s.back") && p.Motions.ContainsKey("hero.field_idle") && p.Documents.ContainsKey("hero.field_idle"));
+        Assert.Equal("short_hair.portrait", p.Pieces["short_hair"].Portrait!.Image);
+        Assert.Contains("built-in", Assert.Throws<CommandException>(() => s.Execute(new RenameCharacterAssetCommand(CharacterAssetKind.Body, "male", "man"))).Message);
+        Assert.Contains("already used", Assert.Throws<CommandException>(() => s.Execute(new RenameCharacterAssetCommand(CharacterAssetKind.Piece, "sword", "short_hair"))).Message);
+        Assert.Contains("already used", Assert.Throws<CommandException>(() => s.Execute(new RenameCharacterAssetCommand(CharacterAssetKind.Body, "guard", "female"))).Message);
+    }
+
     // ---------- the tools ----------
 
     [Fact]

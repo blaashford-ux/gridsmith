@@ -65,6 +65,9 @@ public sealed partial class GridsmithTools
     [McpServerTool(Name = "set_piece_layer"), Description("Adds (or with remove=true deletes) a second drawing on one facing of a piece: layer \"back\" is drawn behind the body (hair behind the shoulders), layer \"hide\" is a mask whose painted pixels are cut out of the slots the piece hides. The new drawing is blank; paint it with draw documentId \"piece:<id>:<facing>.back\" or \".hide\". A mirrored facing uses the layers of the facing it mirrors. Example: {\"pieceId\":\"short_hair\",\"facing\":\"s\",\"layer\":\"back\"}")]
     public CallToolResult SetPieceLayer(string pieceId, string facing, string layer, bool? remove = null) => Go("set_piece_layer", A(("pieceId", pieceId), ("facing", facing), ("layer", layer), ("remove", remove)));
 
+    [McpServerTool(Name = "rename_character_asset"), Description("Renames a body of the project, a piece or a character, and everything that refers to it (characters that use the body or wear the piece, the piece's art documents, the character's built animations). Built-in bodies cannot be renamed. kind is body, piece or character. Example: {\"kind\":\"piece\",\"id\":\"short_hair\",\"newId\":\"crop\"}")]
+    public CallToolResult RenameCharacterAsset(string kind, string id, string newId) => Go("rename_character_asset", A(("kind", kind), ("id", id), ("newId", newId)));
+
     [McpServerTool(Name = "preview_piece", ReadOnly = true), Description("Shows a piece worn on a body in the chosen facings (default all eight). Example: {\"pieceId\":\"sword\",\"bodyId\":\"female\",\"facings\":[\"s\",\"e\",\"w\"]}")]
     public CallToolResult PreviewPiece(string pieceId, string bodyId, JsonElement? facings = null, string? animation = null) => Go("preview_piece", A(("pieceId", pieceId), ("bodyId", bodyId), ("facings", facings), ("animation", animation)));
 

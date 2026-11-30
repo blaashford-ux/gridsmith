@@ -24,13 +24,14 @@ dotnet publish (Join-Path $Root "src\Gridsmith.Mcp\Gridsmith.Mcp.csproj") -c Rel
 if ($LASTEXITCODE -ne 0) { throw "publishing the MCP server failed" }
 
 Copy-Item (Join-Path $Root "THIRD-PARTY-NOTICES.md") $app
+Copy-Item (Join-Path $Root "LICENSE") $app
 Copy-Item (Join-Path $Root "docs\help") (Join-Path $app "help") -Recurse
 Set-Content (Join-Path $app "README.txt") @"
 Gridsmith $Version (portable)
 
 Run Gridsmith.exe. Nothing is installed and nothing is written outside your projects folder and %APPDATA%\Gridsmith.
 To connect Claude: Claude > Save Claude connector (.mcpb)... in the app, then drag the file into Claude Desktop > Settings > Extensions.
-Help is in the app (F1) and in the help folder. Notices: THIRD-PARTY-NOTICES.md.
+Help is in the app (F1) and in the help folder. Gridsmith itself is 0BSD (LICENSE). Notices: THIRD-PARTY-NOTICES.md.
 "@
 
 $zip = Join-Path $dist "Gridsmith-$Version-portable.zip"
