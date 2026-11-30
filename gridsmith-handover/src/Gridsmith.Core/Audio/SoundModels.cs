@@ -18,6 +18,8 @@ public sealed class SoundFile
     public double? Volume { get; set; }
     /// <summary>Random pitch spread (semitones, plus or minus) the loader applies each time a one-shot plays.</summary>
     public double? PitchJitter { get; set; }
+    /// <summary>True when the sound is meant to be a clear pitched note (a chime, a bird, a bubble). Without it check_sound warns about sounds that are one sustained pure tone, which usually read as a pipe, a bell or a glass.</summary>
+    public bool? Tonal { get; set; }
     public OrderedDictionary<string, RecipeParam>? Params { get; set; }
     public SoundOutput Output { get; set; } = new();
     public SoundLoop? Loop { get; set; }

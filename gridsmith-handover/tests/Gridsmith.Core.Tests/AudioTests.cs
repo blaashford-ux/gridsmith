@@ -48,7 +48,7 @@ public class AudioEngineTests
     // Hashes of the 16-bit WAV of the first take. They only change if the DSP changes, which needs a new engine version.
     public static IEnumerable<object[]> Golden() =>
     [
-        ["mine_rock", 0, "3b0cc686c08fec86"], ["birdsong", 0, "8f0518c83bccec82"], ["ui_confirm", 0, "da594682ba06f4d8"], ["rain_loop", 0, "50e9ea71c6e842f1"],
+        ["mine_rock", 0, "856f2e9e6b2b1a8e"], ["birdsong", 0, "8f0518c83bccec82"], ["ui_confirm", 0, "da594682ba06f4d8"], ["rain_loop", 0, "50e9ea71c6e842f1"],
     ];
 
     [Theory, MemberData(nameof(Golden))]
@@ -158,6 +158,38 @@ public class AudioEngineTests
         f.Overrides = new SoundOverrides { GainDb = -6, TrimEndMs = 100 };
         var r = SoundEngine.Render(f, Style); Assert.Equal(basePeak - 6, SoundAnalysis.Analyze(r.Samples, 44100, false).PeakDb, 0.2);
         Assert.True(r.Seconds < 0.19);
+    }
+
+    [Fact]
+    public void ASineSweepThumpIsCalledTooTonalAndARealKnockIsNot()
+    {
+        // the shape that sounded like a drum or a pipe: one pure falling tone
+        var pipe = SoundJson.Parse("""{"format":"sound/1","id":"p","output":{"kind":"sfx","duration":0.6},"steps":[{"op":"osc","wave":"sine","freq":{"from":600,"to":300,"curve":"exp"},"dur":0.4,"env":{"attack":0.002,"decay":0.35,"sustain":0},"gain":0.8},{"op":"fade","out":0.02}]}""");
+        var m = SoundAnalysis.Analyze(SoundEngine.Render(pipe, Style).Samples, 44100, false);
+        Assert.Contains(SoundChecks.Check(pipe, m), p => p.Check == "too_tonal" && p.Detail.Contains("impact"));
+        pipe.Tonal = true; Assert.DoesNotContain(SoundChecks.Check(pipe, m), p => p.Check == "too_tonal");
+        foreach (var id in new[] { "mine_rock", "axe_chop", "rock_break", "footstep", "door_open", "chest_open", "hit_impact" })
+        {
+            var f = SoundLibrary.Get(id)!; var km = SoundAnalysis.Analyze(SoundEngine.Render(f, Style).Samples, 44100, false);
+            Assert.True(km.TonalityPct < 45, $"{id} tonality {km.TonalityPct:0}");
+        }
+    }
+
+    [Fact]
+    public void ImpactKnocksDieQuicklyUnlessTheMaterialRings()
+    {
+        double Len(string mat, double f) => SoundAnalysis.Analyze(SoundEngine.Render(SoundJson.Parse("{\"format\":\"sound/1\",\"id\":\"i\",\"output\":{\"kind\":\"sfx\",\"duration\":2},\"steps\":[{\"op\":\"impact\",\"material\":\"" + mat + "\",\"freq\":" + f + "}]}"), Style).Samples, 44100, false).Seconds;
+        Assert.True(Len("stone", 1200) < 0.15, $"stone {Len("stone", 1200)}"); Assert.True(Len("wood", 450) < 0.3, $"wood {Len("wood", 450)}"); Assert.True(Len("metal", 900) > 0.4, $"metal {Len("metal", 900)}");
+        var a = Render("mine_rock", 0); Assert.Equal(Hash(a), Hash(Render("mine_rock", 0))); Assert.NotEqual(Hash(a), Hash(Render("mine_rock", 1)));
+    }
+
+    [Fact]
+    public void CreakIsIrregularFrictionNotASweep()
+    {
+        var f = SoundJson.Parse("""{"format":"sound/1","id":"c","output":{"kind":"sfx","duration":1},"steps":[{"op":"creak","freq":{"from":30,"to":60},"tone":900,"roughness":0.7,"dur":0.8,"env":{"attack":0.05,"decay":0,"sustain":1,"release":0.1}}]}""");
+        var r = SoundEngine.Render(f, Style); var m = SoundAnalysis.Analyze(r.Samples, 44100, false);
+        Assert.True(m.PeakDb > -30); Assert.True(m.TonalityPct < 45, $"tonality {m.TonalityPct:0}");
+        Assert.Equal(Hash(r.Samples), Hash(SoundEngine.Render(f, Style).Samples)); f.Seed = 9; Assert.NotEqual(Hash(r.Samples), Hash(SoundEngine.Render(f, Style).Samples));
     }
 
     [Fact]

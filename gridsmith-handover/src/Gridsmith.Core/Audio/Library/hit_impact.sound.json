@@ -8,54 +8,71 @@
  "output": {
   "kind": "sfx_variants",
   "count": 3,
-  "duration": 0.6
+  "duration": 0.5
  },
  "steps": [
   {
    "op": "noise",
    "color": "white",
-   "dur": 0.06,
+   "dur": 0.05,
    "env": {
     "attack": 0,
-    "decay": 0.05,
+    "decay": 0.04,
     "release": 0.005
    },
    "filter": {
     "type": "lowpass",
-    "freq": 2400,
+    "freq": 2600,
     "q": 0.7
    },
-   "gain": 0.8
+   "gain": 0.7
   },
   {
-   "op": "osc",
-   "wave": "sine",
+   "op": "impact",
+   "material": "flesh",
    "freq": {
-    "from": {
-     "rand": [
-      150,
-      190
-     ]
-    },
-    "to": 48,
-    "curve": "exp"
+    "rand": [
+     260,
+     420
+    ]
    },
-   "dur": 0.16,
-   "env": {
-    "attack": 0.001,
-    "decay": 0.14,
-    "sustain": 0
-   },
+   "hardness": 0.55,
+   "decay": 1.2,
+   "click": 0.25,
    "gain": 0.9
   },
   {
+   "op": "impact",
+   "material": "dirt",
+   "freq": {
+    "rand": [
+     110,
+     160
+    ]
+   },
+   "hardness": 0.3,
+   "decay": 1.2,
+   "click": 0.05,
+   "body": 0.2,
+   "gain": 0.7
+  },
+  {
    "op": "distort",
-   "drive": 3,
-   "mix": 0.35
+   "drive": 2,
+   "mix": 0.25
+  },
+  {
+   "op": "highpass",
+   "freq": 50,
+   "q": 0.7
   },
   {
    "op": "normalize",
    "peak": -4
+  },
+  {
+   "op": "fade",
+   "out": 0.02
   }
  ]
 }

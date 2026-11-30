@@ -60,5 +60,6 @@
    "op": "normalize",
    "peak": -6
   }
- ]
+ ],
+ "tonal": true
 }

@@ -57,7 +57,7 @@ try {
 
 if (mode === 'sound') {
   const sd = result.gs.sound; const dec = sd?.decoded ?? [];
-  const lengthOk = sd && dec.length === sd.info.variants.length && dec.every((d) => d && Math.abs(d.seconds * 1000 - sd.info.durationMs) < 60);
+  const lengthOk = sd && dec.length === sd.info.variants.length && dec.every((d, i) => d && Math.abs(d.seconds * 1000 - (sd.info.variants[i].durationMs ?? sd.info.durationMs)) < 60);
   const ok = result.gs.ready && !result.gs.errors.length && sd && lengthOk && sd.playing && (!sd.loops || sd.loopFlag);
   console.log(JSON.stringify({ ok, sound: sd, errors: result.gs.errors }));
   process.exit(ok ? 0 : 1);

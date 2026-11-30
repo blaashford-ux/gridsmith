@@ -4,92 +4,139 @@
  "name": "Door opening",
  "seed": 35,
  "category": "sfx",
+ "params": {
+  "creakiness": {
+   "type": "number",
+   "default": 0.65,
+   "min": 0,
+   "max": 1,
+   "label": "How uneven and rusty the hinge is"
+  }
+ },
  "output": {
-  "kind": "sfx",
-  "duration": 1.4
+  "kind": "sfx_variants",
+  "count": 3,
+  "duration": 1.5
  },
  "steps": [
   {
    "op": "noise",
+   "color": "white",
    "dur": 0.008,
    "env": {
     "attack": 0,
-    "decay": 0.006
+    "decay": 0.006,
+    "release": 0.001
    },
    "filter": {
     "type": "bandpass",
     "freq": 1800,
     "q": 2
    },
-   "gain": 0.7
+   "gain": 0.5
   },
   {
-   "op": "osc",
-   "wave": "saw",
+   "op": "impact",
+   "material": "metal",
+   "freq": {
+    "rand": [
+     1700,
+     2300
+    ]
+   },
+   "hardness": 0.9,
+   "decay": 0.25,
+   "click": 0.1,
+   "at": 0.004,
+   "gain": 0.12
+  },
+  {
+   "op": "creak",
    "freq": [
     [
      0,
-     95
+     26
     ],
     [
      0.35,
-     150
+     52
     ],
     [
      0.8,
-     115
+     36
     ]
    ],
-   "vibrato": {
-    "rate": 17,
-    "depth": 1.1
+   "tone": {
+    "from": 520,
+    "to": 900
    },
+   "roughness": "$creakiness",
+   "grit": 0.18,
    "dur": 0.85,
-   "at": 0.04,
+   "at": 0.06,
    "env": {
-    "attack": 0.12,
+    "attack": 0.06,
     "decay": 0,
     "sustain": 1,
-    "release": 0.25
+    "release": 0.22
    },
-   "filter": {
-    "type": "bandpass",
-    "freq": {
-     "from": 500,
-     "to": 900
-    },
-    "q": 3
-   },
-   "gain": 0.6
+   "gain": 0.55
   },
   {
-   "op": "osc",
-   "wave": "triangle",
-   "freq": {
-    "from": 90,
-    "to": 50,
-    "curve": "exp"
+   "op": "creak",
+   "freq": [
+    [
+     0,
+     60
+    ],
+    [
+     0.3,
+     95
+    ],
+    [
+     0.5,
+     70
+    ]
+   ],
+   "tone": {
+    "from": 1500,
+    "to": 1900
    },
-   "dur": 0.12,
-   "at": 0.95,
+   "roughness": "$creakiness",
+   "grit": 0.05,
+   "dur": 0.5,
+   "at": 0.25,
    "env": {
-    "attack": 0.002,
-    "decay": 0.1,
-    "sustain": 0
+    "attack": 0.1,
+    "decay": 0,
+    "sustain": 1,
+    "release": 0.2
    },
-   "gain": 0.6
+   "gain": 0.14
   },
   {
-   "op": "modal",
+   "op": "impact",
    "material": "wood",
-   "freq": 150,
-   "at": 0.95,
-   "decay": 1.5,
-   "gain": 0.4
+   "freq": 170,
+   "hardness": 0.3,
+   "decay": 1.4,
+   "click": 0.05,
+   "body": 0.25,
+   "at": 0.98,
+   "gain": 0.5
+  },
+  {
+   "op": "highpass",
+   "freq": 60,
+   "q": 0.7
   },
   {
    "op": "normalize",
    "peak": -5
+  },
+  {
+   "op": "fade",
+   "out": 0.2
   }
  ]
 }

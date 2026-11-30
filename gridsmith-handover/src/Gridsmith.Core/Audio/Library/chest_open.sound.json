@@ -4,69 +4,121 @@
  "name": "Chest opening",
  "seed": 36,
  "category": "sfx",
+ "params": {
+  "creakiness": {
+   "type": "number",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "label": "How uneven and rusty the hinges are"
+  }
+ },
  "output": {
-  "kind": "sfx",
-  "duration": 1.6
+  "kind": "sfx_variants",
+  "count": 3,
+  "duration": 1.5
  },
  "steps": [
   {
-   "op": "osc",
-   "wave": "saw",
+   "op": "impact",
+   "material": "metal",
    "freq": {
-    "from": 110,
-    "to": 190,
-    "curve": "exp"
+    "rand": [
+     1300,
+     1800
+    ]
    },
-   "vibrato": {
-    "rate": 14,
-    "depth": 0.9
+   "hardness": 0.9,
+   "decay": 0.35,
+   "click": 0.15,
+   "gain": 0.2
+  },
+  {
+   "op": "impact",
+   "material": "wood",
+   "freq": {
+    "rand": [
+     260,
+     360
+    ]
    },
-   "dur": 0.55,
-   "env": {
-    "attack": 0.08,
-    "decay": 0,
-    "sustain": 1,
-    "release": 0.15
-   },
-   "filter": {
-    "type": "bandpass",
-    "freq": 800,
-    "q": 3
-   },
+   "hardness": 0.5,
+   "decay": 0.8,
+   "click": 0.3,
+   "at": 0.02,
    "gain": 0.45
   },
   {
-   "op": "modal",
+   "op": "creak",
+   "freq": [
+    [
+     0,
+     22
+    ],
+    [
+     0.4,
+     40
+    ],
+    [
+     0.62,
+     30
+    ]
+   ],
+   "tone": {
+    "from": 650,
+    "to": 1050
+   },
+   "roughness": "$creakiness",
+   "grit": 0.2,
+   "dur": 0.62,
+   "at": 0.08,
+   "env": {
+    "attack": 0.05,
+    "decay": 0,
+    "sustain": 1,
+    "release": 0.12
+   },
+   "gain": 0.55
+  },
+  {
+   "op": "impact",
    "material": "wood",
-   "freq": 170,
-   "at": 0.55,
-   "decay": 1.2,
-   "gain": 0.5
+   "freq": {
+    "rand": [
+     170,
+     240
+    ]
+   },
+   "hardness": 0.3,
+   "decay": 1.4,
+   "click": 0.05,
+   "body": 0.2,
+   "at": 0.74,
+   "gain": 0.8
   },
   {
-   "op": "modal",
+   "op": "impact",
    "material": "metal",
-   "freq": 1250,
-   "at": 0.62,
-   "decay": 1.5,
-   "gain": 0.18
-  },
-  {
-   "op": "modal",
-   "material": "metal",
-   "freq": 1870,
-   "at": 0.7,
-   "decay": 1.5,
-   "gain": 0.12
+   "freq": {
+    "rand": [
+     2200,
+     3000
+    ]
+   },
+   "hardness": 0.95,
+   "decay": 0.5,
+   "click": 0.1,
+   "at": 0.78,
+   "gain": 0.1
   },
   {
    "op": "reverb",
-   "room": 0.35,
-   "mix": 0.2
+   "room": 0.25,
+   "mix": 0.1
   },
   {
    "op": "fade",
-   "out": 0.4
+   "out": 0.3
   },
   {
    "op": "normalize",

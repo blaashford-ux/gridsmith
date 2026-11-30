@@ -21,84 +21,140 @@
    ],
    "label": "Surface"
   },
+  "pitch": {
+   "type": "number",
+   "default": 260,
+   "min": 120,
+   "max": 1500,
+   "label": "Resonance pitch (Hz): dirt 200-300, wood 350-600, stone 800-1400"
+  },
   "crunch": {
    "type": "number",
-   "default": 0.3,
+   "default": 0.15,
    "min": 0,
    "max": 1,
    "label": "Crunch"
   },
   "ring": {
    "type": "number",
-   "default": 0.4,
+   "default": 0.5,
    "min": 0,
-   "max": 1,
-   "label": "Ring"
+   "max": 1.5,
+   "label": "Surface sound"
   }
  },
  "output": {
   "kind": "sfx_variants",
   "count": 4,
-  "duration": 0.5
+  "duration": 0.45
  },
  "steps": [
   {
    "op": "noise",
    "color": "brown",
-   "dur": 0.07,
+   "dur": 0.06,
    "env": {
-    "attack": 0.001,
-    "decay": 0.06,
+    "attack": 0.002,
+    "decay": 0.05,
     "sustain": 0
    },
    "filter": {
     "type": "lowpass",
     "freq": {
      "rand": [
-      700,
-      1100
+      600,
+      1000
      ]
     },
     "q": 0.7
    },
-   "gain": 1.0
+   "gain": 0.9
+  },
+  {
+   "op": "impact",
+   "material": "$material",
+   "freq": "$pitch",
+   "hardness": 0.4,
+   "decay": 1,
+   "click": 0.15,
+   "gain": "$ring"
   },
   {
    "op": "noise",
    "color": "white",
-   "dur": 0.025,
+   "dur": 0.03,
    "env": {
     "attack": 0,
-    "decay": 0.02,
-    "sustain": 0
+    "decay": 0.025,
+    "release": 0.003
    },
    "filter": {
     "type": "bandpass",
     "freq": {
      "rand": [
-      1800,
-      3200
+      1400,
+      2400
      ]
     },
-    "q": 1
+    "q": 0.9
+   },
+   "at": {
+    "rand": [
+     0.004,
+     0.012
+    ]
    },
    "gain": "$crunch"
   },
   {
-   "op": "modal",
+   "op": "noise",
+   "color": "brown",
+   "dur": 0.05,
+   "at": 0.085,
+   "env": {
+    "attack": 0.004,
+    "decay": 0.04,
+    "sustain": 0
+   },
+   "filter": {
+    "type": "lowpass",
+    "freq": {
+     "rand": [
+      500,
+      800
+     ]
+    },
+    "q": 0.7
+   },
+   "gain": 0.4
+  },
+  {
+   "op": "impact",
    "material": "$material",
    "freq": {
     "rand": [
-     110,
-     190
+     400,
+     700
     ]
    },
-   "decay": 0.6,
-   "gain": "$ring"
+   "hardness": 0.3,
+   "decay": 0.7,
+   "click": 0.1,
+   "at": 0.085,
+   "gain": 0.2
+  },
+  {
+   "op": "highpass",
+   "freq": 50,
+   "q": 0.7
   },
   {
    "op": "normalize",
    "peak": -8
+  },
+  {
+   "op": "fade",
+   "out": 0.02
   }
  ]
 }

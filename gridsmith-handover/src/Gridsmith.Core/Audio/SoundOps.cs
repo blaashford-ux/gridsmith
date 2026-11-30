@@ -37,6 +37,20 @@ public static class SoundOps
         ["cloth"] = [(1, 0.5, 0.018)],
     };
 
+    /// <summary>Modes for the impact op: (frequency ratio, amplitude, decay seconds). Rock, wood, dirt and cloth die in a few milliseconds, so they read as a knock, not a note; only metal, glass and ceramic ring.</summary>
+    public static readonly OrderedDictionary<string, (double Ratio, double Amp, double Tau)[]> Impacts = new()
+    {
+        ["stone"] = [(1, 1, 0.010), (1.47, 0.9, 0.008), (2.13, 1.0, 0.006), (3.31, 0.8, 0.0045), (4.90, 0.6, 0.003), (7.30, 0.4, 0.002)],
+        ["wood"] = [(1, 1, 0.022), (1.58, 0.7, 0.016), (2.31, 0.6, 0.011), (3.74, 0.4, 0.007), (5.60, 0.25, 0.004)],
+        ["metal"] = [(1, 1, 0.22), (2.41, 0.8, 0.17), (3.93, 0.7, 0.12), (5.62, 0.5, 0.08), (7.71, 0.4, 0.05)],
+        ["glass"] = [(1, 1, 0.30), (2.32, 0.7, 0.22), (4.25, 0.5, 0.14), (6.63, 0.35, 0.09)],
+        ["bone"] = [(1, 1, 0.028), (2.11, 0.7, 0.019), (3.34, 0.5, 0.012), (5.20, 0.3, 0.007)],
+        ["ceramic"] = [(1, 1, 0.09), (1.93, 0.7, 0.065), (3.21, 0.55, 0.045), (5.10, 0.35, 0.028)],
+        ["dirt"] = [(1, 1, 0.012), (1.41, 0.6, 0.008), (2.2, 0.4, 0.005)],
+        ["flesh"] = [(1, 1, 0.014), (1.7, 0.5, 0.009)],
+        ["cloth"] = [(1, 0.7, 0.010), (1.6, 0.4, 0.006)],
+    };
+
     private static OrderedDictionary<string, SoundOpInfo> Build()
     {
         var t = new OrderedDictionary<string, SoundOpInfo>();
@@ -115,7 +129,7 @@ public static class SoundOps
                 }));
             });
 
-        Reg("modal", "Sources", "A struck object: a bank of decaying sine modes for a material (stone, wood, metal, glass, bone, ceramic, dirt, flesh, cloth) at pitch freq. decay stretches the ringing (2 = twice as long); detune spreads each mode by a few cents so repeats differ. Or give modes [[ratio,amplitude,decaySeconds],...].",
+        Reg("modal", "Sources", "For bells, chimes, glass and metal that should RING as a pitched note. Not for knocks, steps, rock, wood or chops: held sine modes sound like a pipe or a glass there; use impact. A struck object: a bank of decaying sine modes for a material (stone, wood, metal, glass, bone, ceramic, dirt, flesh, cloth) at pitch freq. decay stretches the ringing (2 = twice as long); detune spreads each mode by a few cents so repeats differ. Or give modes [[ratio,amplitude,decaySeconds],...].",
             "{\"op\":\"modal\",\"material\":\"stone\",\"freq\":{\"rand\":[150,210]},\"decay\":1,\"gain\":0.6}",
             ["material", "modes", "freq", "decay", "detune"], (c, a) =>
             {
@@ -136,6 +150,53 @@ public static class SoundOps
                     double v = 0; for (int j = 0; j < k; j++) { ph[j] += inc[j]; ph[j] -= Math.Floor(ph[j]); v += amp[j] * Dsp.Sin(ph[j]); amp[j] *= mul[j]; }
                     return v / norm;
                 }, new Dsp.Envelope { Attack = 0.0002, Decay = 0, Sustain = 1, Release = 0.01 }));
+            });
+
+        Reg("impact", "Sources", "A realistic hit: a short burst of noise (the contact) rings a bank of damped resonances for a material. Unlike modal it is noise-excited, so every hit differs a little and rock, wood, dirt and cloth knock instead of sing; only metal, glass and ceramic ring on. freq is the lowest resonance (rock 900-2000, wood 300-700, dirt 150-400, metal 400-1500). hardness 0 to 1 is how sharp the strike is (soft = dull thud, hard = bright crack). decay stretches the ringing. click adds the raw contact noise, body adds a short low thump (use sparingly: it is what makes a hit sound like a drum).",
+            "{\"op\":\"impact\",\"material\":\"stone\",\"freq\":{\"rand\":[1100,1700]},\"hardness\":0.8,\"decay\":1,\"click\":0.5,\"gain\":0.8}",
+            ["material", "freq", "hardness", "decay", "click", "body", "spread"], (c, a) =>
+            {
+                string mat = a.Str("material", "stone", Impacts.Keys.ToArray()); var modes = Impacts[mat];
+                double f0 = a.Curve("freq", 1000).At(0, 1), hard = a.Num("hardness", 0.7, 0, 1), decay = a.Num("decay", 1, 0.05, 20), click = a.Num("click", 0.4, 0, 2), body = a.Num("body", 0, 0, 2), spread = a.Num("spread", 0.05, 0, 0.3);
+                double maxTau = modes.Max(m => m.Tau) * decay, dur = a.Num("dur", Math.Min(3.0, 8 * maxTau + 0.03), 0.01, 20);
+                int k = modes.Length; var bq = new Dsp.Biquad[k]; var gain = new double[k];
+                for (int i = 0; i < k; i++)
+                {
+                    double fr = f0 * modes[i].Ratio * (1 + spread * (a.Rng.NextDouble() * 2 - 1)); bq[i] = new Dsp.Biquad("bandpass", c.Rate);
+                    double q = Math.Max(0.6, Math.PI * fr * modes[i].Tau * decay); bq[i].Set(fr, q, 0); gain[i] = modes[i].Amp * Math.Sqrt(q) * 0.35;
+                }
+                double tc = 0.0035 - 0.0030 * hard, lp = 0, lpCoef = 1 - Dsp.Exp(-Dsp.Tau * (600 + 11000 * hard * hard) / c.Rate), bodyPh = 0, bodyF = Math.Max(40, f0 * 0.25);
+                Place(c, a, Voice(a, c.Rate, dur, (i, tm) =>
+                {
+                    double ex = Dsp.White(a.Rng) * Dsp.Exp(-tm / tc); lp += (ex - lp) * lpCoef;
+                    double v = 0; for (int j = 0; j < k; j++) v += gain[j] * bq[j].Process(lp);
+                    v += click * lp;
+                    if (body > 0) { bodyPh += bodyF * (1 - 0.5 * Math.Min(1, tm / 0.04)) / c.Rate; bodyPh -= Math.Floor(bodyPh); v += body * 0.5 * Dsp.Sin(bodyPh) * Dsp.Exp(-tm / 0.02); }
+                    return v;
+                }, new Dsp.Envelope { Attack = 0, Decay = 0, Sustain = 1, Release = Math.Min(0.05, dur * 0.3) }));
+            });
+
+        Reg("creak", "Sources", "Friction: wood on wood, a hinge, a rope under strain, a lid lifting. A train of tiny stick-slip clicks whose rate (freq, 20 to 200 per second, may sweep) and strength wander irregularly, rung through a resonance (tone, in Hz). Not a pitch sweep: a sweep sounds like a synthesizer, irregular pulses sound like wood. roughness 0 to 1 is how uneven it is, rate rising with pressure gives the 'rrr-eek'. grit adds scraping noise.",
+            "{\"op\":\"creak\",\"freq\":{\"from\":28,\"to\":70},\"tone\":{\"from\":600,\"to\":1100},\"roughness\":0.6,\"grit\":0.25,\"dur\":0.8,\"env\":{\"attack\":0.05,\"decay\":0.1,\"sustain\":0.8,\"release\":0.2},\"gain\":0.7}",
+            ["freq", "tone", "q", "roughness", "grit"], (c, a) =>
+            {
+                double dur = a.Num("dur", 0.6, 0.01, 30); var fq = a.Curve("freq", 40, true); var tone = a.Curve("tone", 800, true); double q = a.Num("q", 6, 0.8, 30), rough = a.Num("roughness", 0.5, 0, 1), grit = a.Num("grit", 0.2, 0, 2);
+                var b1 = new Dsp.Biquad("bandpass", c.Rate); var b2 = new Dsp.Biquad("bandpass", c.Rate); var b3 = new Dsp.Biquad("bandpass", c.Rate); var gl = new Dsp.Biquad("bandpass", c.Rate);
+                double phase = 0, mult = 1, amp = 1, wander = 0, slowAmp = 1;
+                Place(c, a, Voice(a, c.Rate, dur, (i, tm) =>
+                {
+                    if ((i & 31) == 0) { double t = tone.At(tm, dur); b1.Set(t, q, 0); b2.Set(t * 1.93, q * 0.8, 0); b3.Set(t * 0.55, q * 0.6, 0); gl.Set(t * 2.6, 1.5, 0); }
+                    phase += fq.At(tm, dur) * mult / c.Rate; double pulse = 0;
+                    if (phase >= 1)
+                    {
+                        phase -= Math.Floor(phase); wander += (a.Rng.NextDouble() - 0.5) * rough * 0.9; wander *= 0.85;
+                        mult = Dsp.Exp(wander * 0.8); amp = 0.35 + 0.65 * Dsp.Pow2((1 + rough) * Dsp.Log2Ratio(a.Rng.NextDouble() * 0.999 + 0.001));
+                        pulse = amp * (a.Rng.NextDouble() > 0.15 * rough ? 1 : 0.2);
+                    }
+                    slowAmp += (a.Rng.NextDouble() - slowAmp) * 0.0004 * rough; double nz = Dsp.White(a.Rng);
+                    double v = b1.Process(pulse * 6) + 0.6 * b2.Process(pulse * 6) + 0.5 * b3.Process(pulse * 6) + grit * 1.2 * gl.Process(nz * (0.3 + 0.7 * slowAmp));
+                    return v;
+                }));
             });
 
         // ---------------- events and structure ----------------

@@ -143,17 +143,17 @@ public static class PackPublisher
     /// <summary>A sound becomes a WAV (always, exact for loops) and an OGG Vorbis (small) per variant, plus a manifest entry the loader's playSound reads.</summary>
     private static Built BuildSound(Project p, SoundFile sd)
     {
-        int n = SoundEngine.VariantCount(sd); var files = new List<(string Path, byte[] Bytes)>(); var variants = new JsonArray(); SoundRender? first = null;
+        int n = SoundEngine.VariantCount(sd); var files = new List<(string Path, byte[] Bytes)>(); var variants = new JsonArray(); SoundRender? first = null; double longest = 0;
         for (int v = 0; v < n; v++)
         {
             SoundRender r;
             try { r = p.RenderSound(sd.Id, v); } catch (CommandException e) { throw new CommandException($"sound '{sd.Id}': {e.Message}"); }
             first ??= r; string stem = n == 1 ? sd.Id : $"{sd.Id}_{v + 1}";
             var wav = ($"audio/{stem}.wav", Wav.Write(r.Samples, r.Rate)); var ogg = ($"audio/{stem}.ogg", OggWriter.Encode(r.Samples, r.Rate));
-            files.Add(wav); files.Add(ogg); variants.Add(new JsonObject { ["wav"] = wav.Item1, ["ogg"] = ogg.Item1 });
+            files.Add(wav); files.Add(ogg); variants.Add(new JsonObject { ["wav"] = wav.Item1, ["ogg"] = ogg.Item1, ["durationMs"] = (int)Math.Round(r.Seconds * 1000) }); longest = Math.Max(longest, r.Seconds);
         }
         var b = File2(sd.Id, "sound", files.ToArray());
-        var info = new JsonObject { ["variants"] = variants, ["category"] = sd.Category, ["durationMs"] = (int)Math.Round(first!.Seconds * 1000), ["sampleRate"] = first.Rate };
+        var info = new JsonObject { ["variants"] = variants, ["category"] = sd.Category, ["durationMs"] = (int)Math.Round(longest * 1000), ["sampleRate"] = first.Rate };
         if (first.Looped) info["loop"] = new JsonObject { ["mode"] = (sd.Loop?.Mode ?? "wrap"), ["startMs"] = 0, ["endMs"] = (int)Math.Round(first.Seconds * 1000) };
         if (sd.Volume is { } vol) info["volume"] = vol;
         if (sd.PitchJitter is { } pj) info["pitchJitter"] = pj;

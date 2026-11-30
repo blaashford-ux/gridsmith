@@ -84,5 +84,6 @@
    "op": "fade",
    "out": 0.2
   }
- ]
+ ],
+ "tonal": true
 }

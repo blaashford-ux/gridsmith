@@ -8,10 +8,17 @@
  "params": {
   "debris": {
    "type": "int",
-   "default": 28,
+   "default": 26,
    "min": 5,
    "max": 80,
    "label": "Chips of debris"
+  },
+  "chunks": {
+   "type": "int",
+   "default": 6,
+   "min": 0,
+   "max": 20,
+   "label": "Larger falling pieces"
   }
  },
  "output": {
@@ -23,72 +30,91 @@
   {
    "op": "noise",
    "color": "white",
-   "dur": 0.01,
+   "dur": 0.015,
    "env": {
     "attack": 0,
-    "decay": 0.008,
+    "decay": 0.012,
     "release": 0.002
    },
    "filter": {
     "type": "bandpass",
-    "freq": 2600,
-    "q": 0.8
+    "freq": 2400,
+    "q": 0.7
    },
-   "gain": 0.9
+   "gain": 0.8
   },
   {
-   "op": "osc",
-   "wave": "sine",
-   "freq": {
-    "from": 140,
-    "to": 38,
-    "curve": "exp"
-   },
-   "dur": 0.35,
-   "env": {
-    "attack": 0.002,
-    "decay": 0.3,
-    "sustain": 0
-   },
-   "gain": 0.9
-  },
-  {
-   "op": "modal",
+   "op": "impact",
    "material": "stone",
    "freq": {
     "rand": [
-     160,
-     230
+     500,
+     850
     ]
    },
-   "decay": 2,
+   "hardness": 0.6,
+   "decay": 2.5,
+   "click": 0.5,
+   "gain": 0.8
+  },
+  {
+   "op": "noise",
+   "color": "brown",
+   "dur": 0.5,
+   "env": {
+    "attack": 0.004,
+    "decay": 0.35,
+    "sustain": 0,
+    "release": 0.1
+   },
+   "filter": {
+    "type": "lowpass",
+    "freq": 900,
+    "q": 0.7
+   },
    "gain": 0.5
+  },
+  {
+   "op": "scatter",
+   "sound": "rock_clunk",
+   "count": "$chunks",
+   "from": 0.05,
+   "to": 0.6,
+   "density": "falling",
+   "levels": [
+    -14,
+    -5
+   ],
+   "pitch": [
+    -7,
+    3
+   ]
   },
   {
    "op": "scatter",
    "sound": "rock_chip",
    "count": "$debris",
    "from": 0.02,
-   "to": 0.7,
+   "to": 0.9,
    "density": "falling",
    "levels": [
-    -16,
-    -4
+    -18,
+    -6
    ],
    "pitch": [
-    -9,
+    -8,
     4
    ]
   },
   {
-   "op": "lowpass",
-   "freq": 9000,
+   "op": "highpass",
+   "freq": 50,
    "q": 0.7
   },
   {
    "op": "reverb",
-   "room": 0.3,
-   "mix": 0.15
+   "room": 0.25,
+   "mix": 0.12
   },
   {
    "op": "normalize",
@@ -96,7 +122,7 @@
   },
   {
    "op": "fade",
-   "out": 0.05
+   "out": 0.06
   }
  ]
 }

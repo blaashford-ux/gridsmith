@@ -1,0 +1,28 @@
+{
+ "format": "sound/1",
+ "id": "rock_clunk",
+ "name": "Rock clunk (a bigger fragment)",
+ "seed": 4,
+ "category": "sfx",
+ "output": {
+  "kind": "sfx",
+  "duration": 0.2
+ },
+ "steps": [
+  {
+   "op": "impact",
+   "material": "stone",
+   "freq": {
+    "rand": [
+     450,
+     900
+    ]
+   },
+   "hardness": 0.6,
+   "decay": 1.2,
+   "click": 0.4,
+   "dur": 0.12,
+   "gain": 0.9
+  }
+ ]
+}

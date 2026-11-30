@@ -6,13 +6,14 @@
 import Phaser from 'phaser';
 import type { LoadedPack, Pack } from './loader';
 
-export interface SoundVariant { wav: string; ogg: string }
+export interface SoundVariant { wav: string; ogg: string; durationMs?: number }
 export interface SoundInfo {
   variants: SoundVariant[];
   loop?: { mode: string; startMs: number; endMs: number } | null;
   category: 'sfx' | 'ambience' | 'ui' | 'stinger';
   volume?: number;
   pitchJitter?: number;
+  /** The longest variant, in milliseconds (each variant also carries its own). */
   durationMs: number;
   sampleRate: number;
 }

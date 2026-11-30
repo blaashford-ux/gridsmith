@@ -9,6 +9,8 @@ public sealed class SoundMeasures
     public double[] CentroidOverTime = [];
     public List<double> Onsets = [];
     public double LowPct, LowMidPct, HighMidPct, HighPct;
+    /// <summary>How much of the sound's energy sits in one narrow spectral peak per moment, 0 to 100. Noise and knocks are under 20; a sustained pure tone (a pipe, a bell, a glass) is over 60.</summary>
+    public double TonalityPct;
     public bool Looped;
 
     public JsonObject ToJson() => new()
@@ -18,7 +20,7 @@ public sealed class SoundMeasures
         ["centroidOverTime"] = new JsonArray(CentroidOverTime.Select(v => (JsonNode?)(int)v).ToArray()),
         ["onsets"] = new JsonArray(Onsets.Select(v => (JsonNode?)R(v, 3)).ToArray()),
         ["bandSharePct"] = new JsonObject { ["low_below_250"] = R(LowPct, 1), ["lowmid_250_2k"] = R(LowMidPct, 1), ["highmid_2k_6k"] = R(HighMidPct, 1), ["high_above_6k"] = R(HighPct, 1) },
-        ["tailDb"] = R(TailDb, 1), ["looped"] = Looped, ["loopSeamRatio"] = Looped ? R(SeamRatio, 2) : null,
+        ["tonalityPct"] = R(TonalityPct, 0), ["tailDb"] = R(TailDb, 1), ["looped"] = Looped, ["loopSeamRatio"] = Looped ? R(SeamRatio, 2) : null,
     };
     private static double R(double v, int d) => Math.Round(v, d);
 }
@@ -50,12 +52,17 @@ public static class SoundAnalysis
         // spectrum
         const int N = 1024; var win = new double[N]; for (int i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.Cos(2 * Math.PI * i / (N - 1));
         int hop = N / 2, frames = Math.Max(1, (x.Length - N) / hop + 1); var re = new double[N]; var im = new double[N];
+        double peakSum = 0, allSum = 0;
         double bin = (double)rate / N, tot = 0, lo = 0, lm = 0, hm = 0, hi = 0, cNum = 0, cDen = 0;
         int seg = 8; var segNum = new double[seg]; var segDen = new double[seg];
         for (int f = 0; f < frames; f++)
         {
             for (int i = 0; i < N; i++) { int k = f * hop + i; re[i] = k < x.Length ? x[k] * win[i] : 0; im[i] = 0; }
             Fft(re, im);
+            double frameTot = 0, frameBest = 0;
+            for (int k = 6; k < N / 2; k++) { double pk = re[k] * re[k] + im[k] * im[k]; frameTot += pk; }   // from about 250 Hz: a steep low-end rumble is not a tone
+            for (int k = 8; k < N / 2 - 2; k++) { double w3 = 0; for (int d = -2; d <= 2; d++) w3 += re[k + d] * re[k + d] + im[k + d] * im[k + d]; if (w3 > frameBest) frameBest = w3; }
+            peakSum += Math.Min(frameBest, frameTot); allSum += frameTot;
             for (int k = 1; k < N / 2; k++)
             {
                 double p = re[k] * re[k] + im[k] * im[k], fr = k * bin; tot += p; cNum += p * fr; cDen += p;
@@ -63,6 +70,7 @@ public static class SoundAnalysis
                 if (fr < 250) lo += p; else if (fr < 2000) lm += p; else if (fr < 6000) hm += p; else hi += p;
             }
         }
+        m.TonalityPct = allSum > 0 ? 100 * peakSum / allSum : 0;
         m.CentroidHz = cDen > 0 ? cNum / cDen : 0;
         m.CentroidOverTime = Enumerable.Range(0, seg).Select(i => segDen[i] > 0 ? segNum[i] / segDen[i] : 0).ToArray();
         if (tot > 0) { m.LowPct = 100 * lo / tot; m.LowMidPct = 100 * lm / tot; m.HighMidPct = 100 * hm / tot; m.HighPct = 100 * hi / tot; }
@@ -135,6 +143,8 @@ public static class SoundChecks
             if (m.Seconds < 1) p.Add(new("loop_short", $"{m.Seconds:0.00} s repeats too quickly; a loop should be at least 1 s."));
         }
         else if (m.TailDb > -50 && !loop) p.Add(new("abrupt_end", $"the last 2 ms is only {-m.TailDb:0} dB below the peak, so the sound stops with a click. Add a fade or let it decay."));
+        if (s.Tonal != true && s.Category == "sfx" && !loop && m.Seconds >= 0.12 && m.TonalityPct > 60)
+            p.Add(new("too_tonal", $"{m.TonalityPct:0}% of the energy is one sustained pure tone, which usually sounds like a pipe, bell or glass being hit, not like the thing you meant. Real knocks, steps and scrapes are mostly noise with resonances that die in milliseconds: build them with impact (or creak for friction), not osc sweeps and long modal rings. If the sound really is a pitched note, set tonal true."));
         double longest = s.Category switch { "stinger" => 10, "ambience" => 120, _ => 5 };
         if (m.Seconds > longest) p.Add(new("too_long", $"{m.Seconds:0.0} s is long for category '{s.Category}' (limit {longest} s)."));
         return p;

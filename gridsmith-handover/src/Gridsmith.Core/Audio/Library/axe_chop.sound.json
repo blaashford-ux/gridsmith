@@ -12,17 +12,24 @@
    "min": 0,
    "max": 20,
    "label": "Wood chips"
+  },
+  "thud": {
+   "type": "number",
+   "default": 0.7,
+   "min": 0,
+   "max": 1.5,
+   "label": "Deep thock of the blade biting"
   }
  },
  "output": {
   "kind": "sfx_variants",
   "count": 4,
-  "duration": 1.0
+  "duration": 0.9
  },
  "steps": [
   {
    "op": "noise",
-   "color": "white",
+   "color": "pink",
    "dur": 0.006,
    "env": {
     "attack": 0,
@@ -31,58 +38,68 @@
    },
    "filter": {
     "type": "bandpass",
-    "freq": 2400,
-    "q": 1
+    "freq": 2200,
+    "q": 0.8
    },
-   "gain": 0.8
-  },
-  {
-   "op": "osc",
-   "wave": "triangle",
-   "freq": {
-    "from": 190,
-    "to": 60,
-    "curve": "exp"
-   },
-   "dur": 0.1,
-   "env": {
-    "attack": 0.001,
-    "decay": 0.09,
-    "sustain": 0
-   },
-   "gain": 0.8
-  },
-  {
-   "op": "modal",
-   "material": "wood",
-   "freq": {
-    "rand": [
-     240,
-     330
-    ]
-   },
-   "decay": 1.2,
    "gain": 0.6
   },
   {
+   "op": "impact",
+   "material": "wood",
+   "freq": {
+    "rand": [
+     380,
+     560
+    ]
+   },
+   "hardness": 0.75,
+   "decay": 1,
+   "click": 0.3,
+   "gain": 0.9
+  },
+  {
+   "op": "impact",
+   "material": "wood",
+   "freq": {
+    "rand": [
+     150,
+     230
+    ]
+   },
+   "hardness": 0.3,
+   "decay": 1.4,
+   "click": 0.05,
+   "gain": "$thud"
+  },
+  {
+   "op": "impact",
+   "material": "dirt",
+   "freq": 120,
+   "hardness": 0.25,
+   "decay": 1,
+   "click": 0,
+   "at": 0.004,
+   "gain": 0.5
+  },
+  {
    "op": "scatter",
-   "sound": "rock_chip",
+   "sound": "wood_chip",
    "count": "$chips",
-   "from": 0.02,
-   "to": 0.2,
+   "from": 0.03,
+   "to": 0.25,
    "density": "falling",
    "levels": [
     -20,
-    -10
+    -8
    ],
    "pitch": [
-    -8,
-    0
+    -5,
+    3
    ]
   },
   {
    "op": "highpass",
-   "freq": 50,
+   "freq": 60,
    "q": 0.7
   },
   {

@@ -5,42 +5,100 @@
  "seed": 27,
  "category": "sfx",
  "output": {
-  "kind": "sfx",
-  "duration": 0.6
+  "kind": "sfx_variants",
+  "count": 3,
+  "duration": 0.35
  },
  "steps": [
+  {
+   "op": "noise",
+   "color": "pink",
+   "dur": 0.02,
+   "env": {
+    "attack": 0,
+    "decay": 0.014,
+    "release": 0.003
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": {
+     "rand": [
+      2200,
+      3200
+     ]
+    },
+    "q": 0.8
+   },
+   "gain": 0.22
+  },
   {
    "op": "osc",
    "wave": "sine",
    "freq": {
-    "from": 700,
-    "to": 1500,
+    "from": {
+     "rand": [
+      520,
+      760
+     ]
+    },
+    "to": {
+     "rand": [
+      1500,
+      2100
+     ]
+    },
     "curve": "exp"
    },
-   "dur": 0.06,
+   "dur": 0.04,
    "env": {
-    "attack": 0.002,
-    "decay": 0.05,
-    "sustain": 0
+    "attack": 0.001,
+    "decay": 0.03,
+    "sustain": 0,
+    "release": 0.008
    },
-   "gain": 0.8
+   "gain": 0.7
   },
   {
-   "op": "modal",
-   "modes": [
-    [
-     1,
-     1,
-     0.05
-    ],
-    [
-     2.4,
-     0.4,
-     0.03
-    ]
-   ],
-   "freq": 1900,
-   "gain": 0.15
+   "op": "osc",
+   "wave": "sine",
+   "freq": {
+    "from": {
+     "rand": [
+      900,
+      1200
+     ]
+    },
+    "to": {
+     "rand": [
+      2200,
+      2800
+     ]
+    },
+    "curve": "exp"
+   },
+   "dur": 0.025,
+   "at": 0.045,
+   "env": {
+    "attack": 0.001,
+    "decay": 0.018,
+    "sustain": 0,
+    "release": 0.005
+   },
+   "gain": 0.22
+  },
+  {
+   "op": "lowpass",
+   "freq": 6500,
+   "q": 0.7
+  },
+  {
+   "op": "normalize",
+   "peak": -6
+  },
+  {
+   "op": "fade",
+   "out": 0.01
   }
- ]
+ ],
+ "tonal": true
 }
