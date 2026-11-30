@@ -127,7 +127,10 @@ public sealed class AssetBrowser : UserControl
                 case AssetKind.Body: foreach (var b in p.Bodies.Keys) entries.Add((new(kind, b), "yours")); break;
                 case AssetKind.Piece: foreach (var x in p.Pieces.Values) entries.Add((new(kind, x.Id), $"{x.Slot} · {x.Kind}")); break;
                 case AssetKind.Character: foreach (var c in p.Characters.Values) entries.Add((new(kind, c.Id), $"{c.Kind} · {c.Pieces.Count} piece(s)")); break;
-                case AssetKind.Animation: foreach (var c in p.Characters.Values) entries.Add((new(kind, c.Id), $"{BuiltAnimations(p, c)}/{Animations.For(c.Kind).Count} built")); break;
+                case AssetKind.Animation:
+                    foreach (var c in p.Characters.Values) entries.Add((new(kind, c.Id), $"{BuiltAnimations(p, c)}/{Animations.For(c.Kind).Count} built"));
+                    foreach (var d in p.Documents.Values) if (!p.Characters.ContainsKey(d.Id) && AssetModel.IsClipPicture(p, d)) entries.Add((new(kind, d.Id), ClipSummary(d)));
+                    break;
                 case AssetKind.Face: foreach (var c in p.Characters.Values) entries.Add((new(kind, c.Id), c.Expression ?? "neutral")); break;
                 default:
                     foreach (var d in p.Documents.Values)
@@ -194,6 +197,8 @@ public sealed class AssetBrowser : UserControl
         }
         return n;
     }
+
+    private static string ClipSummary(Core.Documents.Document d) => d.Def.Tags is { Count: > 0 } t ? $"{t.Count} clip(s) · {d.FrameCount}f" : $"{d.FrameCount}f";
 
     private static int BuiltAnimations(Project p, CharacterFile c) => Animations.For(c.Kind).Count(a => p.Documents.ContainsKey($"{c.Id}.{a}"));
 
@@ -269,6 +274,12 @@ public sealed class AssetBrowser : UserControl
                 var x = p.Pieces[r.Id]; lines.Add($"{x.Slot} · {x.Kind}{(x.IsOneSided ? " · one-sided" : "")} · facings: {string.Join(", ", x.Facings.Keys)}");
                 var worn = p.Characters.Values.Where(c => c.Pieces.Contains(r.Id)).Select(c => c.Id).ToList(); lines.Add("Worn by: " + (worn.Count == 0 ? "nobody" : string.Join(", ", worn))); break;
             }
+            case AssetKind.Animation when AssetModel.IsPictureAnimation(p, r):
+            {
+                var d = p.Documents[r.Id]; lines.Add($"{d.Width}x{d.Height} · {d.FrameCount} frame(s)");
+                lines.Add("Clips: " + (d.Def.Tags is { Count: > 0 } t ? string.Join(", ", t.Select(x => $"{x.Name} ({x.To - x.From + 1}f)")) : "none (only 'All frames' plays)"));
+                lines.Add("Edit it under " + AssetModel.Plural(AssetModel.KindOfDocument(p, d) ?? AssetKind.Sprite) + ": this entry is the animation viewer."); break;
+            }
             case AssetKind.Character or AssetKind.Animation or AssetKind.Face:
             {
                 var c = p.Characters[r.Id]; lines.Add($"{c.Kind} · body {c.Source ?? c.Body}{(c.HasWeapon ? " · weapon" : "")} · pieces: {(c.Pieces.Count == 0 ? "none" : string.Join(", ", c.Pieces))}");
@@ -306,11 +317,12 @@ public sealed class AssetBrowser : UserControl
     /// <summary>Characters, pieces and the project's own bodies can be renamed (the animation and portrait windows belong to the character, so they rename it). Rigs and built-in bodies cannot.</summary>
     private bool CanRename(AssetRef r) => r.Kind switch
     {
+        AssetKind.Animation when AssetModel.IsPictureAnimation(_s.Project, r) => false,
         AssetKind.Body => _s.Project.Bodies.ContainsKey(r.Id), AssetKind.Piece or AssetKind.Character or AssetKind.Animation or AssetKind.Face => true,
         AssetKind.Rig => false, _ => CanDelete(r),
     };
 
-    private bool CanDelete(AssetRef r) => r.Kind != AssetKind.Source && r.Kind != AssetKind.Face && !(r.Kind == AssetKind.Recipe && !_s.Project.Recipes.ContainsKey(r.Id)) && !(r.Kind == AssetKind.Sound && !_s.Project.Sounds.ContainsKey(r.Id)) && !(r.Kind == AssetKind.Body && !_s.Project.Bodies.ContainsKey(r.Id));
+    private bool CanDelete(AssetRef r) => !AssetModel.IsPictureAnimation(_s.Project, r) && r.Kind != AssetKind.Source && r.Kind != AssetKind.Face && !(r.Kind == AssetKind.Recipe && !_s.Project.Recipes.ContainsKey(r.Id)) && !(r.Kind == AssetKind.Sound && !_s.Project.Sounds.ContainsKey(r.Id)) && !(r.Kind == AssetKind.Body && !_s.Project.Bodies.ContainsKey(r.Id));
 
     private void AddToTileset()
     {

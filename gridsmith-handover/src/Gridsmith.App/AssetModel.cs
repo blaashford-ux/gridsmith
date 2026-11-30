@@ -40,6 +40,13 @@ public static class AssetModel
         };
     }
 
+    /// <summary>A picture with named animations (frame tags), or a sprite with several frames: it appears under Animations and opens in the clip viewer. Characters' built animations are handled by the animation studio instead.</summary>
+    public static bool IsClipPicture(Project p, Core.Documents.Document d) =>
+        KindOfDocument(p, d) is { } k && (d.Def.Tags is { Count: > 0 } || (k == AssetKind.Sprite && d.FrameCount > 1));
+
+    /// <summary>True when an Animation reference is a plain picture (not a character): it opens the clip viewer and cannot be renamed or deleted from the Animations folder.</summary>
+    public static bool IsPictureAnimation(Project p, AssetRef r) => r.Kind == AssetKind.Animation && !p.Characters.ContainsKey(r.Id) && p.Documents.ContainsKey(r.Id);
+
     public static string DocumentKind(AssetKind k) => k switch { AssetKind.Sprite => "sprite", AssetKind.Tile => "tileset", AssetKind.Portrait => "portrait", AssetKind.Object => "map_object", _ => "canvas" };
 
     public static (int W, int H) DefaultSize(Project p, AssetKind k) => k switch
@@ -69,7 +76,8 @@ public static class AssetModel
         AssetKind.Rig => p.Rigs.ContainsKey(r.Id),
         AssetKind.Body => Core.Characters.BodyLibrary.Find(p, r.Id) != null,
         AssetKind.Piece => p.Pieces.ContainsKey(r.Id),
-        AssetKind.Character or AssetKind.Animation or AssetKind.Face => p.Characters.ContainsKey(r.Id),
+        AssetKind.Animation => p.Characters.ContainsKey(r.Id) || (p.Documents.TryGetValue(r.Id, out var ad) && IsClipPicture(p, ad)),
+        AssetKind.Character or AssetKind.Face => p.Characters.ContainsKey(r.Id),
         _ => p.Documents.ContainsKey(r.Id),
     };
 
@@ -85,6 +93,7 @@ public static class AssetModel
         AssetKind.Rig => $"rigs/{r.Id}.rig.json",
         AssetKind.Body => p.Bodies.ContainsKey(r.Id) ? $"bodies/{r.Id}.body.json" : "(built in)",
         AssetKind.Piece => $"pieces/{r.Id}.piece.json",
+        AssetKind.Animation when IsPictureAnimation(p, r) => p.Documents.TryGetValue(r.Id, out var ad) ? $"{p.FolderOf(ad.Def)}/{r.Id}.doc.json" : "",
         AssetKind.Character or AssetKind.Animation or AssetKind.Face => $"characters/{r.Id}.character.json",
         _ => p.Documents.TryGetValue(r.Id, out var d) ? $"{p.FolderOf(d.Def)}/{r.Id}.doc.json" : "",
     };

@@ -352,7 +352,7 @@ public sealed class MainWindow : Window
         var d = CurrentDoc();
         _editorTitle.Text = d != null ? $"Editing {AssetModel.Label(r.Kind).ToLowerInvariant()}: {d.Id}  ({d.Width}x{d.Height})"
             : r.Kind == AssetKind.Source ? "Source image: " + Path.GetFileName(r.Id)
-            : r.Kind == AssetKind.Animation ? "Animation studio: " + r.Id
+            : r.Kind == AssetKind.Animation ? (AssetModel.IsPictureAnimation(_session.Project, r) ? "Animation viewer: " : "Animation studio: ") + r.Id
             : r.Kind == AssetKind.Face ? "Portrait studio: " + r.Id
             : $"Editing {AssetModel.Label(r.Kind).ToLowerInvariant()}: {r.Id}";
     }
@@ -377,7 +377,7 @@ public sealed class MainWindow : Window
             case AssetKind.Rig: _editorHost.Content = Studio(new RigEditorView(_session, r.Id)); break;
             case AssetKind.Piece: _editorHost.Content = Studio(new PieceEditorView(_session, r.Id)); break;
             case AssetKind.Character: _editorHost.Content = Studio(new CharacterEditorView(_session, r.Id)); break;
-            case AssetKind.Animation: _editorHost.Content = Studio(new AnimationStudioView(_session, r.Id)); break;
+            case AssetKind.Animation: _editorHost.Content = AssetModel.IsPictureAnimation(_session.Project, r) ? Studio(new ClipViewerView(_session, r.Id)) : Studio(new AnimationStudioView(_session, r.Id)); break;
             case AssetKind.Face: _editorHost.Content = Studio(new FaceStudioView(_session, r.Id)); break;
             default:
                 _editorHost.Content = _pixelEditor; _canvas.DocumentId = r.Id; _frame = 0;
