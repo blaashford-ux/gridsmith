@@ -1,0 +1,11 @@
+{
+ "format": "sound/1",
+ "id": "rock_chip",
+ "name": "Rock chip",
+ "seed": 3,
+ "category": "sfx",
+ "output": {"kind": "sfx", "duration": 0.1},
+ "steps": [
+  {"op": "noise", "color": "white", "dur": 0.015, "env": {"attack": 0, "decay": 0.012, "release": 0.002}, "filter": {"type": "bandpass", "freq": {"rand": [1800, 5500]}, "q": 2}, "gain": 0.9}
+ ]
+}

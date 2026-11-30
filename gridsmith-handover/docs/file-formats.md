@@ -11,6 +11,7 @@ MyProject/
   tiles/  portraits/  canvases/  objects/   same shape: one folder per kind of picture
   tilesets/<id>.tileset.json   the tileset; its tile art is tilesets/<id>.doc.json + tilesets/<id>/*.png
   recipes/<id>.recipe.json     schema: recipe
+  sounds/<id>.sound.json       schema: sound (recipe, seed, parameters, loop, hand adjustments; the audio is rendered, never stored)
   blueprints/<id>.blueprint.json
   rigs/<id>.rig.json           motion/<id>.motion.json
   bodies/  busts/              user bodies and busts (built-ins ship read-only in the app)
@@ -55,6 +56,7 @@ Importing under an existing body id lists the characters and pieces that use it,
 - base_bodies.json uses part keys H,T,P,A,B,L,R and has no head, hand or back anchors yet. Add them under each facing's `anchors` in phase 7.
 - characters.json, character/1 and publish.json have no schema yet.
 - A piece may carry portrait art: documents `<id>.portrait` (and `<id>.portrait.back` for hair behind the shoulders), 96x96, kind piece_art. `portrait.swap` names the colours that take swatches. A character's `expression` is its default face.
+- project.json may carry `sound` (profile, brightness, grit, room): the project-wide sound style.
 - Schema file names match the files above, plus draw-ops (MCP arguments), pack and palettes (export).
 
 ## Validating

@@ -1,0 +1,107 @@
+{
+ "format": "sound/1",
+ "id": "level_up",
+ "name": "Level up",
+ "seed": 45,
+ "category": "stinger",
+ "output": {
+  "kind": "sfx",
+  "duration": 2.5
+ },
+ "steps": [
+  {
+   "op": "osc",
+   "wave": "pulse",
+   "pw": 0.25,
+   "freq": 523.25,
+   "dur": 0.12,
+   "at": 0.0,
+   "env": {
+    "attack": 0.002,
+    "decay": 0.1,
+    "sustain": 0.3,
+    "release": 0.02
+   },
+   "gain": 0.35
+  },
+  {
+   "op": "osc",
+   "wave": "pulse",
+   "pw": 0.25,
+   "freq": 659.25,
+   "dur": 0.12,
+   "at": 0.12,
+   "env": {
+    "attack": 0.002,
+    "decay": 0.1,
+    "sustain": 0.3,
+    "release": 0.02
+   },
+   "gain": 0.35
+  },
+  {
+   "op": "osc",
+   "wave": "pulse",
+   "pw": 0.25,
+   "freq": 783.99,
+   "dur": 0.12,
+   "at": 0.24,
+   "env": {
+    "attack": 0.002,
+    "decay": 0.1,
+    "sustain": 0.3,
+    "release": 0.02
+   },
+   "gain": 0.35
+  },
+  {
+   "op": "osc",
+   "wave": "pulse",
+   "pw": 0.25,
+   "freq": 1046.5,
+   "dur": 0.9,
+   "at": 0.36,
+   "env": {
+    "attack": 0.002,
+    "decay": 0.8,
+    "sustain": 0.2,
+    "release": 0.1
+   },
+   "gain": 0.35
+  },
+  {
+   "op": "osc",
+   "wave": "triangle",
+   "freq": 261.63,
+   "dur": 1.0,
+   "at": 0.36,
+   "env": {
+    "attack": 0.005,
+    "decay": 0.9,
+    "sustain": 0.3,
+    "release": 0.1
+   },
+   "gain": 0.4
+  },
+  {
+   "op": "delay",
+   "time": 0.16,
+   "feedback": 0.3,
+   "mix": 0.25,
+   "tone": 5000
+  },
+  {
+   "op": "reverb",
+   "room": 0.4,
+   "mix": 0.2
+  },
+  {
+   "op": "normalize",
+   "peak": -7
+  },
+  {
+   "op": "fade",
+   "out": 0.3
+  }
+ ]
+}

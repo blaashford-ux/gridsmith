@@ -1,0 +1,16 @@
+{
+ "format": "sound/1",
+ "id": "bird_syllable",
+ "name": "Bird syllable",
+ "seed": 1,
+ "category": "sfx",
+ "params": {
+  "freq": {"type": "number", "default": 3400, "min": 500, "max": 9000, "label": "Start pitch (Hz)"},
+  "freqEnd": {"type": "number", "default": 4200, "min": 500, "max": 9000, "label": "End pitch (Hz)"},
+  "dur": {"type": "number", "default": 0.07, "min": 0.02, "max": 0.3, "label": "Length (s)"}
+ },
+ "output": {"kind": "sfx", "duration": 0.4},
+ "steps": [
+  {"op": "fm", "freq": {"from": "$freq", "to": "$freqEnd", "curve": "exp"}, "ratio": 1, "index": {"from": 0.8, "to": 0.1}, "dur": "$dur", "env": {"attack": 0.005, "decay": "$dur", "sustain": 0, "release": 0.01}, "gain": 0.7}
+ ]
+}

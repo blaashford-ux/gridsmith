@@ -21,7 +21,7 @@ const out = fs.mkdtempSync(path.join(os.tmpdir(), 'gs-phaser-')); // one folder 
 process.on('exit', () => { try { fs.rmSync(out, { recursive: true, force: true }); } catch { /* ignore */ } });
 await build({ entryPoints: [path.join(here, 'page', 'main.ts')], bundle: true, outfile: path.join(out, 'bundle.js'), format: 'iife', platform: 'browser', target: 'es2022', logLevel: 'error' });
 
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav', '.ogg': 'audio/ogg' };
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   let file;
@@ -40,7 +40,7 @@ const candidates = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/App
 const exe = candidates.find((p) => fs.existsSync(p));
 if (!exe) { console.error('No Chrome or Edge found. Set CHROME_PATH.'); process.exit(2); }
 
-const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 let result;
 try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 950 }, deviceScaleFactor: 1 });
@@ -55,6 +55,13 @@ try {
   result = { gs, logs };
 } finally { await browser.close(); server.close(); }
 
+if (mode === 'sound') {
+  const sd = result.gs.sound; const dec = sd?.decoded ?? [];
+  const lengthOk = sd && dec.length === sd.info.variants.length && dec.every((d) => d && Math.abs(d.seconds * 1000 - sd.info.durationMs) < 60);
+  const ok = result.gs.ready && !result.gs.errors.length && sd && lengthOk && sd.playing && (!sd.loops || sd.loopFlag);
+  console.log(JSON.stringify({ ok, sound: sd, errors: result.gs.errors }));
+  process.exit(ok ? 0 : 1);
+}
 if (mode === 'portrait') {
   const pt = result.gs.portrait; const ok = result.gs.ready && !result.gs.errors.length && pt && pt.keyLeft === 0 && pt.faceDiff > 0 && pt.expressions.length === 6;
   console.log(JSON.stringify({ ok, portrait: pt, errors: result.gs.errors }));

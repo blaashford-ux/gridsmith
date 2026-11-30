@@ -1,0 +1,45 @@
+{
+ "format": "sound/1",
+ "id": "sword_swing",
+ "name": "Sword swing",
+ "seed": 39,
+ "category": "sfx",
+ "pitchJitter": 1.5,
+ "output": {
+  "kind": "sfx_variants",
+  "count": 3,
+  "duration": 0.7
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "white",
+   "dur": 0.3,
+   "env": {
+    "attack": 0.1,
+    "decay": 0.18,
+    "sustain": 0,
+    "release": 0.02
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": {
+     "from": 700,
+     "to": 3800,
+     "curve": "exp"
+    },
+    "q": 1.4
+   },
+   "gain": 0.9
+  },
+  {
+   "op": "lowpass",
+   "freq": 7500,
+   "q": 0.7
+  },
+  {
+   "op": "normalize",
+   "peak": -5
+  }
+ ]
+}

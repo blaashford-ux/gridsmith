@@ -1,6 +1,6 @@
 // Test page: loads a published pack with the real loader. Modes: sheet (play a tag), map (build a map), background.
 import Phaser from 'phaser';
-import { loadPack, spriteFor, playTag, loadMap, loadBackground, randomCharacter, composeCharacter, characterSprite, portraitFor, setExpression } from '../../src/loader.ts';
+import { loadPack, spriteFor, playTag, loadMap, loadBackground, randomCharacter, composeCharacter, characterSprite, portraitFor, setExpression, playSound, loopSound, stopSound, soundInfo } from '../../src/loader.ts';
 import { computeScreen } from '../../src/screen.ts';
 
 const params = new URLSearchParams(location.search);
@@ -34,6 +34,16 @@ class Main extends Phaser.Scene {
       } else if (mode === 'background') {
         const b = loadBackground(this, loaded, assetId);
         window.__gs.background = { layers: b.layers.length, positions: b.positions, safe: b.safe };
+      } else if (mode === 'sound') {
+        // loads every variant, checks each decoded to the length pack.json says, then plays it (one-shot or loop)
+        const info = soundInfo(loaded, assetId);
+        const decoded = info.variants.map((_, i) => { const b = this.cache.audio.get(`sound|${assetId}|${i}`) as AudioBuffer | undefined; return b ? { seconds: b.duration, rate: b.sampleRate } : null; });
+        let seeded = 1; const random = () => { seeded = (seeded * 1664525 + 1013904223) % 4294967296; return seeded / 4294967296; };
+        const picks = new Set<number>(); for (let i = 0; i < 30; i++) { const s = playSound(this, loaded, assetId, { random }); picks.add(Number((s as any).key.split('|')[2])); s.stop(); }
+        const s = info.loop ? loopSound(this, loaded, assetId) : playSound(this, loaded, assetId, { variant: 0 });
+        const detunes = new Set<number>(); for (let i = 0; i < 20; i++) { const t = playSound(this, loaded, assetId, { random }); detunes.add(Math.round((t as any).detune ?? 0)); t.stop(); }
+        window.__gs.sound = { info, decoded, loops: !!info.loop, playing: s.isPlaying, loopFlag: (s as any).loop === true, variantsPicked: [...picks].sort(), detunesSeen: detunes.size };
+        if (info.loop) stopSound(s);
       } else if (mode === 'portrait') {
         const spec = randomCharacter(loaded, kind, seedN);
         const sprite = composeCharacter(this, loaded, spec);

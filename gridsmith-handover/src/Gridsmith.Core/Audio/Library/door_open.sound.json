@@ -1,0 +1,95 @@
+{
+ "format": "sound/1",
+ "id": "door_open",
+ "name": "Door opening",
+ "seed": 35,
+ "category": "sfx",
+ "output": {
+  "kind": "sfx",
+  "duration": 1.4
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "dur": 0.008,
+   "env": {
+    "attack": 0,
+    "decay": 0.006
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": 1800,
+    "q": 2
+   },
+   "gain": 0.7
+  },
+  {
+   "op": "osc",
+   "wave": "saw",
+   "freq": [
+    [
+     0,
+     95
+    ],
+    [
+     0.35,
+     150
+    ],
+    [
+     0.8,
+     115
+    ]
+   ],
+   "vibrato": {
+    "rate": 17,
+    "depth": 1.1
+   },
+   "dur": 0.85,
+   "at": 0.04,
+   "env": {
+    "attack": 0.12,
+    "decay": 0,
+    "sustain": 1,
+    "release": 0.25
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": {
+     "from": 500,
+     "to": 900
+    },
+    "q": 3
+   },
+   "gain": 0.6
+  },
+  {
+   "op": "osc",
+   "wave": "triangle",
+   "freq": {
+    "from": 90,
+    "to": 50,
+    "curve": "exp"
+   },
+   "dur": 0.12,
+   "at": 0.95,
+   "env": {
+    "attack": 0.002,
+    "decay": 0.1,
+    "sustain": 0
+   },
+   "gain": 0.6
+  },
+  {
+   "op": "modal",
+   "material": "wood",
+   "freq": 150,
+   "at": 0.95,
+   "decay": 1.5,
+   "gain": 0.4
+  },
+  {
+   "op": "normalize",
+   "peak": -5
+  }
+ ]
+}

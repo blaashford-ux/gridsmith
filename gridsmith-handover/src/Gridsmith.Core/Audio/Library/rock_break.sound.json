@@ -1,0 +1,102 @@
+{
+ "format": "sound/1",
+ "id": "rock_break",
+ "name": "Rock breaking",
+ "seed": 34,
+ "category": "sfx",
+ "pitchJitter": 1,
+ "params": {
+  "debris": {
+   "type": "int",
+   "default": 28,
+   "min": 5,
+   "max": 80,
+   "label": "Chips of debris"
+  }
+ },
+ "output": {
+  "kind": "sfx_variants",
+  "count": 3,
+  "duration": 1.6
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "white",
+   "dur": 0.01,
+   "env": {
+    "attack": 0,
+    "decay": 0.008,
+    "release": 0.002
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": 2600,
+    "q": 0.8
+   },
+   "gain": 0.9
+  },
+  {
+   "op": "osc",
+   "wave": "sine",
+   "freq": {
+    "from": 140,
+    "to": 38,
+    "curve": "exp"
+   },
+   "dur": 0.35,
+   "env": {
+    "attack": 0.002,
+    "decay": 0.3,
+    "sustain": 0
+   },
+   "gain": 0.9
+  },
+  {
+   "op": "modal",
+   "material": "stone",
+   "freq": {
+    "rand": [
+     160,
+     230
+    ]
+   },
+   "decay": 2,
+   "gain": 0.5
+  },
+  {
+   "op": "scatter",
+   "sound": "rock_chip",
+   "count": "$debris",
+   "from": 0.02,
+   "to": 0.7,
+   "density": "falling",
+   "levels": [
+    -16,
+    -4
+   ],
+   "pitch": [
+    -9,
+    4
+   ]
+  },
+  {
+   "op": "lowpass",
+   "freq": 9000,
+   "q": 0.7
+  },
+  {
+   "op": "reverb",
+   "room": 0.3,
+   "mix": 0.15
+  },
+  {
+   "op": "normalize",
+   "peak": -3
+  },
+  {
+   "op": "fade",
+   "out": 0.05
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "format": "sound/1",
+ "id": "night_crickets",
+ "name": "Night crickets loop",
+ "seed": 29,
+ "category": "ambience",
+ "params": {
+  "level": {
+   "type": "number",
+   "default": -14,
+   "min": -30,
+   "max": -6,
+   "label": "Loudest peak (dB)"
+  }
+ },
+ "output": {
+  "kind": "ambience",
+  "duration": 8
+ },
+ "loop": {
+  "mode": "wrap"
+ },
+ "steps": [
+  {
+   "op": "osc",
+   "wave": "sine",
+   "freq": 4400,
+   "dur": 8,
+   "env": {
+    "attack": 0,
+    "release": 0
+   },
+   "gain": 0.5,
+   "into": "a"
+  },
+  {
+   "op": "tremolo",
+   "on": "a",
+   "rate": 27,
+   "depth": 0.95
+  },
+  {
+   "op": "osc",
+   "wave": "sine",
+   "freq": 4650,
+   "dur": 8,
+   "env": {
+    "attack": 0,
+    "release": 0
+   },
+   "gain": 0.4,
+   "into": "b"
+  },
+  {
+   "op": "tremolo",
+   "on": "b",
+   "rate": 33,
+   "depth": 0.95
+  },
+  {
+   "op": "swell",
+   "on": "b",
+   "level": [
+    [
+     0,
+     0.3
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     8,
+     0.3
+    ]
+   ]
+  },
+  {
+   "op": "mix",
+   "from": "a",
+   "into": "main"
+  },
+  {
+   "op": "mix",
+   "from": "b",
+   "into": "main"
+  },
+  {
+   "op": "reverb",
+   "room": 0.4,
+   "mix": 0.2
+  },
+  {
+   "op": "normalize",
+   "peak": "$level"
+  }
+ ]
+}

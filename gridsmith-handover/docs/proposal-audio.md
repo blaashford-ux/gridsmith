@@ -1,6 +1,6 @@
 # Proposal: procedural audio (phase 12)
 
-Status: proposal. Decisions below are settled; the spec step (build order 1) is not yet approved. Nothing here is built. If it is approved, fold it into design-spec.md, mcp-tools.md, file-formats.md, export-pack.md and phases.md, add schemas/sound.schema.json, and delete or archive this file.
+Status: built (phase 12), apart from the items listed under Build status in phases.md. The decisions below were settled before building. sounds.md and design-spec.md are now the authority. Nothing here is built. If it is approved, fold it into design-spec.md, mcp-tools.md, file-formats.md, export-pack.md and phases.md, add schemas/sound.schema.json, and delete or archive this file.
 
 ## Goal
 Add a **Sound** asset built the way graphics are: a declarative recipe, rendered deterministically by ordinary code, driven over MCP so Claude can be asked for "a looping birdsong" or "a sound for mining rock". No samples, no audio-generation models, no code in data.

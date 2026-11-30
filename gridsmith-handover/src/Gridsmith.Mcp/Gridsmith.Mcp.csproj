@@ -9,6 +9,8 @@
     <ProjectReference Include="..\Gridsmith.Core\Gridsmith.Core.csproj" />
     <ProjectReference Include="..\Gridsmith.Ipc\Gridsmith.Ipc.csproj" />
     <EmbeddedResource Include="..\..\docs\recipes.md" LogicalName="docs/recipes.md" />
+    <EmbeddedResource Include="..\..\docs\sounds.md" LogicalName="docs/sounds.md" />
+    <EmbeddedResource Include="..\..\schemas\sound.schema.json" LogicalName="schemas/sound.schema.json" />
     <EmbeddedResource Include="..\..\schemas\recipe.schema.json" LogicalName="schemas/recipe.schema.json" />
     <EmbeddedResource Include="..\..\schemas\draw-ops.schema.json" LogicalName="schemas/draw-ops.schema.json" />
   </ItemGroup>

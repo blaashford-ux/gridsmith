@@ -58,7 +58,7 @@ public sealed partial class ToolHost : IDisposable
     public static readonly string[] ReadOnlyTools =
     [
         "get_state", "list_themes", "list_assets", "render_preview", "preview_contact_sheet", "read_pixels", "compare", "save",
-        "get_palette", "validate_profile", "pack_status", "list_recipe_ops", "list_recipes", "list_blueprints", "get_blueprint", "plan_set", "job_status", "check_set", "check_tiles", "check_map", "preview_map",
+        "get_palette", "validate_profile", "pack_status", "list_sound_ops", "list_sound_recipes", "render_sound", "preview_sound", "analyze_sound", "check_sound", "compare_sounds", "play_sound", "list_recipe_ops", "list_recipes", "list_blueprints", "get_blueprint", "plan_set", "job_status", "check_set", "check_tiles", "check_map", "preview_map",
         "list_bodies", "list_pieces", "preview_piece", "check_character", "list_animations", "preview_animation", "check_animation", "preview_random_characters", "preview_portrait",
     ];
 
@@ -224,6 +224,7 @@ public sealed class Args(JsonObject raw, string tool)
         if (!allowed.Contains(v)) throw new ToolError("invalid_argument", $"{tool}: '{k}' is '{v}' but must be one of {string.Join(", ", allowed)}.", k, allowed);
         return v;
     }
+    public string OneOfOr(string k, string def, params string[] allowed) => Has(k) ? OneOf(k, allowed) : def;
     public int[]? IntArr(string k, int count)
     {
         var a = Arr(k); if (a == null) return null;

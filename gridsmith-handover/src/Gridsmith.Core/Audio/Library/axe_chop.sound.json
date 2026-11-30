@@ -1,0 +1,97 @@
+{
+ "format": "sound/1",
+ "id": "axe_chop",
+ "name": "Axe chop",
+ "seed": 33,
+ "category": "sfx",
+ "pitchJitter": 1,
+ "params": {
+  "chips": {
+   "type": "int",
+   "default": 5,
+   "min": 0,
+   "max": 20,
+   "label": "Wood chips"
+  }
+ },
+ "output": {
+  "kind": "sfx_variants",
+  "count": 4,
+  "duration": 1.0
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "white",
+   "dur": 0.006,
+   "env": {
+    "attack": 0,
+    "decay": 0.005,
+    "release": 0.001
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": 2400,
+    "q": 1
+   },
+   "gain": 0.8
+  },
+  {
+   "op": "osc",
+   "wave": "triangle",
+   "freq": {
+    "from": 190,
+    "to": 60,
+    "curve": "exp"
+   },
+   "dur": 0.1,
+   "env": {
+    "attack": 0.001,
+    "decay": 0.09,
+    "sustain": 0
+   },
+   "gain": 0.8
+  },
+  {
+   "op": "modal",
+   "material": "wood",
+   "freq": {
+    "rand": [
+     240,
+     330
+    ]
+   },
+   "decay": 1.2,
+   "gain": 0.6
+  },
+  {
+   "op": "scatter",
+   "sound": "rock_chip",
+   "count": "$chips",
+   "from": 0.02,
+   "to": 0.2,
+   "density": "falling",
+   "levels": [
+    -20,
+    -10
+   ],
+   "pitch": [
+    -8,
+    0
+   ]
+  },
+  {
+   "op": "highpass",
+   "freq": 50,
+   "q": 0.7
+  },
+  {
+   "op": "normalize",
+   "peak": -4
+  },
+  {
+   "op": "fade",
+   "out": 0.03
+  }
+ ]
+}

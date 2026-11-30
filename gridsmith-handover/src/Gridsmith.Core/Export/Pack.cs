@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography;
+using Gridsmith.Core.Audio;
 using Gridsmith.Core.Characters;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -139,6 +140,27 @@ public static class PackPublisher
         var b = File2(m.Id, "map", ($"maps/{m.Id}.json", r.MapJson)); return b;
     }
 
+    /// <summary>A sound becomes a WAV (always, exact for loops) and an OGG Vorbis (small) per variant, plus a manifest entry the loader's playSound reads.</summary>
+    private static Built BuildSound(Project p, SoundFile sd)
+    {
+        int n = SoundEngine.VariantCount(sd); var files = new List<(string Path, byte[] Bytes)>(); var variants = new JsonArray(); SoundRender? first = null;
+        for (int v = 0; v < n; v++)
+        {
+            SoundRender r;
+            try { r = p.RenderSound(sd.Id, v); } catch (CommandException e) { throw new CommandException($"sound '{sd.Id}': {e.Message}"); }
+            first ??= r; string stem = n == 1 ? sd.Id : $"{sd.Id}_{v + 1}";
+            var wav = ($"audio/{stem}.wav", Wav.Write(r.Samples, r.Rate)); var ogg = ($"audio/{stem}.ogg", OggWriter.Encode(r.Samples, r.Rate));
+            files.Add(wav); files.Add(ogg); variants.Add(new JsonObject { ["wav"] = wav.Item1, ["ogg"] = ogg.Item1 });
+        }
+        var b = File2(sd.Id, "sound", files.ToArray());
+        var info = new JsonObject { ["variants"] = variants, ["category"] = sd.Category, ["durationMs"] = (int)Math.Round(first!.Seconds * 1000), ["sampleRate"] = first.Rate };
+        if (first.Looped) info["loop"] = new JsonObject { ["mode"] = (sd.Loop?.Mode ?? "wrap"), ["startMs"] = 0, ["endMs"] = (int)Math.Round(first.Seconds * 1000) };
+        if (sd.Volume is { } vol) info["volume"] = vol;
+        if (sd.PitchJitter is { } pj) info["pitchJitter"] = pj;
+        b.Entry["sound"] = info;
+        return b;
+    }
+
     private static Built BuildBackground(Project p, BackgroundFile bg)
     {
         var files = bg.Layers.Select(l => ($"backgrounds/{l.Image}", p.Assets.TryGetValue("backgrounds/" + l.Image, out var bytes) ? bytes : throw new CommandException($"background '{bg.Id}': the picture for layer '{l.Id}' is missing."))).ToArray();
@@ -210,6 +232,8 @@ public static class PackPublisher
             var files = string.Join("<br>", e["files"]!.AsArray().Select(f => f!["path"]!.GetValue<string>()));
             sb.Append($"| {id} | {e["type"]} | {(e["frame"] is JsonArray fr ? $"{fr[0]}x{fr[1]}" : "")} | {(e["origin"] is JsonArray orr ? $"{orr[0]}, {orr[1]}" : "")} | {files} | {string.Join(", ", tags.GetValueOrDefault(id) ?? [])} |\n");
         }
+        if (entries.Any(e => e["type"]?.GetValue<string>() == "sound"))
+            sb.Append("\n## Sound\n\n```ts\nimport { loadPack, playSound, loopSound, stopSound } from './assets/gfx/loader';\n\nconst loaded = await loadPack(this, '/assets/gfx/');\nplaySound(this, loaded, 'mine_rock');                  // a random variant, pitch within the sound's pitchJitter\nconst birds = loopSound(this, loaded, 'forest_birds'); // seamless loop; stopSound(birds) ends it\n```\n\nEach sound has a WAV and an OGG per variant. Loops load the WAV first (exactly the right length, so the loop has no gap); one-shots load the OGG first (smaller). Browsers only play sound after a click or key press, so start music and ambience from an input handler.\n");
         sb.Append("\n## Files\n\n- `pack.json` lists every asset with hashes. Gridsmith only ever rewrites files listed there.\n- `palettes.json` holds the swappable colour keys and swatches.\n- `ids.ts` has typed asset ids and tag names.\n- `loader.ts`, `world.ts` (maps, objects, backgrounds), `autotile.ts` and `screen.ts` are MIT-0 licensed: use them freely, no credit needed.\n");
         return new UTF8Encoding(false).GetBytes(sb.ToString());
     }
@@ -230,8 +254,8 @@ public static class PackPublisher
         string game = p.Info.GameFolder ?? throw new CommandException("gameFolder: no game folder is linked. Call link_game_folder first.");
         string root = PackRoot(game);
         // what was asked for: a map, background, tileset or document by id; "all" means everything publishable
-        var targets = ids ?? EligibleIds(p).Concat(p.Maps.Keys).Concat(p.Backgrounds.Keys).Concat(p.Tilesets.Keys).Concat(p.Characters.Keys).Distinct().ToList();
-        foreach (var id in targets) if (!p.Maps.ContainsKey(id) && !p.Backgrounds.ContainsKey(id) && !p.Tilesets.ContainsKey(id) && !p.Characters.ContainsKey(id)) p.GetDocument(id);
+        var targets = ids ?? EligibleIds(p).Concat(p.Maps.Keys).Concat(p.Backgrounds.Keys).Concat(p.Tilesets.Keys).Concat(p.Characters.Keys).Concat(p.Sounds.Keys).Distinct().ToList();
+        foreach (var id in targets) if (!p.Maps.ContainsKey(id) && !p.Backgrounds.ContainsKey(id) && !p.Tilesets.ContainsKey(id) && !p.Characters.ContainsKey(id) && !p.Sounds.ContainsKey(id)) p.GetDocument(id);
         var report = new PublishReport([], [], [], dryRun, targets.ToList());
 
         // what is already there and ours
@@ -259,6 +283,7 @@ public static class PackPublisher
             }
             else if (p.Backgrounds.TryGetValue(id, out var bg)) built.Add(BuildBackground(p, bg));
             else if (p.Tilesets.ContainsKey(id)) { if (tilesetsDone.Add(id)) built.AddRange(BuildTileset(p, id)); }
+            else if (p.Sounds.TryGetValue(id, out var snd)) built.Add(BuildSound(p, snd));
             else built.Add(Build(p, p.GetDocument(id)));
         }
         if (charIds.Count > 0)
@@ -293,7 +318,7 @@ public static class PackPublisher
             bool entryDiffers = !existingEntries.TryGetValue(b.Id, out var oldEntry) || oldEntry.ToJsonString() != b.Entry.ToJsonString();
             if (changed || entryDiffers) { newEntries[b.Id] = b.Entry; manifestChanged = true; }
         }
-        foreach (var id in existingEntries.Keys.Where(k => !p.Documents.ContainsKey(k))) report.Warnings.Add($"'{id}' is in pack.json but no longer exists in the project. It was left alone; remove it in the game if it is unused.");
+        foreach (var id in existingEntries.Keys.Where(k => !p.Documents.ContainsKey(k) && !p.Sounds.ContainsKey(k))) report.Warnings.Add($"'{id}' is in pack.json but no longer exists in the project. It was left alone; remove it in the game if it is unused.");
         foreach (var d in p.Documents.Values.Where(d => ids == null && !EligibleIds(p).Contains(d.Id) && d.Def.Kind != "tileset" && d.Def.Kind != "map_object" && d.Def.Kind != "background")) report.Warnings.Add($"'{d.Id}' ({d.Def.Kind}) is not published as a sheet.");
 
         // runtime files and manifest
@@ -302,7 +327,7 @@ public static class PackPublisher
         foreach (var e in entries) { string id = e["id"]!.GetValue<string>(); if (p.Documents.TryGetValue(id, out var dd)) tags[id] = (dd.Def.Tags ?? []).Select(t => t.Name).ToList(); }
         var runtime = new Dictionary<string, byte[]>
         {
-            ["loader.ts"] = Embedded("loader.ts"), ["characters.ts"] = Embedded("characters.ts"), ["portraits.ts"] = Embedded("portraits.ts"), ["screen.ts"] = Embedded("screen.ts"), ["world.ts"] = Embedded("world.ts"), ["autotile.ts"] = Embedded("autotile.ts"), ["LICENSE.txt"] = LicenseText(),
+            ["loader.ts"] = Embedded("loader.ts"), ["audio.ts"] = Embedded("audio.ts"), ["characters.ts"] = Embedded("characters.ts"), ["portraits.ts"] = Embedded("portraits.ts"), ["screen.ts"] = Embedded("screen.ts"), ["world.ts"] = Embedded("world.ts"), ["autotile.ts"] = Embedded("autotile.ts"), ["LICENSE.txt"] = LicenseText(),
             ["ids.ts"] = IdsTs(p, entries, tags), ["palettes.json"] = Palettes(p), ["README.md"] = Readme(p, entries, tags),
         };
         foreach (var (name, bytes) in runtime)
@@ -362,7 +387,15 @@ public static class PackPublisher
             bool changed = b.Files.Any(f => !last.TryGetValue(f.Path, out var h) || h != Sha(f.Bytes));
             res.Add(new(id, missing ? "missing" : changed ? "changed" : "current"));
         }
-        foreach (var id in p.Publish.Published.Keys.Where(k => !p.Documents.ContainsKey(k))) res.Add(new(id, "orphaned"));
+        foreach (var sd in p.Sounds.Values)
+        {
+            if (!p.Publish.Published.TryGetValue(sd.Id, out var last)) { res.Add(new(sd.Id, "new")); continue; }
+            Built b; try { b = BuildSound(p, sd); } catch (CommandException) { res.Add(new(sd.Id, "not_publishable")); continue; }
+            bool missing = root != null && b.Files.Any(f => !File.Exists(Path.Combine(root, f.Path)));
+            bool changed = b.Files.Any(f => !last.TryGetValue(f.Path, out var h) || h != Sha(f.Bytes));
+            res.Add(new(sd.Id, missing ? "missing" : changed ? "changed" : "current"));
+        }
+        foreach (var id in p.Publish.Published.Keys.Where(k => !p.Documents.ContainsKey(k) && !p.Sounds.ContainsKey(k))) res.Add(new(id, "orphaned"));
         return res;
     }
 

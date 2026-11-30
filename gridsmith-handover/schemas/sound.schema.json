@@ -1,0 +1,197 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "sound",
+ "type": "object",
+ "required": [
+  "format",
+  "id",
+  "output",
+  "steps"
+ ],
+ "properties": {
+  "format": {
+   "const": "sound/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+  },
+  "name": {
+   "type": "string"
+  },
+  "engine": {
+   "type": "integer",
+   "const": 1,
+   "description": "DSP version the sound was written for"
+  },
+  "seed": {
+   "type": "integer"
+  },
+  "category": {
+   "enum": [
+    "sfx",
+    "ambience",
+    "ui",
+    "stinger"
+   ]
+  },
+  "volume": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "pitchJitter": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 12,
+   "description": "semitones, plus or minus, applied by the game loader to each one-shot"
+  },
+  "params": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "properties": {
+     "type": {
+      "enum": [
+       "number",
+       "int",
+       "bool",
+       "enum",
+       "material"
+      ]
+     },
+     "default": {},
+     "min": {
+      "type": "number"
+     },
+     "max": {
+      "type": "number"
+     },
+     "values": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "label": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "output": {
+   "type": "object",
+   "required": [
+    "kind"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "sfx",
+      "sfx_variants",
+      "loop",
+      "ambience"
+     ]
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 16
+    },
+    "duration": {
+     "type": "number",
+     "minimum": 0.05,
+     "maximum": 120,
+     "description": "seconds; required for loop and ambience"
+    }
+   },
+   "additionalProperties": false
+  },
+  "loop": {
+   "type": "object",
+   "properties": {
+    "mode": {
+     "enum": [
+      "none",
+      "wrap",
+      "crossfade"
+     ]
+    },
+    "crossfadeMs": {
+     "type": "integer",
+     "minimum": 5,
+     "maximum": 4000
+    }
+   },
+   "additionalProperties": false
+  },
+  "overrides": {
+   "type": "object",
+   "properties": {
+    "gainDb": {
+     "type": "number"
+    },
+    "trimStartMs": {
+     "type": "number",
+     "minimum": 0
+    },
+    "trimEndMs": {
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "steps": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "op"
+    ],
+    "properties": {
+     "op": {
+      "enum": [
+       "osc",
+       "noise",
+       "fm",
+       "additive",
+       "pluck",
+       "modal",
+       "scatter",
+       "call",
+       "mix",
+       "lowpass",
+       "highpass",
+       "bandpass",
+       "notch",
+       "peak",
+       "lowshelf",
+       "highshelf",
+       "delay",
+       "reverb",
+       "distort",
+       "bitcrush",
+       "tremolo",
+       "compress",
+       "limit",
+       "gain",
+       "swell",
+       "fade",
+       "normalize",
+       "dc_remove",
+       "reverse"
+      ]
+     }
+    },
+    "description": "Other arguments depend on the op; list_sound_ops gives each op's arguments and an example. Numbers may be {\"rand\":[min,max]}; a string \"$name\" takes a parameter."
+   }
+  }
+ },
+ "additionalProperties": false
+}

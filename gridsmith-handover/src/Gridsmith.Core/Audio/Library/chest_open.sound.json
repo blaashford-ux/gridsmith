@@ -1,0 +1,76 @@
+{
+ "format": "sound/1",
+ "id": "chest_open",
+ "name": "Chest opening",
+ "seed": 36,
+ "category": "sfx",
+ "output": {
+  "kind": "sfx",
+  "duration": 1.6
+ },
+ "steps": [
+  {
+   "op": "osc",
+   "wave": "saw",
+   "freq": {
+    "from": 110,
+    "to": 190,
+    "curve": "exp"
+   },
+   "vibrato": {
+    "rate": 14,
+    "depth": 0.9
+   },
+   "dur": 0.55,
+   "env": {
+    "attack": 0.08,
+    "decay": 0,
+    "sustain": 1,
+    "release": 0.15
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": 800,
+    "q": 3
+   },
+   "gain": 0.45
+  },
+  {
+   "op": "modal",
+   "material": "wood",
+   "freq": 170,
+   "at": 0.55,
+   "decay": 1.2,
+   "gain": 0.5
+  },
+  {
+   "op": "modal",
+   "material": "metal",
+   "freq": 1250,
+   "at": 0.62,
+   "decay": 1.5,
+   "gain": 0.18
+  },
+  {
+   "op": "modal",
+   "material": "metal",
+   "freq": 1870,
+   "at": 0.7,
+   "decay": 1.5,
+   "gain": 0.12
+  },
+  {
+   "op": "reverb",
+   "room": 0.35,
+   "mix": 0.2
+  },
+  {
+   "op": "fade",
+   "out": 0.4
+  },
+  {
+   "op": "normalize",
+   "peak": -5
+  }
+ ]
+}

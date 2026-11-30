@@ -1,0 +1,64 @@
+{
+ "format": "sound/1",
+ "id": "potion_drink",
+ "name": "Potion drink",
+ "seed": 37,
+ "category": "sfx",
+ "output": {
+  "kind": "sfx",
+  "duration": 1.2
+ },
+ "steps": [
+  {
+   "op": "call",
+   "sound": "water_bubble",
+   "at": [
+    0,
+    0.15,
+    0.3,
+    0.52
+   ],
+   "pitch": [
+    -9,
+    -3
+   ]
+  },
+  {
+   "op": "noise",
+   "color": "pink",
+   "dur": 0.5,
+   "env": {
+    "attack": 0.05,
+    "decay": 0.4,
+    "sustain": 0
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": 900,
+    "q": 1.2
+   },
+   "gain": 0.2
+  },
+  {
+   "op": "osc",
+   "wave": "sine",
+   "freq": {
+    "from": 330,
+    "to": 520,
+    "curve": "exp"
+   },
+   "dur": 0.25,
+   "at": 0.8,
+   "env": {
+    "attack": 0.02,
+    "decay": 0.22,
+    "sustain": 0
+   },
+   "gain": 0.25
+  },
+  {
+   "op": "normalize",
+   "peak": -6
+  }
+ ]
+}

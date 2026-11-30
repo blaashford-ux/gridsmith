@@ -34,6 +34,9 @@ namespace Gridsmith.Mcp
         [McpServerResource(UriTemplate = "gridsmith://recipe-format", Name = "recipe-format", MimeType = "text/markdown"), Description("How recipes are written (declarative JSON). Available from phase 5; this is the format reference.")]
         public string RecipeFormat() => Embedded("docs/recipes.md") + "\n\n## JSON schema\n\n```json\n" + Embedded("schemas/recipe.schema.json") + "\n```\n";
 
+        [McpServerResource(UriTemplate = "gridsmith://sound-format", Name = "sound-format", MimeType = "text/markdown"), Description("How sounds are written (declarative JSON), what the ops do, and how to check a sound you cannot hear.")]
+        public string SoundFormat() => Embedded("docs/sounds.md") + "\n\n## JSON schema\n\n```json\n" + Embedded("schemas/sound.schema.json") + "\n```\n";
+
         [McpServerResource(UriTemplate = "gridsmith://draw-ops", Name = "draw-ops", MimeType = "application/json"), Description("JSON schema of the arguments of the draw tool.")]
         public string DrawOps() => Embedded("schemas/draw-ops.schema.json");
 

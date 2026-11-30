@@ -54,6 +54,18 @@ public sealed partial class ToolHost
         "run_recipe" => RunRecipe(a),
         "set_parameters" => SetParameters(a),
         "set_style" => SetStyle(a),
+        "list_sound_ops" => ListSoundOps(a),
+        "list_sound_recipes" => ListSoundRecipes(a),
+        "save_sound" => SaveSound(a),
+        "render_sound" => RenderSoundTool(a),
+        "set_sound_parameters" => SetSoundParameters(a),
+        "set_sound_style" => SetSoundStyle(a),
+        "set_sound_loop" => SetSoundLoop(a),
+        "preview_sound" => PreviewSoundTool(a),
+        "analyze_sound" => AnalyzeSoundTool(a),
+        "check_sound" => CheckSoundTool(a),
+        "compare_sounds" => CompareSounds(a),
+        "play_sound" => PlaySound(a),
         "list_blueprints" => ListBlueprints(),
         "get_blueprint" => GetBlueprint(a),
         "save_blueprint" => SaveBlueprint(a),
@@ -132,6 +144,7 @@ public sealed partial class ToolHost
         "suggest_rig", "set_parts", "set_surface_rules", "set_has_weapon", "build_directions", "spin_sprite", "list_bodies", "create_body", "import_body", "list_pieces", "create_piece", "set_piece_anchor", "fit_piece", "set_piece", "edit_body", "delete_character_asset", "add_piece_portrait", "set_piece_layer", "rename_character_asset", "preview_piece", "create_character", "check_character",
         "list_animations", "animate", "set_motion", "adjust_pose", "set_timing", "preview_animation", "check_animation",
         "set_generation_rules", "preview_random_characters", "set_expression", "preview_portrait",
+        "list_sound_ops", "list_sound_recipes", "save_sound", "render_sound", "set_sound_parameters", "set_sound_style", "set_sound_loop", "preview_sound", "analyze_sound", "check_sound", "compare_sounds", "play_sound",
     ];
 
     // ---------- helpers ----------
@@ -293,6 +306,9 @@ public sealed partial class ToolHost
             if (query != null && !d.Id.Contains(query, StringComparison.OrdinalIgnoreCase)) continue;
             arr.Add(new JsonObject { ["id"] = d.Id, ["kind"] = d.Def.Kind, ["size"] = new JsonArray(d.Width, d.Height), ["published"] = false });
         }
+        if (kind is null or "sound")
+            foreach (var sd in s.Project.Sounds.Values.Where(x => query == null || x.Id.Contains(query, StringComparison.OrdinalIgnoreCase)))
+                arr.Add(new JsonObject { ["id"] = sd.Id, ["kind"] = "sound", ["soundKind"] = sd.Output.Kind, ["category"] = sd.Category, ["seconds"] = sd.Output.Duration });
         if (kind is null or "source")
             foreach (var (path, bytes) in s.Project.Assets.Where(kv => kv.Key.StartsWith("sources/")))
                 if (query == null || path.Contains(query, StringComparison.OrdinalIgnoreCase)) arr.Add(new JsonObject { ["id"] = path, ["kind"] = "source", ["bytes"] = bytes.Length });

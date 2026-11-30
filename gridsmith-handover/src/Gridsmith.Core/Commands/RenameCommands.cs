@@ -73,7 +73,7 @@ public sealed class RemoveObjectCommand(string tilesetId, string objectId) : Com
     public override void Undo(Project p) => p.Tilesets[tilesetId] = GsJson.Read<TilesetFile>(System.Text.Encoding.UTF8.GetBytes(_old!), "tileset", 1, "snapshot");
 }
 
-public enum RenameKind { Document, Tileset, Map, Background, Recipe, Tile, Terrain, Object }
+public enum RenameKind { Document, Tileset, Map, Background, Recipe, Tile, Terrain, Object, Sound }
 
 /// <summary>
 /// Renames an asset and every reference to it, as one undo step. Undo renames it back.
@@ -106,6 +106,14 @@ public sealed class RenameCommand(RenameKind kind, string oldId, string newId, s
                 Free(p.Recipes.ContainsKey(newId) || Recipes.RecipeLibrary.Get(newId) != null, "recipe (including built-in ones)");
                 var users = AssetUsage.RecipeUsers(p, oldId);
                 if (users.Count > 0) throw new CommandException($"recipe '{oldId}' is used by {AssetUsage.Join(users)}; rename would break those.");
+                break;
+            }
+            case RenameKind.Sound:
+            {
+                if (!p.Sounds.ContainsKey(oldId)) throw new CommandException($"sound '{oldId}' is built in or does not exist; only project sounds can be renamed.");
+                Free(p.Sounds.ContainsKey(newId) || Audio.SoundLibrary.Get(newId) != null, "sound (including built-in ones)");
+                var users = p.Sounds.Values.Where(x => x.Id != oldId && x.Steps.Any(st => st["sound"]?.GetValue<string>() == oldId)).Select(x => $"sound '{x.Id}'").ToList();
+                if (users.Count > 0) throw new CommandException($"sound '{oldId}' is called by {string.Join(", ", users)}; rename would break those.");
                 break;
             }
             case RenameKind.Tile:
@@ -163,6 +171,7 @@ public sealed class RenameCommand(RenameKind kind, string oldId, string newId, s
                 break;
             }
             case RenameKind.Recipe: { var r = p.Recipes[a]; p.Recipes.Remove(a); r.Id = b; p.Recipes[b] = r; break; }
+            case RenameKind.Sound: { var sn = p.Sounds[a]; p.Sounds.Remove(a); sn.Id = b; p.Sounds[b] = sn; RenameKey(p.Publish.Published, a, b); break; }
             case RenameKind.Tile: RenameTile(p, tilesetId!, a, b); break;
             case RenameKind.Terrain:
             {

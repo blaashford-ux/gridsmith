@@ -1,0 +1,100 @@
+{
+ "format": "sound/1",
+ "id": "fire_crackle",
+ "name": "Fire crackle loop",
+ "seed": 26,
+ "category": "ambience",
+ "params": {
+  "pops": {
+   "type": "int",
+   "default": 34,
+   "min": 5,
+   "max": 120,
+   "label": "Pops per loop"
+  },
+  "level": {
+   "type": "number",
+   "default": -14,
+   "min": -30,
+   "max": -6,
+   "label": "Loudest peak (dB)"
+  }
+ },
+ "output": {
+  "kind": "ambience",
+  "duration": 8
+ },
+ "loop": {
+  "mode": "wrap"
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "brown",
+   "dur": 8,
+   "into": "roar",
+   "env": {
+    "attack": 0,
+    "release": 0
+   }
+  },
+  {
+   "op": "lowpass",
+   "on": "roar",
+   "freq": 380,
+   "q": 0.7
+  },
+  {
+   "op": "swell",
+   "on": "roar",
+   "level": [
+    [
+     0,
+     0.7
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     4,
+     0.6
+    ],
+    [
+     6,
+     0.95
+    ],
+    [
+     8,
+     0.7
+    ]
+   ]
+  },
+  {
+   "op": "mix",
+   "from": "roar",
+   "into": "main",
+   "db": -2
+  },
+  {
+   "op": "scatter",
+   "sound": "fire_pop",
+   "count": "$pops",
+   "from": 0,
+   "to": 8,
+   "levels": [
+    -20,
+    -5
+   ],
+   "pitch": [
+    -3,
+    5
+   ],
+   "density": "random"
+  },
+  {
+   "op": "normalize",
+   "peak": "$level"
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "format": "sound/1",
+ "id": "footsteps_walk",
+ "name": "Footsteps, walking",
+ "seed": 32,
+ "category": "sfx",
+ "params": {
+  "material": {
+   "type": "enum",
+   "default": "dirt",
+   "values": [
+    "dirt",
+    "stone",
+    "wood",
+    "metal",
+    "cloth",
+    "bone",
+    "ceramic",
+    "glass"
+   ],
+   "label": "Surface"
+  }
+ },
+ "output": {
+  "kind": "sfx",
+  "duration": 1.6
+ },
+ "steps": [
+  {
+   "op": "call",
+   "sound": "footstep",
+   "at": [
+    0,
+    0.32,
+    0.64,
+    0.96
+   ],
+   "pitch": [
+    -1.5,
+    1.5
+   ],
+   "params": {
+    "material": "$material"
+   }
+  },
+  {
+   "op": "normalize",
+   "peak": -8
+  }
+ ]
+}

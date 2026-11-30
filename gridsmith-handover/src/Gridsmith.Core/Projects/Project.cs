@@ -1,3 +1,4 @@
+using Gridsmith.Core.Audio;
 using Gridsmith.Core.Characters;
 using Gridsmith.Core.Conversion;
 using Gridsmith.Core.Documents;
@@ -23,6 +24,8 @@ public sealed class Project
     public PublishFile Publish { get; set; } = new();
     /// <summary>Recipes saved in this project (recipes/&lt;id&gt;.recipe.json). The starter library is separate and read-only.</summary>
     public SortedDictionary<string, RecipeFile> Recipes { get; } = new(StringComparer.Ordinal);
+    /// <summary>Sounds saved in this project (sounds/&lt;id&gt;.sound.json). The starter library is separate and read-only.</summary>
+    public SortedDictionary<string, SoundFile> Sounds { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, TilesetFile> Tilesets { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, MapFile> Maps { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, BackgroundFile> Backgrounds { get; } = new(StringComparer.Ordinal);
@@ -37,6 +40,21 @@ public sealed class Project
     /// <summary>characters.json: how random characters are made and the swatches the game can swap in.</summary>
     public CharacterRulesFile? CharacterRules { get; set; }
     public StyleSheet Style => StyleSheet.From(Info.Style);
+    public SoundStyle SoundStyle => SoundStyle.From(Info.Sound);
+
+    /// <summary>A project sound, else a starter-library sound.</summary>
+    public SoundFile? FindSound(string id) => Sounds.TryGetValue(id, out var s) ? s : SoundLibrary.Get(id);
+
+    private readonly Dictionary<(string, int), (long Version, SoundRender Render)> _soundRenders = new();
+    /// <summary>Renders a project or library sound, cached until the project changes. Variant is 0-based.</summary>
+    public SoundRender RenderSound(string id, int variant = 0)
+    {
+        if (_soundRenders.TryGetValue((id, variant), out var e) && e.Version == Version) return e.Render;
+        var s = FindSound(id) ?? throw new CommandException($"id: sound '{id}' does not exist. Call list_sound_recipes.");
+        var r = SoundEngine.Render(s, SoundStyle, null, null, variant, FindSound);
+        _soundRenders[(id, variant)] = (Version, r);
+        return r;
+    }
 
     /// <summary>A project recipe, else a starter-library recipe.</summary>
     public RecipeFile? FindRecipe(string id) => Recipes.TryGetValue(id, out var r) ? r : RecipeLibrary.Get(id);
@@ -73,6 +91,7 @@ public sealed class Project
         };
         foreach (var (path, bytes) in Assets) files[path] = bytes;
         foreach (var (rid, r) in Recipes) files[$"recipes/{rid}.recipe.json"] = RecipeJson.ToBytes(r);
+        foreach (var (sid, sn) in Sounds) files[$"sounds/{sid}.sound.json"] = SoundJson.ToBytes(sn);
         foreach (var (tid, t) in Tilesets) files[$"tilesets/{tid}.tileset.json"] = GsJson.ToBytes(t);
         foreach (var (mid, m) in Maps) files[$"maps/{mid}.map.json"] = GsJson.ToBytes(m);
         foreach (var (bid, b) in Backgrounds) files[$"backgrounds/{bid}.background.json"] = GsJson.ToBytes(b);
@@ -116,7 +135,7 @@ public sealed class Project
     /// <summary>Folders that hold document files (a .doc.json plus a folder of cel PNGs). "documents" is the old single folder, still read and migrated on save.</summary>
     public static readonly string[] DocFolders = ["sprites", "tiles", "portraits", "canvases", "objects", "tilesets", "pieces", "documents"];
     /// <summary>Other folders the project owns: files here are written and removed with the project, never touched by anything else.</summary>
-    public static readonly string[] OwnedFolders = ["masks", "recipes", "maps", "backgrounds", "blueprints", "bodies", "rigs", "characters", "motion"];
+    public static readonly string[] OwnedFolders = ["masks", "recipes", "sounds", "maps", "backgrounds", "blueprints", "bodies", "rigs", "characters", "motion"];
 
     /// <summary>The folder a document is stored in: by what it is. The art sheet of a tileset sits beside the tileset's own file.</summary>
     public string FolderOf(DocumentFile d) => Tilesets.ContainsKey(d.Id) ? "tilesets" : d.Kind switch
@@ -144,6 +163,7 @@ public sealed class Project
         var proj = new Project(info, new Theme(themeFile));
         foreach (var (path, bytes) in files)
             if (path.StartsWith("recipes/") && path.EndsWith(".recipe.json")) { var rf = RecipeJson.Read(bytes, path); proj.Recipes[rf.Id] = rf; }
+            else if (path.StartsWith("sounds/") && path.EndsWith(".sound.json")) { var sf = SoundJson.Read(bytes, path); proj.Sounds[sf.Id] = sf; }
             else if (path.StartsWith("tilesets/") && path.EndsWith(".tileset.json")) { var t = TileJson.ReadTileset(bytes, path); proj.Tilesets[t.Id] = t; }
             else if (path.StartsWith("maps/") && path.EndsWith(".map.json")) { var m = TileJson.ReadMap(bytes, path); proj.Maps[m.Id] = m; }
             else if (path.StartsWith("backgrounds/") && path.EndsWith(".background.json")) { var b = TileJson.ReadBackground(bytes, path); proj.Backgrounds[b.Id] = b; }

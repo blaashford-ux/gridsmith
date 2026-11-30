@@ -1,9 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="OggVorbisEncoder" />
     <EmbeddedResource Include="..\..\themes\*.theme.json" LogicalName="themes/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\loader\src\*.ts" LogicalName="runtime/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Recipes\Library\*.recipe.json" LogicalName="recipes/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Audio\Library\*.sound.json" LogicalName="sounds/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Blueprints\*.blueprint.json" LogicalName="blueprints/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\reference\bodies\base_bodies.json" LogicalName="bodies/base_bodies.json" />
     <EmbeddedResource Include="Characters\starter_pieces.json" LogicalName="characters/starter_pieces.json" />

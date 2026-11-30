@@ -81,7 +81,8 @@
        "object",
        "map",
        "background",
-       "image"
+       "image",
+       "sound"
       ]
      },
      "files": {
@@ -393,6 +394,79 @@
         "items": {
          "type": "object"
         }
+       }
+      },
+      "additionalProperties": false
+     },
+     "sound": {
+      "type": "object",
+      "required": [
+       "variants",
+       "category",
+       "durationMs",
+       "sampleRate"
+      ],
+      "properties": {
+       "variants": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "object",
+         "required": [
+          "wav",
+          "ogg"
+         ],
+         "properties": {
+          "wav": {
+           "type": "string"
+          },
+          "ogg": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "loop": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "properties": {
+         "mode": {
+          "enum": [
+           "wrap",
+           "crossfade"
+          ]
+         },
+         "startMs": {
+          "type": "integer"
+         },
+         "endMs": {
+          "type": "integer"
+         }
+        },
+        "additionalProperties": false
+       },
+       "category": {
+        "enum": [
+         "sfx",
+         "ambience",
+         "ui",
+         "stinger"
+        ]
+       },
+       "volume": {
+        "type": "number"
+       },
+       "pitchJitter": {
+        "type": "number"
+       },
+       "durationMs": {
+        "type": "integer"
+       },
+       "sampleRate": {
+        "type": "integer"
        }
       },
       "additionalProperties": false

@@ -1,0 +1,80 @@
+{
+ "format": "sound/1",
+ "id": "cave_drip",
+ "name": "Cave drips loop",
+ "seed": 28,
+ "category": "ambience",
+ "params": {
+  "drips": {
+   "type": "int",
+   "default": 5,
+   "min": 1,
+   "max": 30,
+   "label": "Drips per loop"
+  },
+  "level": {
+   "type": "number",
+   "default": -14,
+   "min": -30,
+   "max": -6,
+   "label": "Loudest peak (dB)"
+  }
+ },
+ "output": {
+  "kind": "ambience",
+  "duration": 10
+ },
+ "loop": {
+  "mode": "wrap"
+ },
+ "steps": [
+  {
+   "op": "scatter",
+   "sound": "drip",
+   "count": "$drips",
+   "from": 0,
+   "to": 10,
+   "pitch": [
+    -5,
+    4
+   ],
+   "levels": [
+    -14,
+    -4
+   ],
+   "density": "random"
+  },
+  {
+   "op": "reverb",
+   "room": 0.9,
+   "damp": 0.4,
+   "mix": 0.55
+  },
+  {
+   "op": "noise",
+   "color": "brown",
+   "dur": 10,
+   "into": "rumble",
+   "env": {
+    "attack": 0,
+    "release": 0
+   }
+  },
+  {
+   "op": "lowpass",
+   "on": "rumble",
+   "freq": 180,
+   "q": 0.7
+  },
+  {
+   "op": "mix",
+   "from": "rumble",
+   "into": "main",
+   "db": -34
+  },
+  {
+   "op": "normalize",
+   "peak": "$level"
+  }
+ ]
+}

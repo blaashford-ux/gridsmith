@@ -62,6 +62,7 @@ public sealed class MainWindow : Window
             if (s != null && !ReferenceEquals(s, _session)) Dispatcher.UIThread.Post(() => { if (!ReferenceEquals(s, _session)) Attach(s, fromHost: true); });
         };
         _host.Touched += ids => Dispatcher.UIThread.Post(() => Highlight(ids));
+        _host.SoundRequested += (id, variant, loop, stop) => Dispatcher.UIThread.Post(() => PlayRequested(id, variant, loop, stop));
         _pipe = new PipeServer(_host, f => Dispatcher.UIThread.InvokeAsync(f).GetTask());
         _pipe.Start();
         KeyDown += OnKey;
@@ -370,6 +371,7 @@ public sealed class MainWindow : Window
             case AssetKind.Map: _editorHost.Content = new MapEditorView(_session, r.Id); break;
             case AssetKind.Background: _editorHost.Content = new BackgroundEditorView(_session, r.Id); break;
             case AssetKind.Recipe: _editorHost.Content = new RecipeEditorView(_session, r.Id); break;
+            case AssetKind.Sound: _editorHost.Content = new SoundEditorView(_session, r.Id); break;
             case AssetKind.Source: _editorHost.Content = new SourceEditorView(_session, r.Id, ConvertSource); break;
             case AssetKind.Body: _editorHost.Content = Studio(new BodyEditorView(_session, r.Id)); break;
             case AssetKind.Rig: _editorHost.Content = Studio(new RigEditorView(_session, r.Id)); break;
@@ -383,6 +385,20 @@ public sealed class MainWindow : Window
                 Rebuild(); break;
         }
         ShowEditorTitle(); _browser?.Select(r);
+    }
+
+    /// <summary>Claude asked for a sound to be played (play_sound): render it and play it through the speakers, so the user can judge by ear.</summary>
+    private async void PlayRequested(string id, int variant, bool loop, bool stop)
+    {
+        if (stop) { SoundPlayback.Stop(); return; }
+        if (_session == null) return;
+        var project = _session.Project;
+        try
+        {
+            var r = await Task.Run(() => project.RenderSound(id, variant));
+            SoundPlayback.Play(r.Samples, r.Rate, loop && r.Looped); SetStatus($"Playing {id}" + (loop && r.Looped ? " (loop)" : "") + " for Claude.");
+        }
+        catch (CommandException e) { SetStatus(e.Message); }
     }
 
     /// <summary>The character-family windows can open another asset (a character's animations, a piece in its list...).</summary>
@@ -405,6 +421,11 @@ public sealed class MainWindow : Window
                 case AssetKind.Background:
                 {
                     var (bg, pngs) = Core.Maps.BackgroundBuilder.Build(p, id, "forest_day", 1); _session.Execute(new Core.Maps.CreateBackgroundCommand(bg, pngs)); break;
+                }
+                case AssetKind.Sound:
+                {
+                    string json = "{\"format\":\"sound/1\",\"id\":\"" + id + "\",\"name\":\"New sound\",\"seed\":1,\"category\":\"sfx\",\"output\":{\"kind\":\"sfx\",\"duration\":1},\"steps\":[{\"op\":\"osc\",\"wave\":\"sine\",\"freq\":440,\"dur\":0.3,\"env\":{\"attack\":0.005,\"decay\":0.25,\"sustain\":0},\"gain\":0.5},{\"op\":\"normalize\",\"peak\":-6}]}";
+                    _session.Execute(new Core.Audio.SaveSoundCommand(Core.Audio.SoundJson.Parse(json))); break;
                 }
                 case AssetKind.Recipe:
                 {
@@ -671,6 +692,10 @@ public sealed class MainWindow : Window
                 if (_current?.Kind != kind) throw new Exception($"New {kind} did not open its editor (status: {_status.Text})");
                 await Task.Delay(50);
             }
+            // a sound opens with its sliders and picture, renders in the background, and play_sound reaches the player
+            ShowAsset(new(AssetKind.Sound, "mine_rock")); await Task.Delay(2500);
+            if (_editorHost.Content is not SoundEditorView) throw new Exception("the sound editor did not open");
+            Shot("sound_editor");
             // the add-to-tileset path used by the browser, then the tileset it made
             var t = _session.Project.Documents["tile_1"]; var set = _session.Project.Tilesets["forest_ground"];
             _session.Execute(new Core.Tiles.UpsertTilesCommand("forest_ground", set.TileSize, [Core.Tiles.TilesetOps.FromDocument(t, "tile_1", 0, 1)]));

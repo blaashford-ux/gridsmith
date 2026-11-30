@@ -489,6 +489,18 @@ Side-view battles get their own scenery, made in a separate workspace as layered
 - **Battle positions:** a ground line and marked places for the party and enemies, previewed with real sprites to check scale and contrast.
 - **Export:** a transparent PNG per layer, with scroll rates, animation timing and positions in the pack manifest.
 
+## Sounds
+
+Sounds are made the way graphics are: Claude writes a declarative recipe, the app renders it the same way every time, and Claude looks at the result and adjusts. Details: sounds.md. Schema: sound.
+
+- **Asset:** a `sound/1` recipe (steps on audio buses, a seed, parameters), saved as `sounds/<id>.sound.json`. Output kinds: one-shot, several takes, seamless loop, ambience (bed plus scattered events). Starter library: birdsong, wind, rain, stream, fire, cave drips, crickets, forest ambience, footsteps by surface, pickaxe and axe, rock breaking, door, chest, potion, coin, sword, hit, magic cast, UI sounds, a level-up stinger.
+- **Made from:** oscillators, noise, FM, additive, plucked strings, modal banks for struck materials, filters, delay, reverb, distortion, bit-crush, compression, and sub-sounds played at random moments, pitches and levels.
+- **Deterministic:** PCG32 seeded from the recipe seed, the step index and the take; all maths in the sample path is the app's own, so the same recipe gives the same samples. No samples and no audio-generation models.
+- **Project sound style:** profile (free 44.1 kHz, SNES 32 kHz, Mega Drive 22.05 kHz with 12-bit steps), brightness, grit, room.
+- **Claude cannot listen:** it gets measures (level, tone, onsets, loop seam), a list of problems and a waveform and spectrogram, and says "check this by ear". The app plays sounds on request (`play_sound`).
+- **Export:** WAV and OGG per take in the pack, with loop, variants, category, volume and pitch jitter in `pack.json`; `audio.ts` plays them.
+- **Left for later:** tracker-style music, stereo, a project override of the material table.
+
 ## MCP server for Claude
 
 A small set of broad tools drives the running app, and Claude can always see what it made. The server uses stdio, so it works with local clients such as Claude Code and Claude Desktop.
@@ -505,6 +517,7 @@ A small set of broad tools drives the running app, and Claude can always see wha
 | Rig and directions | suggest\_rig, set\_parts, set\_surface\_rules, set\_has\_weapon, build\_directions, spin\_sprite, list\_bodies, create\_body, import\_body, list\_pieces, create\_piece, set\_piece\_anchor, fit\_piece, preview\_piece |
 | Animation | list\_animations, animate, set\_motion, adjust\_pose, set\_timing, preview\_animation, check\_animation |
 | Portraits and characters | set\_expression, preview\_portrait, set\_generation\_rules, preview\_random\_characters |
+| Sounds | list\_sound\_ops, list\_sound\_recipes, save\_sound, render\_sound, set\_sound\_parameters, set\_sound\_style, set\_sound\_loop, preview\_sound, analyze\_sound, check\_sound, compare\_sounds, play\_sound |
 | Tiles | edit\_tileset, define\_terrain, build\_autotile, create\_object, set\_footprint, assemble\_building, check\_tiles, set\_slices |
 | Maps and backgrounds | create\_map, edit\_tilemap, place\_object, set\_markers, preview\_map, check\_map, create\_background, set\_battle\_positions |
 | Output and history | export, link\_game\_folder, publish, export\_pack, import\_pack, pack\_status, undo, redo, checkpoint |
@@ -661,6 +674,7 @@ Claude Code should build one phase at a time and stop when its test passes. MCP 
 | 8. Animation studio | Workspace, timeline, field and battle motion templates, creature templates, checks, pose-sheet import, GIF export, layered character export, random composer, MCP tools | A layered player gets all its field and battle animations; a seeded random character plays correctly in Phaser with swapped colours |
 | 9. Portraits | Portrait workspace, layers, expressions, shared swatches, export, MCP tools | A random character shows a matching portrait and sprite in Phaser, and its expression can be swapped |
 | 10. Release polish | Installer, shortcuts editor, recovery, help, performance pass | Clean install on a fresh Windows machine works end to end |
+| 12. Procedural audio | Sound recipes and engine, starter library, measures and checks, pictures, tools, WAV and OGG in the pack, `audio.ts`, Sound window | Claude makes a looping birdsong and a mining-rock sound that you approve by ear and that play in Phaser |
 
 Across all phases, the core has automated tests that run without the UI, with reference images compared pixel by pixel. The handover pack for Claude Code holds this spec, a CLAUDE.md with the architecture rules, notes for each phase, the MCP tool contract, file format schemas and the reference prototypes.
 

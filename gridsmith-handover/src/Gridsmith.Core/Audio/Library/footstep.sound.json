@@ -1,0 +1,104 @@
+{
+ "format": "sound/1",
+ "id": "footstep",
+ "name": "Footstep",
+ "seed": 31,
+ "category": "sfx",
+ "pitchJitter": 1.5,
+ "params": {
+  "material": {
+   "type": "enum",
+   "default": "dirt",
+   "values": [
+    "dirt",
+    "stone",
+    "wood",
+    "metal",
+    "cloth",
+    "bone",
+    "ceramic",
+    "glass"
+   ],
+   "label": "Surface"
+  },
+  "crunch": {
+   "type": "number",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "label": "Crunch"
+  },
+  "ring": {
+   "type": "number",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "label": "Ring"
+  }
+ },
+ "output": {
+  "kind": "sfx_variants",
+  "count": 4,
+  "duration": 0.5
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "brown",
+   "dur": 0.07,
+   "env": {
+    "attack": 0.001,
+    "decay": 0.06,
+    "sustain": 0
+   },
+   "filter": {
+    "type": "lowpass",
+    "freq": {
+     "rand": [
+      700,
+      1100
+     ]
+    },
+    "q": 0.7
+   },
+   "gain": 1.0
+  },
+  {
+   "op": "noise",
+   "color": "white",
+   "dur": 0.025,
+   "env": {
+    "attack": 0,
+    "decay": 0.02,
+    "sustain": 0
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": {
+     "rand": [
+      1800,
+      3200
+     ]
+    },
+    "q": 1
+   },
+   "gain": "$crunch"
+  },
+  {
+   "op": "modal",
+   "material": "$material",
+   "freq": {
+    "rand": [
+     110,
+     190
+    ]
+   },
+   "decay": 0.6,
+   "gain": "$ring"
+  },
+  {
+   "op": "normalize",
+   "peak": -8
+  }
+ ]
+}

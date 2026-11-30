@@ -1,0 +1,46 @@
+{
+ "format": "sound/1",
+ "id": "ui_click",
+ "name": "UI click",
+ "seed": 42,
+ "category": "ui",
+ "pitchJitter": 0.5,
+ "output": {
+  "kind": "sfx",
+  "duration": 0.2
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "dur": 0.012,
+   "env": {
+    "attack": 0,
+    "decay": 0.01,
+    "release": 0.002
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": 2800,
+    "q": 1.2
+   },
+   "gain": 0.6
+  },
+  {
+   "op": "osc",
+   "wave": "square",
+   "freq": 1700,
+   "dur": 0.018,
+   "env": {
+    "attack": 0,
+    "decay": 0.015,
+    "sustain": 0,
+    "release": 0.003
+   },
+   "gain": 0.3
+  },
+  {
+   "op": "normalize",
+   "peak": -9
+  }
+ ]
+}

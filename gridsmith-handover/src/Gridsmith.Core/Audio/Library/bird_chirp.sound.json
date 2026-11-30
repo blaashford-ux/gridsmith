@@ -1,0 +1,19 @@
+{
+ "format": "sound/1",
+ "id": "bird_chirp",
+ "name": "Bird call",
+ "seed": 2,
+ "category": "sfx",
+ "params": {
+  "syllables": {"type": "int", "default": 3, "min": 1, "max": 8, "label": "Syllables"},
+  "low": {"type": "number", "default": 2600, "min": 800, "max": 7000, "label": "Lowest pitch (Hz)"},
+  "high": {"type": "number", "default": 4200, "min": 800, "max": 8000, "label": "Highest pitch (Hz)"},
+  "length": {"type": "number", "default": 0.3, "min": 0.08, "max": 1.2, "label": "Call length (s)"}
+ },
+ "output": {"kind": "sfx", "duration": 1.6},
+ "steps": [
+  {"op": "scatter", "sound": "bird_syllable", "count": "$syllables", "from": 0, "to": "$length", "density": "even", "jitter": 0.25,
+   "params": {"freq": ["$low", "$high"], "freqEnd": ["$low", "$high"], "dur": [0.04, 0.09]}},
+  {"op": "normalize", "peak": -6}
+ ]
+}

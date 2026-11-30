@@ -8,6 +8,7 @@
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="System.Windows.Extensions" />
     <ProjectReference Include="..\Gridsmith.Core\Gridsmith.Core.csproj" />
     <ProjectReference Include="..\Gridsmith.Ipc\Gridsmith.Ipc.csproj" />
   </ItemGroup>

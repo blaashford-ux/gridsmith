@@ -1,0 +1,137 @@
+{
+ "format": "sound/1",
+ "id": "forest_bed",
+ "name": "Forest ambience loop",
+ "seed": 30,
+ "category": "ambience",
+ "params": {
+  "birds": {
+   "type": "int",
+   "default": 7,
+   "min": 0,
+   "max": 30,
+   "label": "Bird calls per loop"
+  },
+  "air": {
+   "type": "number",
+   "default": -6,
+   "min": -30,
+   "max": 6,
+   "label": "Wind level (dB)"
+  }
+ },
+ "output": {
+  "kind": "ambience",
+  "duration": 14
+ },
+ "loop": {
+  "mode": "wrap"
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "brown",
+   "dur": 14,
+   "into": "air",
+   "env": {
+    "attack": 0,
+    "release": 0
+   }
+  },
+  {
+   "op": "bandpass",
+   "on": "air",
+   "freq": [
+    [
+     0,
+     420
+    ],
+    [
+     7,
+     800
+    ],
+    [
+     14,
+     420
+    ]
+   ],
+   "q": 0.8
+  },
+  {
+   "op": "swell",
+   "on": "air",
+   "level": [
+    [
+     0,
+     0.5
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     8,
+     0.6
+    ],
+    [
+     11,
+     0.9
+    ],
+    [
+     14,
+     0.5
+    ]
+   ]
+  },
+  {
+   "op": "mix",
+   "from": "air",
+   "into": "main",
+   "db": "$air"
+  },
+  {
+   "op": "scatter",
+   "sound": "bird_chirp",
+   "count": "$birds",
+   "from": 0,
+   "to": 14,
+   "pitch": [
+    -3,
+    3
+   ],
+   "levels": [
+    -16,
+    -6
+   ],
+   "density": "clustered",
+   "params": {
+    "syllables": [
+     2,
+     5
+    ],
+    "low": [
+     2200,
+     3000
+    ],
+    "high": [
+     3600,
+     5000
+    ],
+    "length": [
+     0.2,
+     0.5
+    ]
+   }
+  },
+  {
+   "op": "reverb",
+   "room": 0.55,
+   "damp": 0.5,
+   "mix": 0.25
+  },
+  {
+   "op": "normalize",
+   "peak": -13
+  }
+ ]
+}

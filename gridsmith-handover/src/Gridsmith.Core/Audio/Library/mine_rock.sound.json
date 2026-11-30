@@ -1,0 +1,27 @@
+{
+ "format": "sound/1",
+ "id": "mine_rock",
+ "name": "Pickaxe on rock",
+ "seed": 11,
+ "category": "sfx",
+ "volume": 0.9,
+ "pitchJitter": 1,
+ "params": {
+  "material": {"type": "enum", "default": "stone", "values": ["stone", "wood", "metal", "dirt", "bone", "ceramic", "glass"], "label": "Struck material"},
+  "top": {"type": "number", "default": 220, "min": 80, "max": 600, "label": "Thump start (Hz)"},
+  "bottom": {"type": "number", "default": 80, "min": 30, "max": 300, "label": "Thump end (Hz)"},
+  "ringLow": {"type": "number", "default": 360, "min": 100, "max": 1500, "label": "Ring pitch, low (Hz)"},
+  "ringHigh": {"type": "number", "default": 460, "min": 100, "max": 1500, "label": "Ring pitch, high (Hz)"},
+  "debris": {"type": "int", "default": 10, "min": 0, "max": 40, "label": "Chips of debris"}
+ },
+ "output": {"kind": "sfx_variants", "count": 4, "duration": 1.2},
+ "steps": [
+  {"op": "noise", "color": "white", "dur": 0.006, "env": {"attack": 0, "decay": 0.004, "release": 0.002}, "filter": {"type": "bandpass", "freq": 3200, "q": 1.1}, "gain": 0.9},
+  {"op": "osc", "wave": "triangle", "freq": {"from": "$top", "to": "$bottom", "curve": "exp"}, "dur": 0.1, "env": {"attack": 0.001, "decay": 0.09, "sustain": 0}, "gain": 0.7},
+  {"op": "modal", "material": "$material", "freq": {"rand": ["$ringLow", "$ringHigh"]}, "decay": 1, "gain": 0.55},
+  {"op": "scatter", "sound": "rock_chip", "count": "$debris", "from": 0.03, "to": 0.3, "density": "falling", "levels": [-18, -8], "pitch": [-4, 6]},
+  {"op": "highpass", "freq": 60, "q": 0.7},
+  {"op": "normalize", "peak": -4},
+  {"op": "fade", "out": 0.02}
+ ]
+}

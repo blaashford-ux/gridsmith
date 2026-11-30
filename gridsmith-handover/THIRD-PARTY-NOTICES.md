@@ -10,6 +10,8 @@ Gridsmith bundles or depends on the following. Check each licence against the au
 | SkiaSharp 3.119 | drawing, previews, PNG | MIT (Skia: BSD-3-Clause) |
 | ModelContextProtocol (C# SDK) 2.4 | the Claude connector | MIT |
 | Microsoft.Extensions.Hosting 10.0 | the connector's host | MIT |
+| OggVorbisEncoder 1.2.2 (Steve Lillis; a managed port of the Xiph Vorbis encoder) | OGG files for sounds | MIT (Vorbis: BSD-3-Clause, Xiph.Org) |
+| System.Windows.Extensions 10.0 | playing sounds in the app (System.Media.SoundPlayer) | MIT |
 | .NET 10 runtime (bundled with the self-contained builds) | everything | MIT |
 
 ## Test and build tools (not shipped)
@@ -22,7 +24,7 @@ Gridsmith bundles or depends on the following. Check each licence against the au
 
 ## Exported loader files
 
-`loader.ts`, `characters.ts`, `portraits.ts`, `world.ts`, `autotile.ts`, `screen.ts` and `ids.ts` are written by Gridsmith and licensed MIT-0 (no attribution needed). They import Phaser, which you install yourself (MIT).
+`loader.ts`, `audio.ts`, `characters.ts`, `portraits.ts`, `world.ts`, `autotile.ts`, `screen.ts` and `ids.ts` are written by Gridsmith and licensed MIT-0 (no attribution needed). They import Phaser, which you install yourself (MIT).
 
 ## Colour palettes
 

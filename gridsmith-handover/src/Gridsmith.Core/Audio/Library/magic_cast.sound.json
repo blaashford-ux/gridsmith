@@ -1,0 +1,88 @@
+{
+ "format": "sound/1",
+ "id": "magic_cast",
+ "name": "Magic cast",
+ "seed": 41,
+ "category": "sfx",
+ "output": {
+  "kind": "sfx",
+  "duration": 2.0
+ },
+ "steps": [
+  {
+   "op": "osc",
+   "wave": "sine",
+   "freq": {
+    "from": 400,
+    "to": 1800,
+    "curve": "exp"
+   },
+   "vibrato": {
+    "rate": 9,
+    "depth": 0.4
+   },
+   "dur": 0.9,
+   "env": {
+    "attack": 0.15,
+    "decay": 0.7,
+    "sustain": 0.2,
+    "release": 0.2
+   },
+   "gain": 0.45
+  },
+  {
+   "op": "fm",
+   "freq": 1760,
+   "ratio": 3.5,
+   "index": {
+    "from": 4,
+    "to": 0.3
+   },
+   "dur": 0.9,
+   "at": 0.55,
+   "env": {
+    "attack": 0.005,
+    "decay": 0.85,
+    "sustain": 0
+   },
+   "gain": 0.4
+  },
+  {
+   "op": "noise",
+   "color": "white",
+   "dur": 0.8,
+   "env": {
+    "attack": 0.2,
+    "decay": 0.5,
+    "sustain": 0,
+    "release": 0.1
+   },
+   "filter": {
+    "type": "highpass",
+    "freq": 5000,
+    "q": 0.7
+   },
+   "gain": 0.12
+  },
+  {
+   "op": "delay",
+   "time": 0.19,
+   "feedback": 0.35,
+   "mix": 0.3,
+   "tone": 4000
+  },
+  {
+   "op": "reverb",
+   "room": 0.6,
+   "mix": 0.3
+  },
+  {
+   "op": "normalize",
+   "peak": -6
+  },
+  {
+   "op": "fade",
+   "out": 0.2
+  }
+ ]
+}

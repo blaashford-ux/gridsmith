@@ -1,0 +1,46 @@
+{
+ "format": "sound/1",
+ "id": "drip",
+ "name": "Water drip",
+ "seed": 27,
+ "category": "sfx",
+ "output": {
+  "kind": "sfx",
+  "duration": 0.6
+ },
+ "steps": [
+  {
+   "op": "osc",
+   "wave": "sine",
+   "freq": {
+    "from": 700,
+    "to": 1500,
+    "curve": "exp"
+   },
+   "dur": 0.06,
+   "env": {
+    "attack": 0.002,
+    "decay": 0.05,
+    "sustain": 0
+   },
+   "gain": 0.8
+  },
+  {
+   "op": "modal",
+   "modes": [
+    [
+     1,
+     1,
+     0.05
+    ],
+    [
+     2.4,
+     0.4,
+     0.03
+    ]
+   ],
+   "freq": 1900,
+   "gain": 0.15
+  }
+ ]
+}

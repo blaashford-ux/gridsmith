@@ -82,6 +82,14 @@ Read: proposal-world-links.md. Schemas: map (marker properties `oneWay`, `entry`
 
 **Watch:** this adds no game logic. Gridsmith stores and validates links; it never decides what happens when the player uses one.
 
+## 12. Procedural audio
+Read: proposal-audio.md, sounds.md. Schema: sound (new); project `sound` style; pack `sound` entries. Builds on phase 4 (packs), phase 5 (recipes, seeds) and phase 11 (the same checks-and-measures habit).
+- Sound asset (declarative `sound/1` recipes on audio buses, seeded, deterministic), sources, filters, effects, scatter and call, loops that wrap, a starter library of 31 sounds, project sound style (profiles), measures, checks, waveform and spectrogram pictures, tools `list_sound_ops`, `list_sound_recipes`, `save_sound`, `render_sound`, `set_sound_parameters`, `set_sound_style`, `set_sound_loop`, `preview_sound`, `analyze_sound`, `check_sound`, `compare_sounds`, `play_sound`, WAV and OGG export in the pack, `audio.ts` (`playSound`, `loopSound`, `stopSound`), Sound window with Play.
+
+**Done when:** from a clean project Claude can be asked for a looping birdsong and a mining-rock sound, returns measured results and pictures, the user approves them by ear, and both play (the rock with random takes and pitch, the birdsong as a seamless loop) in the Phaser test page.
+
+**Watch:** Claude cannot hear. Measures and spectrograms catch clipping, silence, seams and level; whether a sound is good is the user's call. This adds no game logic: Gridsmith stores, renders and checks sounds, the game decides when to play them.
+
 ## 13. UI kit (menu graphics and fonts)
 Read: plan-phase-13.md, proposal-ui-kit.md. Schemas: ui, font (new). Builds on phase 4 (slices, packs), phase 5 (recipes, theme ramps) and phase 11 (derived manifest pattern). Phase 12 (audio) is separate and independent.
 - Font asset (bitmap, BMFont XML export, glyph metrics, starter fonts, glyph sheet and BMFont import, TTF import only), UI kit asset (roles for panels, buttons with states, bars, controls, cursors, icons, dialogue box, text styles, theme-token colours), nine-slice renderer, UI recipes, `check_ui` and `check_font`, previews including `preview_ui_screen`, `ui.json`, `ui.ts` loader helpers, UI kit and Font windows.
@@ -96,3 +104,4 @@ Phases 1 to 10 have engine, MCP tools and tests. What is not built, and why it m
 - **Pickers:** every drop-down was replaced by a modal picker with search and preview (the operating system's own file and folder dialogs are still used for files on disk).
 - **Phase 10:** the portable zip builds and starts without .NET on PATH (tools/package.ps1); the installer script (installer/gridsmith.iss) is written but needs Inno Setup and has not been run, and no clean Windows machine has been tried. The app is 0BSD (LICENSE); the installer has no licence page because that licence asks nothing of the user.
 - **Art:** the base bodies, starter pieces, motions and busts are drafts to be judged by eye; flowing pieces, pose-sheet import beyond the existing multi-box conversion, hide-mask sheets in the layered export, and the command palette are not done.
+- **Phase 12 (audio):** engine, tools, tests, export and loader are built, and the Sound window plays through `System.Media.SoundPlayer`. Not done: the tuning-by-ear pass with the user (every starter sound renders clean by the measures, but none has been judged by ear), the sound-kit override file (`sounds/kit.json`; the materials are built in), stereo, tracker-style music, the Claude connector (.mcpb) rebuilt with the new tools, and screenshots in the help topic. OGG is encoded by OggVorbisEncoder (MIT) with 1024 silent samples added, because that library reports the final length 1024 samples short.

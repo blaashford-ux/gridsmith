@@ -1,0 +1,49 @@
+{
+ "format": "sound/1",
+ "id": "coin_pickup",
+ "name": "Coin pickup",
+ "seed": 38,
+ "category": "ui",
+ "output": {
+  "kind": "sfx",
+  "duration": 0.6
+ },
+ "steps": [
+  {
+   "op": "osc",
+   "wave": "square",
+   "freq": 988,
+   "dur": 0.07,
+   "env": {
+    "attack": 0.001,
+    "decay": 0.06,
+    "sustain": 0.5,
+    "release": 0.01
+   },
+   "gain": 0.5
+  },
+  {
+   "op": "osc",
+   "wave": "square",
+   "freq": 1319,
+   "dur": 0.3,
+   "at": 0.07,
+   "env": {
+    "attack": 0.001,
+    "decay": 0.28,
+    "sustain": 0,
+    "release": 0.02
+   },
+   "gain": 0.5
+  },
+  {
+   "op": "lowpass",
+   "freq": 7000,
+   "q": 0.7
+  },
+  {
+   "op": "normalize",
+   "peak": -6
+  }
+ ]
+}

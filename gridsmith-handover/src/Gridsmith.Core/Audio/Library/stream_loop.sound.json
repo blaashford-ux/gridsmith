@@ -1,0 +1,80 @@
+{
+ "format": "sound/1",
+ "id": "stream_loop",
+ "name": "Stream loop",
+ "seed": 24,
+ "category": "ambience",
+ "params": {
+  "bubbles": {
+   "type": "int",
+   "default": 70,
+   "min": 10,
+   "max": 200,
+   "label": "Bubbles per loop"
+  },
+  "level": {
+   "type": "number",
+   "default": -14,
+   "min": -30,
+   "max": -6,
+   "label": "Loudest peak (dB)"
+  }
+ },
+ "output": {
+  "kind": "ambience",
+  "duration": 8
+ },
+ "loop": {
+  "mode": "wrap"
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "pink",
+   "dur": 8,
+   "into": "bed",
+   "env": {
+    "attack": 0,
+    "release": 0
+   }
+  },
+  {
+   "op": "bandpass",
+   "on": "bed",
+   "freq": 2200,
+   "q": 0.4
+  },
+  {
+   "op": "mix",
+   "from": "bed",
+   "into": "main",
+   "db": -4
+  },
+  {
+   "op": "scatter",
+   "sound": "water_bubble",
+   "count": "$bubbles",
+   "from": 0,
+   "to": 8,
+   "pitch": [
+    -4,
+    5
+   ],
+   "levels": [
+    -16,
+    -6
+   ],
+   "density": "random"
+  },
+  {
+   "op": "reverb",
+   "room": 0.25,
+   "damp": 0.5,
+   "mix": 0.15
+  },
+  {
+   "op": "normalize",
+   "peak": "$level"
+  }
+ ]
+}

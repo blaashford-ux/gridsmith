@@ -1,0 +1,61 @@
+{
+ "format": "sound/1",
+ "id": "hit_impact",
+ "name": "Hit impact",
+ "seed": 40,
+ "category": "sfx",
+ "pitchJitter": 1,
+ "output": {
+  "kind": "sfx_variants",
+  "count": 3,
+  "duration": 0.6
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "white",
+   "dur": 0.06,
+   "env": {
+    "attack": 0,
+    "decay": 0.05,
+    "release": 0.005
+   },
+   "filter": {
+    "type": "lowpass",
+    "freq": 2400,
+    "q": 0.7
+   },
+   "gain": 0.8
+  },
+  {
+   "op": "osc",
+   "wave": "sine",
+   "freq": {
+    "from": {
+     "rand": [
+      150,
+      190
+     ]
+    },
+    "to": 48,
+    "curve": "exp"
+   },
+   "dur": 0.16,
+   "env": {
+    "attack": 0.001,
+    "decay": 0.14,
+    "sustain": 0
+   },
+   "gain": 0.9
+  },
+  {
+   "op": "distort",
+   "drive": 3,
+   "mix": 0.35
+  },
+  {
+   "op": "normalize",
+   "peak": -4
+  }
+ ]
+}

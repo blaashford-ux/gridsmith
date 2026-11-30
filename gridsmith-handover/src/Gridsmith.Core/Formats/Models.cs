@@ -17,6 +17,8 @@ public sealed class ProjectFile
     /// <summary>Path of the theme file relative to project.json. New projects use "theme.json".</summary>
     public string Theme { get; set; } = "theme.json";
     public StyleInfo? Style { get; set; }
+    /// <summary>The sound style (profile, brightness, grit, room). Read by every sound.</summary>
+    public Gridsmith.Core.Audio.SoundStyle? Sound { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string? GameFolder { get; set; }
     public bool? AutoPublish { get; set; }

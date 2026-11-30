@@ -4,6 +4,7 @@
 // no relighting. Facings are baked into the sheets.
 import Phaser from 'phaser';
 import { queueWorld } from './world';
+import { queueSounds } from './audio';
 import type { Palettes } from './characters';
 
 export interface PackFile { path: string; hash: string }
@@ -34,6 +35,8 @@ export type { LoadedMap, LoadedBackground, MapMarker, MapRect } from './world';
 export { composeCharacter, characterSprite, randomCharacter, Pcg32 } from './characters';
 export type { CharacterSpec, ComposedCharacter, Palettes } from './characters';
 export { portraitFor, setExpression } from './portraits';
+export { playSound, loopSound, stopSound, soundInfo } from './audio';
+export type { PlayOptions, SoundInfo, SoundVariant } from './audio';
 export type { Portrait } from './portraits';
 
 export interface LoadedPack { pack: Pack; baseUrl: string; byId: Map<string, PackAsset>; palettes: Palettes }
@@ -84,6 +87,7 @@ export async function loadPack(scene: Phaser.Scene, baseUrl: string): Promise<Lo
     }
   }
   queueWorld(scene, baseUrl, pack);
+  queueSounds(scene, baseUrl, pack);
   await new Promise<void>((resolve, reject) => {
     if (scene.load.list.size === 0 && scene.load.inflight.size === 0) return resolve();
     scene.load.once('complete', () => resolve());

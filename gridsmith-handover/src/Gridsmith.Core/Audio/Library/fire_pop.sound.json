@@ -1,0 +1,39 @@
+{
+ "format": "sound/1",
+ "id": "fire_pop",
+ "name": "Fire pop",
+ "seed": 25,
+ "category": "sfx",
+ "output": {
+  "kind": "sfx",
+  "duration": 0.15
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "white",
+   "dur": {
+    "rand": [
+     0.008,
+     0.03
+    ]
+   },
+   "env": {
+    "attack": 0,
+    "decay": 0.02,
+    "release": 0.002
+   },
+   "filter": {
+    "type": "bandpass",
+    "freq": {
+     "rand": [
+      1200,
+      4500
+     ]
+    },
+    "q": 1.5
+   },
+   "gain": 0.9
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "format": "sound/1",
+ "id": "ui_error",
+ "name": "UI error",
+ "seed": 44,
+ "category": "ui",
+ "output": {
+  "kind": "sfx",
+  "duration": 0.6
+ },
+ "steps": [
+  {
+   "op": "osc",
+   "wave": "square",
+   "freq": 220,
+   "dur": 0.12,
+   "env": {
+    "attack": 0.002,
+    "decay": 0.1,
+    "sustain": 0.5,
+    "release": 0.01
+   },
+   "gain": 0.4
+  },
+  {
+   "op": "osc",
+   "wave": "square",
+   "freq": 164.8,
+   "dur": 0.22,
+   "at": 0.13,
+   "env": {
+    "attack": 0.002,
+    "decay": 0.2,
+    "sustain": 0.3,
+    "release": 0.03
+   },
+   "gain": 0.4
+  },
+  {
+   "op": "bitcrush",
+   "bits": 8,
+   "rateDiv": 2
+  },
+  {
+   "op": "lowpass",
+   "freq": 4500,
+   "q": 0.7
+  },
+  {
+   "op": "normalize",
+   "peak": -8
+  }
+ ]
+}

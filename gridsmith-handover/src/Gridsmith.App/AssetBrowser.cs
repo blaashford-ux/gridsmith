@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Gridsmith.Core.Characters;
 using Gridsmith.Core.Commands;
 using Gridsmith.Core.Projects;
+using Gridsmith.Core.Audio;
 using Gridsmith.Core.Recipes;
 using Gridsmith.Core.Tiles;
 using Gridsmith.Core.Util;
@@ -120,6 +121,7 @@ public sealed class AssetBrowser : UserControl
                 case AssetKind.Map: foreach (var m in p.Maps.Values) entries.Add((new(kind, m.Id), $"{m.Size[0]}x{m.Size[1]}")); break;
                 case AssetKind.Background: foreach (var b in p.Backgrounds.Values) entries.Add((new(kind, b.Id), $"{b.Size[0]}x{b.Size[1]}")); break;
                 case AssetKind.Recipe: foreach (var r in p.Recipes.Values) entries.Add((new(kind, r.Id), r.Output.Kind)); break;
+                case AssetKind.Sound: foreach (var sd in p.Sounds.Values) entries.Add((new(kind, sd.Id), $"{sd.Output.Kind} · {sd.Category}")); break;
                 case AssetKind.Source: foreach (var k in p.Assets.Keys.Where(k => k.StartsWith("sources/"))) entries.Add((new(kind, k), null)); break;
                 case AssetKind.Rig: foreach (var r in p.Rigs.Values) entries.Add((new(kind, r.Id), $"{r.BodyType} · {r.Parts.Count} parts")); break;
                 case AssetKind.Body: foreach (var b in p.Bodies.Keys) entries.Add((new(kind, b), "yours")); break;
@@ -134,6 +136,7 @@ public sealed class AssetBrowser : UserControl
             }
             entries = entries.Where(e => Match(e.R.Id)).OrderBy(e => e.R.Id, StringComparer.Ordinal).ToList();
             var builtIn = kind == AssetKind.Recipe ? RecipeLibrary.Ids().Where(Match).OrderBy(x => x, StringComparer.Ordinal).ToList()
+                : kind == AssetKind.Sound ? SoundLibrary.Ids().Where(Match).OrderBy(x => x, StringComparer.Ordinal).ToList()
                 : kind == AssetKind.Body ? BodyLibrary.BuiltInIds.Where(Match).OrderBy(x => x, StringComparer.Ordinal).ToList() : [];
             string folderName = AssetModel.Plural(kind);
             var folder = Folder($"{folderName}  ({entries.Count + builtIn.Count})", folderName);
@@ -186,7 +189,7 @@ public sealed class AssetBrowser : UserControl
         foreach (var r in _items.Keys.ToList())
         {
             if (only != null && !only(r.Kind)) continue;
-            if (r.Kind == AssetKind.Recipe && !_s.Project.Recipes.ContainsKey(r.Id)) { if (builtIn) continue; builtIn = true; } // one built-in recipe is enough
+            if (r.Kind == AssetKind.Recipe && !_s.Project.Recipes.ContainsKey(r.Id) || r.Kind == AssetKind.Sound && !_s.Project.Sounds.ContainsKey(r.Id)) { if (builtIn) continue; builtIn = true; } // one built-in recipe or sound is enough
             Select(r); Opened?.Invoke(r); n++;
         }
         return n;
@@ -237,6 +240,12 @@ public sealed class AssetBrowser : UserControl
             case AssetKind.Recipe:
             {
                 var rf = p.FindRecipe(r.Id)!; lines.Add($"{rf.Output.Kind}, {rf.Size[0]}x{rf.Size[1]}, seed {rf.Seed}" + (p.Recipes.ContainsKey(r.Id) ? "" : " · built-in, read-only")); break;
+            }
+            case AssetKind.Sound:
+            {
+                var sf = p.FindSound(r.Id)!; var kit = p.SoundStyle;
+                lines.Add($"{sf.Output.Kind}{(sf.Output.Duration is { } du ? $", {du:0.#} s" : "")}, category {sf.Category}, seed {sf.Seed}" + (p.Sounds.ContainsKey(r.Id) ? "" : " · built-in, read-only"));
+                lines.Add($"Rendered at {kit.Rate} Hz ({kit.Profile} profile). Press Play in the editor to listen."); break;
             }
             case AssetKind.Source:
             {
@@ -301,7 +310,7 @@ public sealed class AssetBrowser : UserControl
         AssetKind.Rig => false, _ => CanDelete(r),
     };
 
-    private bool CanDelete(AssetRef r) => r.Kind != AssetKind.Source && r.Kind != AssetKind.Face && !(r.Kind == AssetKind.Recipe && !_s.Project.Recipes.ContainsKey(r.Id)) && !(r.Kind == AssetKind.Body && !_s.Project.Bodies.ContainsKey(r.Id));
+    private bool CanDelete(AssetRef r) => r.Kind != AssetKind.Source && r.Kind != AssetKind.Face && !(r.Kind == AssetKind.Recipe && !_s.Project.Recipes.ContainsKey(r.Id)) && !(r.Kind == AssetKind.Sound && !_s.Project.Sounds.ContainsKey(r.Id)) && !(r.Kind == AssetKind.Body && !_s.Project.Bodies.ContainsKey(r.Id));
 
     private void AddToTileset()
     {
@@ -344,7 +353,7 @@ public sealed class AssetBrowser : UserControl
             var cmds = refs.Select(r => (Command)(r.Kind switch
             {
                 AssetKind.Tileset => new DeleteTilesetCommand(r.Id), AssetKind.Map => new Core.Maps.DeleteMapCommand(r.Id),
-                AssetKind.Background => new DeleteBackgroundCommand(r.Id), AssetKind.Recipe => new DeleteRecipeCommand(r.Id),
+                AssetKind.Background => new DeleteBackgroundCommand(r.Id), AssetKind.Recipe => new DeleteRecipeCommand(r.Id), AssetKind.Sound => new DeleteSoundCommand(r.Id),
                 AssetKind.Rig => new DeleteRigCommand(r.Id), AssetKind.Body => new DeleteBodyCommand(r.Id), AssetKind.Piece => new DeletePieceCommand(r.Id),
                 AssetKind.Character => new DeleteCharacterCommand(r.Id),
                 AssetKind.Animation => DeleteAnimations(r.Id),
@@ -378,7 +387,7 @@ public sealed class AssetBrowser : UserControl
             if (AssetModel.IsStudio(r.Kind)) _s.Execute(new RenameCharacterAssetCommand(r.Kind switch { AssetKind.Body => CharacterAssetKind.Body, AssetKind.Piece => CharacterAssetKind.Piece, _ => CharacterAssetKind.Character }, r.Id, name));
             else
             {
-                var rk = r.Kind switch { AssetKind.Tileset => RenameKind.Tileset, AssetKind.Map => RenameKind.Map, AssetKind.Background => RenameKind.Background, AssetKind.Recipe => RenameKind.Recipe, _ => RenameKind.Document };
+                var rk = r.Kind switch { AssetKind.Tileset => RenameKind.Tileset, AssetKind.Map => RenameKind.Map, AssetKind.Background => RenameKind.Background, AssetKind.Recipe => RenameKind.Recipe, AssetKind.Sound => RenameKind.Sound, _ => RenameKind.Document };
                 _s.Execute(new RenameCommand(rk, r.Id, name));
             }
             _msg.Text = $"Renamed to '{name}'.";

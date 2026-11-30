@@ -38,6 +38,20 @@ public class McpStdioTests
     }
 
     [Fact]
+    public async Task ClaudeAsksForALoopingBirdsongOverStdio()
+    {
+        var w = new ToolWorld(); await using var c = await Connect(w.Root);
+        await Call(c, "create_project", $"{{\"name\":\"Birds\",\"path\":\"{w.P("game")}\",\"themeId\":\"endesga32\"}}");
+        var list = await Call(c, "list_sound_recipes", "{\"query\":\"bird\"}"); Assert.Contains("birdsong", Text(list)["sounds"]!.ToJsonString());
+        var saved = await Call(c, "save_sound", "{\"from\":\"birdsong\",\"id\":\"forest_birds\",\"params\":{\"calls\":14},\"seed\":3}");
+        Assert.True(saved.IsError != true, string.Join(" ", saved.Content.OfType<TextContentBlock>().Select(t => t.Text)));
+        Assert.Contains(saved.Content, b => b is ImageContentBlock); Assert.Empty(Text(saved)["report"]!["problems"]!.AsArray());
+        var bad = await Call(c, "render_sound", "{\"id\":\"birdsong\",\"params\":{\"calls\":999}}");
+        Assert.True(bad.IsError == true); Assert.Contains("calls", bad.Content.OfType<TextContentBlock>().First().Text);
+        var play = await Call(c, "play_sound", "{\"id\":\"forest_birds\",\"loop\":true}"); Assert.True(play.IsError != true);
+    }
+
+    [Fact]
     public async Task ClaudeCreatesAProjectConvertsAPhotoToA16x32SpriteEditsItAndChecksItsPreview()
     {
         var w = new ToolWorld(); // only used for the photo and folder

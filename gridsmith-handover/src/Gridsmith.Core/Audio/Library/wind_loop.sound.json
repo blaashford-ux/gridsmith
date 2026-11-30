@@ -1,0 +1,94 @@
+{
+ "format": "sound/1",
+ "id": "wind_loop",
+ "name": "Wind loop",
+ "seed": 21,
+ "category": "ambience",
+ "params": {
+  "tone": {
+   "type": "number",
+   "default": 500,
+   "min": 150,
+   "max": 1500,
+   "label": "Tone (Hz)"
+  },
+  "level": {
+   "type": "number",
+   "default": -14,
+   "min": -30,
+   "max": -6,
+   "label": "Loudest peak (dB)"
+  }
+ },
+ "output": {
+  "kind": "ambience",
+  "duration": 10
+ },
+ "loop": {
+  "mode": "wrap"
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "brown",
+   "dur": 10,
+   "env": {
+    "attack": 0,
+    "release": 0
+   },
+   "gain": 0.8
+  },
+  {
+   "op": "bandpass",
+   "freq": [
+    [
+     0,
+     "$tone"
+    ],
+    [
+     5,
+     1800
+    ],
+    [
+     10,
+     "$tone"
+    ]
+   ],
+   "q": 0.8
+  },
+  {
+   "op": "highpass",
+   "freq": 90,
+   "q": 0.7
+  },
+  {
+   "op": "swell",
+   "level": [
+    [
+     0,
+     0.45
+    ],
+    [
+     2.5,
+     1
+    ],
+    [
+     5,
+     0.55
+    ],
+    [
+     7.5,
+     0.95
+    ],
+    [
+     10,
+     0.45
+    ]
+   ]
+  },
+  {
+   "op": "normalize",
+   "peak": "$level"
+  }
+ ]
+}

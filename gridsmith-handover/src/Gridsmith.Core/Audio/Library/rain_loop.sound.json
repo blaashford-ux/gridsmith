@@ -1,0 +1,86 @@
+{
+ "format": "sound/1",
+ "id": "rain_loop",
+ "name": "Rain loop",
+ "seed": 22,
+ "category": "ambience",
+ "params": {
+  "body": {
+   "type": "number",
+   "default": -8,
+   "min": -30,
+   "max": 0,
+   "label": "Low body level (dB)"
+  },
+  "level": {
+   "type": "number",
+   "default": -15,
+   "min": -30,
+   "max": -6,
+   "label": "Loudest peak (dB)"
+  }
+ },
+ "output": {
+  "kind": "ambience",
+  "duration": 8
+ },
+ "loop": {
+  "mode": "wrap"
+ },
+ "steps": [
+  {
+   "op": "noise",
+   "color": "white",
+   "dur": 8,
+   "into": "hiss",
+   "env": {
+    "attack": 0,
+    "release": 0
+   }
+  },
+  {
+   "op": "highpass",
+   "on": "hiss",
+   "freq": 1800,
+   "q": 0.7
+  },
+  {
+   "op": "lowpass",
+   "on": "hiss",
+   "freq": 9000,
+   "q": 0.7
+  },
+  {
+   "op": "noise",
+   "color": "pink",
+   "dur": 8,
+   "into": "body",
+   "env": {
+    "attack": 0,
+    "release": 0
+   }
+  },
+  {
+   "op": "bandpass",
+   "on": "body",
+   "freq": 700,
+   "q": 0.5
+  },
+  {
+   "op": "mix",
+   "from": "hiss",
+   "into": "main",
+   "db": -2
+  },
+  {
+   "op": "mix",
+   "from": "body",
+   "into": "main",
+   "db": "$body"
+  },
+  {
+   "op": "normalize",
+   "peak": "$level"
+  }
+ ]
+}

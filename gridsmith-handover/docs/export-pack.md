@@ -35,3 +35,9 @@ ids.ts: typed asset ids and tag names. autotile.ts (phase 6): the corner and 47-
 
 ## README.md in the pack
 Generated: lists asset ids, tags, anchors, config needed and how to call the loader, written for Claude Code working on the game.
+
+## Sounds
+- `audio/<id>.wav` and `audio/<id>.ogg` per take (`<id>_1`, `<id>_2` when there are several). WAV is mono 16-bit at the project's sound rate; OGG is Vorbis, quality 0.5, from the same samples.
+- `pack.json` asset `type: "sound"` with `sound {variants[{wav,ogg}], loop {mode,startMs,endMs}?, category, volume?, pitchJitter?, durationMs, sampleRate}`.
+- `audio.ts`: `playSound(scene, loaded, id, options?)` (random take, pitch jitter), `loopSound`, `stopSound`, `soundInfo`; `loadPack` queues the files with `?v=<hash>`. Loops load the WAV first (exact length, no gap), one-shots the OGG first.
+- Browsers start audio only after a click or key press; the README says so.

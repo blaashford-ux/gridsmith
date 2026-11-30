@@ -154,7 +154,27 @@ Piece art is painted with draw, using `documentId: "piece:<id>:<facing>"`, layer
 | check_map | mapId → unreachable areas, broken exits, overlaps, missing tiles |
 | create_background | id, layers[] (image, document or recipe), scroll |
 | set_battle_positions | backgroundId, groundY, party[], enemies[] |
-| delete_asset | kind (document, map, tileset, recipe, background, terrain), id, tilesetId? (terrain only). Refused while something uses it; one undo step |
+| delete_asset | kind (document, map, tileset, recipe, background, terrain, sound), id, tilesetId? (terrain only). Refused while something uses it; one undo step |
+
+## Sounds (phase 12)
+Claude cannot listen. Every tool returns what it can read: measures, problems, a waveform and a spectrogram. The user judges by ear; `play_sound` plays in the open app. Read docs/sounds.md or the resource gridsmith://sound-format.
+
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| list_sound_ops | group? | ops with arguments and an example step, materials, notes |
+| list_sound_recipes | query? | starter and project sounds with kind, length, parameters (name, type, default, range) |
+| save_sound | from (copy a starter or project sound) or recipe (sound/1), id?, seed?, params?, category?, overwrite? | report (measures, problems), image. Params and seed are baked in as the new defaults |
+| render_sound | id or recipe, seed?, params?, count?, view? | per variant: measures, problems, image. Saves nothing |
+| set_sound_parameters | id, params?, seed?, category?, volume?, pitchJitter?, gainDb?, trimStartMs?, trimEndMs? | report, image. Hand adjustments survive regeneration |
+| set_sound_style | profile? (free, snes, megadrive), brightness?, grit?, room?, previewId? | style, sample rate, preview report |
+| set_sound_loop | id, mode (none, wrap, crossfade), crossfadeMs? | report with the loop seam measure |
+| preview_sound | id or recipe, variant?, view? (both, waveform, spectrogram), from?, to? | image, zoomed to a time range |
+| analyze_sound | id or recipe, variant? | length, peak and RMS dB, crest, clipping, DC, centroid over time, onsets, band shares, tail, loop seam, problems |
+| check_sound | ids? | problems with id, variant, check name and detail |
+| compare_sounds | a, b (ids or {id, variant}) | both measures, differences, both spectrograms |
+| play_sound | id, variant?, loop?, stop? | plays in the open app; headless it says nothing played |
+
+Sounds are published with `publish` (WAV and OGG per variant, plus a `sound` entry in pack.json) and removed with `delete_asset` kind sound.
 
 ## Output and history (phase 4)
 | Tool | Arguments |

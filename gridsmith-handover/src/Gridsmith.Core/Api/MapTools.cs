@@ -265,13 +265,14 @@ public sealed partial class ToolHost
     /// <summary>Deletes one asset through the same commands the app's Delete button uses. Refused while something still uses it; one undo step.</summary>
     private ToolResponse DeleteAsset(Args a)
     {
-        var s = Need(); string kind = a.OneOf("kind", "document", "map", "tileset", "recipe", "background", "terrain"), id = a.Str("id");
+        var s = Need(); string kind = a.OneOf("kind", "document", "map", "tileset", "recipe", "background", "terrain", "sound"), id = a.Str("id");
         Command cmd = kind switch
         {
             "document" => new DeleteDocumentCommand(id),
             "map" => new DeleteMapCommand(id),
             "tileset" => new DeleteTilesetCommand(id),
             "recipe" => new DeleteRecipeCommand(id),
+            "sound" => new Gridsmith.Core.Audio.DeleteSoundCommand(id),
             "background" => new DeleteBackgroundCommand(id),
             _ => new RemoveTerrainCommand(a.Str("tilesetId"), id),
         };

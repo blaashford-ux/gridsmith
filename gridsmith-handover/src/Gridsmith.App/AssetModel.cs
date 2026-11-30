@@ -2,7 +2,7 @@ using Gridsmith.Core.Projects;
 namespace Gridsmith.App;
 
 /// <summary>Everything the project holds is an asset of one of these kinds. Each kind has a folder (the same name on disk), an editor, and a New entry.</summary>
-public enum AssetKind { Sprite, Tile, Portrait, Canvas, Object, Rig, Body, Piece, Character, Animation, Face, Tileset, Map, Background, Recipe, Source }
+public enum AssetKind { Sprite, Tile, Portrait, Canvas, Object, Rig, Body, Piece, Character, Animation, Face, Tileset, Map, Background, Recipe, Sound, Source }
 
 public sealed record AssetRef(AssetKind Kind, string Id)
 {
@@ -11,13 +11,13 @@ public sealed record AssetRef(AssetKind Kind, string Id)
 
 public static class AssetModel
 {
-    public static readonly AssetKind[] Order = [AssetKind.Sprite, AssetKind.Tile, AssetKind.Portrait, AssetKind.Canvas, AssetKind.Object, AssetKind.Rig, AssetKind.Body, AssetKind.Piece, AssetKind.Character, AssetKind.Animation, AssetKind.Face, AssetKind.Tileset, AssetKind.Map, AssetKind.Background, AssetKind.Recipe, AssetKind.Source];
+    public static readonly AssetKind[] Order = [AssetKind.Sprite, AssetKind.Tile, AssetKind.Portrait, AssetKind.Canvas, AssetKind.Object, AssetKind.Rig, AssetKind.Body, AssetKind.Piece, AssetKind.Character, AssetKind.Animation, AssetKind.Face, AssetKind.Tileset, AssetKind.Map, AssetKind.Background, AssetKind.Recipe, AssetKind.Sound, AssetKind.Source];
 
     /// <summary>The folder name in the project (and in the browser tree).</summary>
     public static string Folder(AssetKind k) => k switch
     {
         AssetKind.Sprite => "sprites", AssetKind.Tile => "tiles", AssetKind.Portrait => "portraits", AssetKind.Canvas => "canvases", AssetKind.Object => "objects",
-        AssetKind.Tileset => "tilesets", AssetKind.Map => "maps", AssetKind.Background => "backgrounds", AssetKind.Recipe => "recipes",
+        AssetKind.Tileset => "tilesets", AssetKind.Map => "maps", AssetKind.Background => "backgrounds", AssetKind.Recipe => "recipes", AssetKind.Sound => "sounds",
         AssetKind.Rig => "rigs", AssetKind.Body => "bodies", AssetKind.Piece => "pieces", AssetKind.Character => "characters", AssetKind.Animation => "animations", AssetKind.Face => "faces", _ => "sources",
     };
     public static string Label(AssetKind k) => k switch { AssetKind.Face => "Character portrait", _ => k.ToString() };
@@ -52,7 +52,7 @@ public static class AssetModel
     public static string NewId(Project p, AssetKind k)
     {
         string stem = Stem(k); int n = 1;
-        bool Taken(string id) => p.Documents.ContainsKey(id) || p.Tilesets.ContainsKey(id) || p.Maps.ContainsKey(id) || p.Backgrounds.ContainsKey(id) || p.Recipes.ContainsKey(id)
+        bool Taken(string id) => p.Documents.ContainsKey(id) || p.Tilesets.ContainsKey(id) || p.Maps.ContainsKey(id) || p.Backgrounds.ContainsKey(id) || p.Recipes.ContainsKey(id) || p.Sounds.ContainsKey(id)
             || p.Bodies.ContainsKey(id) || p.Pieces.ContainsKey(id) || p.Characters.ContainsKey(id) || p.Rigs.ContainsKey(id) || Core.Characters.BodyLibrary.BuiltInIds.Contains(id);
         while (Taken($"{stem}_{n}")) n++;
         return $"{stem}_{n}";
@@ -64,6 +64,7 @@ public static class AssetModel
         AssetKind.Map => p.Maps.ContainsKey(r.Id),
         AssetKind.Background => p.Backgrounds.ContainsKey(r.Id),
         AssetKind.Recipe => p.FindRecipe(r.Id) != null,
+        AssetKind.Sound => p.FindSound(r.Id) != null,
         AssetKind.Source => p.Assets.ContainsKey(r.Id),
         AssetKind.Rig => p.Rigs.ContainsKey(r.Id),
         AssetKind.Body => Core.Characters.BodyLibrary.Find(p, r.Id) != null,
@@ -79,6 +80,7 @@ public static class AssetModel
         AssetKind.Map => $"maps/{r.Id}.map.json",
         AssetKind.Background => $"backgrounds/{r.Id}.background.json",
         AssetKind.Recipe => p.Recipes.ContainsKey(r.Id) ? $"recipes/{r.Id}.recipe.json" : "(built in)",
+        AssetKind.Sound => p.Sounds.ContainsKey(r.Id) ? $"sounds/{r.Id}.sound.json" : "(built in)",
         AssetKind.Source => r.Id,
         AssetKind.Rig => $"rigs/{r.Id}.rig.json",
         AssetKind.Body => p.Bodies.ContainsKey(r.Id) ? $"bodies/{r.Id}.body.json" : "(built in)",
