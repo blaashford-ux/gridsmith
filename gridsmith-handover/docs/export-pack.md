@@ -36,6 +36,9 @@ ids.ts: typed asset ids and tag names. autotile.ts (phase 6): the corner and 47-
 ## README.md in the pack
 Generated: lists asset ids, tags, anchors, config needed and how to call the loader, written for Claude Code working on the game.
 
+## world.json
+Always written, even with one map. `{ format: "world/1", maps: [id], entries: [id], links: [{from, marker, kind, to, target, oneWay?, facing?}] }`, stable order. It is derived from the exit and door markers every publish and never hand-edited; a link whose target map or marker does not exist is not written (`check_world` reports it). pack.json names it as `world: {path, hash}`. The loader's `loadWorld(scene, loaded)` returns `{maps, entries, links, exitsOf(mapId), resolve(mapId, markerId)}`; `resolve` gives `{map, marker, facing}`. No transition code: what the player sees when a link is taken is the game's.
+
 ## Sounds
 - `audio/<id>.wav` and `audio/<id>.ogg` per take (`<id>_1`, `<id>_2` when there are several). WAV is mono 16-bit at the project's sound rate; OGG is Vorbis, quality 0.5, from the same samples.
 - `pack.json` asset `type: "sound"` with `sound {variants[{wav,ogg,durationMs}], loop {mode,startMs,endMs}?, category, volume?, pitchJitter?, durationMs (the longest variant), sampleRate}`.

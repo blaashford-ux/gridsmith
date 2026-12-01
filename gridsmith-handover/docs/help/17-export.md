@@ -1,27 +1,32 @@
 # Exporting and publishing
 
-There are three ways to get your art out of Gridsmith, from simplest to most complete.
+There are several ways to get your art out of Gridsmith, from simplest to most complete.
 
 | You want | Use |
 | --- | --- |
 | One picture as a PNG | **File > Export PNG** (Ctrl+E) in the app |
 | The sheets and data of a character or its portraits | **Export layers...** in the Character window, **Export portraits...** in the Portrait studio |
-| Everything your game needs, kept up to date | **Publish** a game asset pack, through Claude |
-| Another engine or a console format | **Export** through Claude: Godot, Unity, web, SNES, Mega Drive |
+| Everything your game needs, kept up to date | **File > Publish to the game...** (or ask Claude) |
+| Another engine or a console format | Ask Claude to **export**: Godot, Unity, web, SNES, Mega Drive |
 
 ## In the app
 - **File > Export PNG...** writes the current frame of the picture you are editing as a PNG, at its real size.
 - **Character > Export layers...** writes the layered sheets and data for the game to a folder you choose.
 - **Portrait studio > Export portraits...** writes the expression sheet and layer art to a folder.
+- **File > Publish to the game...** opens the Publish window (below).
 - Replacing files asks first.
 
-## Publishing a game asset pack (through Claude)
-The app does not have a Publish button yet: publishing, linking a game folder, and packs are done by asking Claude (they are MCP tools). Claude shows you what will change before it writes anything.
+## The Publish window (File > Publish to the game...)
+It does everything in one place, step by step:
+1. **The game folder.** **Choose the game folder...** links your game's repository folder. Choosing it also lets Claude publish there. Assets go to `<folder>/assets/gfx`, sounds to `audio/`.
+2. **What is new or changed.** Every asset (pictures, tilesets, maps, backgrounds, characters, sounds) is listed as **new**, **changed**, **missing** (a published file is gone), **current**, or published.
+3. **Publish.** **Check what would change** is a dry run: it lists the files that would be written and writes nothing. **Publish everything** or **Publish chosen assets...** writes them. Only changed files are rewritten, and Gridsmith only ever touches files listed in its own `pack.json`: your other game files are safe.
+4. **Move a whole set.** **Export pack (.zip)...** zips the published files and, if you tick the box, the editable project. **Import pack (.zip)...** shows what is new, changed or in conflict, and you choose per asset to **take** the pack's version or **keep** yours.
 
-1. **Link your game folder.** "Link my game folder at C:/games/forest." You approve the folder in the app (Claude > Approve a folder for Claude...). Assets go to `<folder>/assets/gfx`, sounds to `audio/`.
-2. **Check before you publish.** Ask Claude to run the checks for what you made (characters, animations, maps, sets, sounds, hardware profile). Publishing broken assets only moves the problem.
-3. **Publish.** "Publish everything" or "publish the hero". Claude first does a **dry run** that lists the files that would change. Only changed files are rewritten, and Gridsmith only ever touches files listed in its own `pack.json`: your other game files are safe.
-4. **Keep going.** Edit, publish again. `pack_status` shows which assets are new, changed, current or missing compared with what you published. Asset ids stay the same when art changes. Renaming or deleting a published asset warns you that game code may break.
+Asset ids stay the same when art changes. Renaming or deleting a published asset warns you that game code may break.
+
+## With Claude instead
+Claude can do all of the above through the same commands. Check before you publish: ask Claude to run the checks for what you made (characters, animations, maps, the world, sets, sounds, hardware profile), because publishing broken assets only moves the problem.
 
 ### What is in the pack
 ```text
@@ -33,6 +38,7 @@ assets/gfx/
   tiles/            one PNG + Tiled JSON per tileset
   objects/          trees, rocks, buildings: atlas PNG + JSON
   maps/             one Tiled JSON per map
+  world.json        the maps and the links between them (see Linking maps)
   backgrounds/      one transparent PNG per layer
   audio/            WAV and OGG per sound take
   palettes.json     swappable colour ramps for hair, skin and clothing
@@ -45,7 +51,7 @@ assets/gfx/
 - **Hashes** in the manifest stop the browser serving stale images.
 
 ### In Phaser 4
-Set `render: { pixelArt: true }`. The loader gives you `loadPack(scene, baseUrl)`, `composeCharacter(scene, spec)` (layers, hide masks and swatches drawn into one texture; compose once and cache), `randomCharacter(kind, seed)` and `portraitFor(spec, expression)` (same results as the app), `loadMap(scene, id)` (tilemap, objects, collision, markers) and the sound functions. The pack's `README.md` lists everything for your game.
+Set `render: { pixelArt: true }`. The loader gives you `loadPack(scene, baseUrl)`, `composeCharacter(scene, spec)` (layers, hide masks and swatches drawn into one texture; compose once and cache), `randomCharacter(kind, seed)` and `portraitFor(spec, expression)` (same results as the app), `loadMap(scene, id)` (tilemap, objects, collision, markers), `loadWorld(scene, loaded)` (the links between maps: `exitsOf`, `resolve`) and the sound functions. The pack's `README.md` lists everything for your game.
 
 ## Other formats (through Claude)
 `export` writes one picture or sheet: **png**, **gif**, **apng**, **sheet** (PNG plus Aseprite-style JSON, with columns, padding and extrude), and engine formats **web**, **godot** (give the `res://` folder), **unity**, and the hardware formats **snes** and **megadrive** (`.chr` or `.tiles.bin`, `.pal` and `.map`; run the profile check first). The Godot and Unity outputs are new: check them in your engine and tell us what is off.

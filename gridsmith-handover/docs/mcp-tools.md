@@ -153,8 +153,19 @@ Piece art is painted with draw, using `documentId: "piece:<id>:<facing>"`, layer
 | preview_map | mapId, rect?, layers?, frames(game/max)? |
 | check_map | mapId → unreachable areas, broken exits, overlaps, missing tiles |
 | create_background | id, layers[] (image, document or recipe), scroll |
+| edit_background | backgroundId, action (add_layer, remove_layer, move_layer, set_layer), layer, recipe or documentId or image, scroll?, index?, frames?, ms?, seed? |
 | set_battle_positions | backgroundId, groundY, party[], enemies[] |
 | delete_asset | kind (document, map, tileset, recipe, background, terrain, sound), id, tilesetId? (terrain only). Refused while something uses it; one undo step |
+
+## World links (phase 11)
+Exits and doors are markers with `to` and `marker` properties; these tools check and wire them across maps. `check_map` still checks one map.
+
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| get_world | none | maps (size, entry, problems, layout), links (from, marker, kind, to, target, oneWay, facing), problem count |
+| check_world | none | cross-map problems: broken_exit, no_target_marker, bad_target, one_way, seam_edge, seam_alignment, seam_terrain, blocked_landing, facing_blocked, bad_facing, orphan, each with map, marker and detail |
+| link_maps | fromMap, fromMarker, toMap, toMarker, twoWay? (default true), and for each end: Type?, At? or Area? (pixels) or Edge? (n, s, e, w) with Offset? and Length? (cells), Facing? | created, updated and replaced markers, and the problems left on the two maps. One undo step; an end with no place is put on the opposite edge, in line with the other |
+| set_world_layout | positions {mapId: [x, y]} or auto: true | where maps sit in the World window. Editor-only: never published |
 
 ## Sounds (phase 12)
 Claude cannot listen. Every tool returns what it can read: measures, problems, a waveform and a spectrogram. The user judges by ear; `play_sound` plays in the open app. Read docs/sounds.md or the resource gridsmith://sound-format.

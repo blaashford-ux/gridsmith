@@ -19,7 +19,19 @@ A map is a grid of terrain and tiles with objects on top and markers for the gam
 - **Undo** and **Redo** buttons, **Fit to window**. The mouse wheel zooms and the middle button drags the view.
 
 ## Markers
-Markers carry what the game needs: **spawn** (where the player starts), **townsfolk**, **door**, **exit**, **trigger** and **encounter**. A marker is a point or an area. Exits and doors say where they lead; encounters say which battle background to use. Today markers are set through Claude (see below) and shown when you walk into them in the Walk test. How exits join maps is on the page [Linking maps: the world](world).
+Markers carry what the game needs. Choose the **Markers** tool.
+- **Kinds:** **spawn** (where the player starts), **townsfolk**, **door**, **exit**, **trigger** and **encounter**. Pick the kind under **New marker is a**.
+- **Place:** click the map for a point; drag a box for an area (an exit along an edge, a trigger). Boxes snap to whole cells. Markers are drawn on the map with their names, in a colour for each kind.
+- **Select** a marker by clicking it on the map or in the list. **Drag** it to move it (by whole cells). The x, y, width and height boxes set an exact place in pixels.
+- **Name:** type a new name and press Enter. Everything that leads to the marker from other maps follows the new name.
+- **Kind:** change a marker to another kind.
+- **Exits and doors:** choose **Leads to map** and **Arrives at marker** (an exit, door or spawn on that map). **One way** says there is deliberately no way back. **Faces on arrival** is the way the player faces when they arrive at the marker.
+- **Encounters:** choose the **battle background** the fight uses ([Battle backgrounds](backgrounds)).
+- **The player can start in this map** marks an entry map.
+- **Delete this marker** removes it; links that led to it then report a broken exit.
+- **Link two maps...** joins this map to another with an exit or door at each end in one step. **Open the world map** shows every map and how they join. See [Linking maps: the world](world).
+
+Walking into a marker in the Walk test tells you what you are standing in.
 
 ## Layout tips
 - Give the player a readable route: a path with a branch, a clearing, a landmark. Not an even scatter.
@@ -30,10 +42,10 @@ Markers carry what the game needs: **spawn** (where the player starts), **townsf
 ## With Claude
 - "Create a 40x30 village map with a dirt road across the middle, a pond in the corner and a forest border."
 - "Add a cottage near the road and put a spawn in front of it."
-- "Add an exit on the east edge to the forest map."
+- "Add an exit on the east edge that leads to the forest map, and the way back." (see [Linking maps: the world](world))
 - "Check the map and fix the problems."
 
-Claude builds in big shapes first, previews after every batch, and checks at the end. Tools: `create_map`, `edit_tilemap` (terrain rectangles, paths and cells, painting, erasing, scatter), `place_object`, `set_markers` (replaces the whole marker list), `preview_map`, `check_map`, `generate_sample_map` (shows a set in use, including the approved reference forest scene). See the [tool reference](tool-reference).
+Claude builds in big shapes first, previews after every batch, and checks at the end. Tools: `create_map`, `edit_tilemap` (terrain rectangles, paths and cells, painting, erasing, scatter), `place_object`, `set_markers` (replaces the whole marker list), `link_maps`, `check_world`, `preview_map`, `check_map`, `generate_sample_map` (shows a set in use, including the approved reference forest scene). See the [tool reference](tool-reference).
 
 ## See also
 [Tilesets](tilesets), [Linking maps: the world](world), [Battle backgrounds](backgrounds), [Exporting and publishing](export) (a map publishes as one Tiled JSON file).

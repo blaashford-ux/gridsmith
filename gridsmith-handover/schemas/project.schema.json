@@ -201,6 +201,25 @@
   },
   "autoPublish": {
    "type": "boolean"
+  },
+  "world": {
+   "type": "object",
+   "description": "Where each map sits in the World window. Editor-only: never published.",
+   "required": [],
+   "properties": {
+    "layout": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     }
+    }
+   },
+   "additionalProperties": false
   }
  },
  "additionalProperties": false

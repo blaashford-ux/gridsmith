@@ -1,7 +1,7 @@
 # The Gridsmith window
 
 ## Layout
-- **Menu bar:** File, New, Edit, Image, View, Claude, Help.
+- **Menu bar:** File, New, Edit, Image, View, Claude, Help. File has **Publish to the game...** ([Exporting and publishing](export)); View has **World map** ([Linking maps](world)).
 - **Asset browser (left):** everything in the project, in folders by kind: Sprites, Tiles, Portraits, Canvases, Objects, Rigs, Bodies, Pieces, Characters, Animations, Character portraits, Tilesets, Maps, Backgrounds, Recipes, Sounds, and imported Sources. Ctrl+B shows or hides it.
 - **Editor (right):** the editor for the selected asset, with its name and a **? Help for this editor** button along the top.
 - **Status line (bottom):** what just happened, and errors in plain words.

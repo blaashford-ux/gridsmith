@@ -1,6 +1,6 @@
 # Proposal: Phase 11, World links
 
-Status: approved in principle, with the decisions under "Decisions" below. Added to phases.md as phase 11. Nothing is built yet.
+Status: built (phase 11). Cross-map checks, the World window, world.json and loadWorld, and the tools check_world, link_maps, get_world and set_world_layout all exist; the decisions below were followed.
 
 ## Problem
 The game joins maps at set points (the end of one road meets another). Gridsmith already lets a map carry `exit` markers with `{to, marker}` properties (design-spec.md, Maps) and `check_map` reports `broken_exit` when the target map or marker is missing (Maps/MapChecks.cs). What is missing is everything that needs two maps considered together, and a view of the whole network.

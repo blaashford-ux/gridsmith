@@ -57,8 +57,7 @@ public class HelpPagesTests
             foreach (Match m in Regex.Matches(t.Markdown, @"`([a-z]+(?:_[a-z]+)*)[ `{(]"))
             {
                 string w = m.Groups[1].Value;
-                // check_world, link_maps and get_world are planned (see the world page), so they may be named only there
-                if (verbs.Contains(w.Split('_')[0]) && w.Contains('_') && !tools.Contains(w) && !(t.Id == "world" && w is "check_world" or "link_maps" or "get_world")) bad.Add($"{t.Id}: {w}");
+                if (verbs.Contains(w.Split('_')[0]) && w.Contains('_') && !tools.Contains(w)) bad.Add($"{t.Id}: {w}");
             }
         Assert.True(bad.Count == 0, "tools named in the help that do not exist: " + string.Join(", ", bad.Distinct()));
         string reference = HelpTopics.Get("tool-reference").Markdown;

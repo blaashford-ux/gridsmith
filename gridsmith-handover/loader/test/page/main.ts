@@ -1,6 +1,6 @@
 // Test page: loads a published pack with the real loader. Modes: sheet (play a tag), map (build a map), background.
 import Phaser from 'phaser';
-import { loadPack, spriteFor, playTag, loadMap, loadBackground, randomCharacter, composeCharacter, characterSprite, portraitFor, setExpression, playSound, loopSound, stopSound, soundInfo } from '../../src/loader.ts';
+import { loadPack, spriteFor, playTag, loadMap, loadBackground, loadWorld, randomCharacter, composeCharacter, characterSprite, portraitFor, setExpression, playSound, loopSound, stopSound, soundInfo } from '../../src/loader.ts';
 import { computeScreen } from '../../src/screen.ts';
 
 const params = new URLSearchParams(location.search);
@@ -31,6 +31,9 @@ class Main extends Phaser.Scene {
           blockedCells: (() => { let n = 0; for (let y = 0; y < m.map.height; y++) for (let x = 0; x < m.map.width; x++) if (m.blockedAt(x, y)) n++; return n; })(),
           depths: Object.fromEntries(Object.entries(m.layers).map(([k, l]) => [k, l.depth])),
         };
+      } else if (mode === 'world') {
+        const w = loadWorld(this, loaded); const marker = params.get('marker') ?? '';
+        window.__gs.world = { maps: w.maps, entries: w.entries, links: w.links.length, exits: w.exitsOf(assetId).map((l) => l.marker), resolved: w.resolve(assetId, marker), none: w.resolve(assetId, '__nope__') };
       } else if (mode === 'background') {
         const b = loadBackground(this, loaded, assetId);
         window.__gs.background = { layers: b.layers.length, positions: b.positions, safe: b.safe };

@@ -27,11 +27,13 @@ export interface Pack {
   screen: { base: [number, number]; max: [number, number] };
   palettes: string;
   assets: PackAsset[];
+  /** world.json: the maps and the links between them. Read it with loadWorld. */
+  world?: PackFile;
   characters: { drawOrder: Record<string, string[]>; rules: Record<string, unknown> };
 }
 
-export { loadMap, loadBackground } from './world';
-export type { LoadedMap, LoadedBackground, MapMarker, MapRect } from './world';
+export { loadMap, loadBackground, loadWorld } from './world';
+export type { LoadedMap, LoadedBackground, MapMarker, MapRect, World, WorldLink, Arrival } from './world';
 export { composeCharacter, characterSprite, randomCharacter, Pcg32 } from './characters';
 export type { CharacterSpec, ComposedCharacter, Palettes } from './characters';
 export { portraitFor, setExpression } from './portraits';

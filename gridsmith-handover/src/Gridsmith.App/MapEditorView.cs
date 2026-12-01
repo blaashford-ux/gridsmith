@@ -22,7 +22,7 @@ namespace Gridsmith.App;
 /// </summary>
 public sealed class MapEditorView : UserControl
 {
-    private enum MapTool { Paint, Tile, Place, Remove, Inspect, Walk }
+    private enum MapTool { Paint, Tile, Place, Remove, Inspect, Markers, Walk }
 
     private readonly ProjectSession _s;
     private readonly string _mapId;
@@ -38,6 +38,7 @@ public sealed class MapEditorView : UserControl
     private readonly PickerButton _blocksPick = new() { Heading = "Does it block walking?", Items = AssetPreviews.Choices(("Follow the object", "Use what the object itself says (trees block, flowers do not)."), ("Blocks movement", "Characters cannot walk through this one."), ("Walk through", "Characters can walk through this one.")), SelectedIndex = 0, MinWidth = 180 };
     private readonly TextBlock _selLabel = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel _inspectPanel = new() { Spacing = 4, IsVisible = false };
+    private readonly MarkerPanel _markers;
     private string? _selObject; private bool _fillingBlocks;
     private readonly TextBlock _mapSets = new() { TextWrapping = TextWrapping.Wrap };
     private readonly PickerButton _setPick = new() { MinWidth = 140, Heading = "Tileset to add" };
@@ -50,10 +51,22 @@ public sealed class MapEditorView : UserControl
 
     /// <summary>Raised if the map is deleted while it is open.</summary>
     public event Action? Gone;
+    /// <summary>Raised when the person asks for the world map (every map and the links between them).</summary>
+    public event Action? WorldRequested;
+
+    private async void LinkFromHere()
+    {
+        if (TopLevel.GetTopLevel(this) is not Window w) return;
+        if (_s.Project.Maps.Count < 2) { _info.Text = "Make at least two maps first (New > Map)."; return; }
+        var plan = await new LinkMapsDialog(_s.Project, _mapId).ShowDialog<LinkPlan?>(w); if (plan == null) return;
+        Run(plan.Command); _info.Text = "Linked. Created: " + (plan.Created.Count == 0 ? "nothing" : string.Join(", ", plan.Created)) + ".";
+    }
 
     public MapEditorView(ProjectSession session, string mapId)
     {
         _s = session; _mapId = mapId;
+        _markers = new MarkerPanel(session, mapId, _canvas, m => _info.Text = m) { IsVisible = false };
+        _markers.OpenLinkDialog = LinkFromHere; _markers.OpenWorld = () => WorldRequested?.Invoke();
         RefreshLists();
         var addSet = new Button { Content = "Add tileset" };
         addSet.Click += (_, _) =>
@@ -64,10 +77,10 @@ public sealed class MapEditorView : UserControl
 
         var tools = new StackPanel { Spacing = 2 };
         foreach (var (t, label, tip) in new[] { (MapTool.Paint, "Paint terrain", "Drag to paint the chosen terrain. Edges and corners join automatically."), (MapTool.Tile, "Paint tiles", "Pick a tile in the palette, then drag to stamp it. Rectangle fills a block; Erase removes stamped tiles."), (MapTool.Place, "Place object", "Click to place the chosen object (its anchor goes at the bottom centre of the cell)."),
-                                                (MapTool.Inspect, "Object settings", "Click an object to choose whether this one blocks movement, overriding the object's own setting."), (MapTool.Remove, "Remove object", "Click an object to remove it."), (MapTool.Walk, "Walk test", "Arrow keys move a draft character. Blocked cells and object collision stop it; objects hide it when it walks behind them.") })
+                                                (MapTool.Inspect, "Object settings", "Click an object to choose whether this one blocks movement, overriding the object's own setting."), (MapTool.Remove, "Remove object", "Click an object to remove it."), (MapTool.Markers, "Markers", "Place and edit spawns, doors, exits, triggers and encounters. Click for a point, drag a box for an area."), (MapTool.Walk, "Walk test", "Arrow keys move a draft character. Blocked cells and object collision stop it; objects hide it when it walks behind them.") })
         {
             var rb = new RadioButton { Content = label, GroupName = "maptool", IsChecked = t == _tool }; ToolTip.SetTip(rb, tip);
-            rb.IsCheckedChanged += (_, _) => { if (rb.IsChecked == true) { _tool = t; _info.Text = tip; _tilePanel.IsVisible = t == MapTool.Tile; _inspectPanel.IsVisible = t == MapTool.Inspect; StartStopWalk(); } };
+            rb.IsCheckedChanged += (_, _) => { if (rb.IsChecked == true) { _tool = t; _info.Text = tip; _tilePanel.IsVisible = t == MapTool.Tile; _inspectPanel.IsVisible = t == MapTool.Inspect; _markers.IsVisible = t == MapTool.Markers; _canvas.PixelMode = t == MapTool.Markers; _markers.Refresh(); StartStopWalk(); } };
             tools.Children.Add(rb);
         }
         var undo = new Button { Content = "Undo" }; undo.Click += (_, _) => { _s.Undo(); Refresh(); };
@@ -97,7 +110,7 @@ public sealed class MapEditorView : UserControl
             if (_fillingBlocks || _selObject == null) return; string id = _selObject; bool? v = _blocksPick.SelectedIndex switch { 1 => true, 2 => false, _ => null };
             Run(new EditMapCommand(_mapId, "Set blocks movement", (m, p) => { var o = m.Objects.First(x => x.Id == id); o.Blocks = v; if (v == null) o.Collision = null; }));
         };
-        side.Children.Add(_inspectPanel);
+        side.Children.Add(_inspectPanel); side.Children.Add(_markers);
         H("Tilesets used by this map"); side.Children.Add(_mapSets);
         side.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { _setPick, addSet } });
         side.Children.Add(_collision); side.Children.Add(_body);
@@ -112,6 +125,12 @@ public sealed class MapEditorView : UserControl
         _s.Bus.Changed += OnBus; DetachedFromVisualTree += (_, _) => { _s.Bus.Changed -= OnBus; _timer.Stop(); };
         _timer.Tick += (_, _) => Tick(); KeyDown += (_, e) => { _keys.Add(e.Key); if (_tool == MapTool.Walk) e.Handled = e.Key is Key.Left or Key.Right or Key.Up or Key.Down; }; KeyUp += (_, e) => _keys.Remove(e.Key);
         AttachedToVisualTree += (_, _) => { Refresh(); _canvas.Fit(); };
+    }
+
+    /// <summary>Uses the marker tool the way a person would, in the self-test.</summary>
+    public void ExerciseMarkers()
+    {
+        _tool = MapTool.Markers; _canvas.PixelMode = true; _markers.IsVisible = true; _markers.Exercise(); _markers.Refresh(); Refresh();
     }
 
     /// <summary>Paints, places, removes and walks without a mouse, so build checks catch errors in every tool.</summary>
@@ -172,7 +191,7 @@ public sealed class MapEditorView : UserControl
     private void Refresh()
     {
         if (!_s.Project.Maps.TryGetValue(_mapId, out var map)) { Gone?.Invoke(); return; }
-        RefreshLists();
+        RefreshLists(); _markers.Refresh();
         try
         {
             var actors = _tool == MapTool.Walk && _walk != null ? new[] { Walker() } : null;
@@ -291,6 +310,13 @@ public sealed class MapCanvas : Control
     private int _zoom = 2; private Point _pan = new(10, 10); private bool _panning, _drawing; private Point _panStart, _panOrigin; private (int, int) _hover = (-1, -1);
     public bool ShowBlocked { get; set; }
     public IEnumerable<(int, int)>? Marked { get; set; }
+    /// <summary>When on, the mouse reports map pixels (PixelDown, PixelMove, PixelUp) instead of cells. The marker tool uses it.</summary>
+    public bool PixelMode { get; set; }
+    public List<MarkerVis>? Markers { get; set; }
+    /// <summary>A box being dragged out, in map pixels: x, y, width, height.</summary>
+    public (int X, int Y, int W, int H)? Ghost { get; set; }
+    public event Action<int, int>? PixelDown, PixelMove, PixelUp;
+    public (int X, int Y) PixelAt(Point p) => ((int)Math.Floor((p.X - _pan.X) / _zoom), (int)Math.Floor((p.Y - _pan.Y) / _zoom));
     public event Action<int, int>? Cell, Hover;
     public event Action? CellsDone;
 
@@ -318,9 +344,36 @@ public sealed class MapCanvas : Control
         using (ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.None })) ctx.DrawImage(_bmp, new Rect(0, 0, _w, _h), dest);
         if (ShowBlocked) { var br = new SolidColorBrush(Color.FromArgb(90, 255, 30, 30)); for (int i = 0; i < _blocked.Length; i++) if (_blocked[i]) ctx.FillRectangle(br, new Rect(_pan.X + i % _cw * _t * _zoom, _pan.Y + i / _cw * _t * _zoom, _t * _zoom, _t * _zoom)); }
         if (Marked != null) { var mb = new SolidColorBrush(Color.FromArgb(110, 80, 200, 255)); foreach (var (x, y) in Marked) ctx.FillRectangle(mb, new Rect(_pan.X + x * _t * _zoom, _pan.Y + y * _t * _zoom, _t * _zoom, _t * _zoom)); }
-        if (_hover.Item1 >= 0) ctx.DrawRectangle(null, new Pen(Brushes.White, 1), new Rect(_pan.X + _hover.Item1 * _t * _zoom, _pan.Y + _hover.Item2 * _t * _zoom, _t * _zoom, _t * _zoom));
+        DrawMarkers(ctx);
+        if (_hover.Item1 >= 0 && !PixelMode) ctx.DrawRectangle(null, new Pen(Brushes.White, 1), new Rect(_pan.X + _hover.Item1 * _t * _zoom, _pan.Y + _hover.Item2 * _t * _zoom, _t * _zoom, _t * _zoom));
         // the game view (480x270) and the widest view (640x360) from the top-left corner, to judge what the player sees
         ctx.DrawRectangle(null, new Pen(new SolidColorBrush(Color.FromArgb(120, 255, 255, 0)), 1, new DashStyle([4, 4], 0)), new Rect(_pan.X, _pan.Y, 480 * _zoom, 270 * _zoom));
+    }
+
+    private static Color MarkerColor(string type) => type switch
+    {
+        "spawn" => Color.FromRgb(90, 220, 110), "townsfolk" => Color.FromRgb(90, 200, 230), "door" => Color.FromRgb(240, 160, 70), "exit" => Color.FromRgb(240, 90, 220), "trigger" => Color.FromRgb(240, 230, 80), _ => Color.FromRgb(240, 90, 90),
+    };
+
+    private void DrawMarkers(DrawingContext ctx)
+    {
+        if (Markers == null) return;
+        foreach (var m in Markers)
+        {
+            var c = MarkerColor(m.Type); var pen = new Pen(new SolidColorBrush(m.Selected ? Colors.White : c), m.Selected ? 3 : 2); var fill = new SolidColorBrush(Color.FromArgb(m.Selected ? (byte)90 : (byte)55, c.R, c.G, c.B));
+            Point label;
+            if (m.Area is { Length: 4 } a) { var r = new Rect(_pan.X + a[0] * _zoom, _pan.Y + a[1] * _zoom, a[2] * _zoom, a[3] * _zoom); ctx.DrawRectangle(fill, pen, r); label = new Point(r.X + 3, r.Y + 2); }
+            else if (m.At is { Length: 2 } at)
+            {
+                double x = _pan.X + at[0] * _zoom, y = _pan.Y + at[1] * _zoom, s = Math.Max(6, 5 * _zoom);
+                var g = new StreamGeometry(); using (var gc = g.Open()) { gc.BeginFigure(new Point(x, y - s), true); gc.LineTo(new Point(x + s, y)); gc.LineTo(new Point(x, y + s)); gc.LineTo(new Point(x - s, y)); gc.EndFigure(true); }
+                ctx.DrawGeometry(fill, pen, g); label = new Point(x + s + 2, y - 8);
+            }
+            else continue;
+            var ft = new FormattedText(m.Id, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, Brushes.White);
+            ctx.DrawRectangle(new SolidColorBrush(Color.FromArgb(150, 0, 0, 0)), null, new Rect(label.X - 1, label.Y - 1, ft.Width + 2, ft.Height + 2)); ctx.DrawText(ft, label);
+        }
+        if (Ghost is { } gh) ctx.DrawRectangle(new SolidColorBrush(Color.FromArgb(50, 255, 255, 255)), new Pen(Brushes.White, 1, new DashStyle([3, 3], 0)), new Rect(_pan.X + gh.X * _zoom, _pan.Y + gh.Y * _zoom, gh.W * _zoom, gh.H * _zoom));
     }
 
     private (int, int) CellAt(Point p) => ((int)Math.Floor((p.X - _pan.X) / (_t * _zoom)), (int)Math.Floor((p.Y - _pan.Y) / (_t * _zoom)));
@@ -329,6 +382,7 @@ public sealed class MapCanvas : Control
     {
         base.OnPointerPressed(e); Focus(); var pos = e.GetPosition(this); var props = e.GetCurrentPoint(this).Properties;
         if (props.IsMiddleButtonPressed || props.IsRightButtonPressed) { _panning = true; _panStart = pos; _panOrigin = _pan; e.Pointer.Capture(this); return; }
+        if (PixelMode) { var (qx, qy) = PixelAt(pos); _drawing = true; e.Pointer.Capture(this); PixelDown?.Invoke(qx, qy); return; }
         var (x, y) = CellAt(pos); if (x < 0 || y < 0 || x >= _cw || y >= _ch) return;
         _drawing = true; e.Pointer.Capture(this); Cell?.Invoke(x, y);
     }
@@ -336,13 +390,17 @@ public sealed class MapCanvas : Control
     {
         base.OnPointerMoved(e); var pos = e.GetPosition(this);
         if (_panning) { _pan = new Point(_panOrigin.X + pos.X - _panStart.X, _panOrigin.Y + pos.Y - _panStart.Y); InvalidateVisual(); return; }
+        if (PixelMode && _drawing) { var (qx, qy) = PixelAt(pos); PixelMove?.Invoke(qx, qy); return; }
         var (x, y) = CellAt(pos); _hover = x >= 0 && y >= 0 && x < _cw && y < _ch ? (x, y) : (-1, -1); Hover?.Invoke(x, y);
         if (_drawing && _hover.Item1 >= 0) Cell?.Invoke(x, y); InvalidateVisual();
     }
-    protected override void OnPointerReleased(PointerReleasedEventArgs e) { base.OnPointerReleased(e); e.Pointer.Capture(null); if (_panning) { _panning = false; return; } if (_drawing) { _drawing = false; CellsDone?.Invoke(); } }
+    protected override void OnPointerReleased(PointerReleasedEventArgs e) { base.OnPointerReleased(e); e.Pointer.Capture(null); if (_panning) { _panning = false; return; } if (_drawing && PixelMode) { _drawing = false; var (qx, qy) = PixelAt(e.GetPosition(this)); PixelUp?.Invoke(qx, qy); return; } if (_drawing) { _drawing = false; CellsDone?.Invoke(); } }
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e); var pos = e.GetPosition(this); int old = _zoom, nz = Math.Clamp(old + (e.Delta.Y > 0 ? 1 : -1), 1, 12); if (nz == old) return;
         double px = (pos.X - _pan.X) / old, py = (pos.Y - _pan.Y) / old; _zoom = nz; _pan = new Point(pos.X - px * nz, pos.Y - py * nz); InvalidateVisual();
     }
 }
+
+/// <summary>A marker as the map canvas draws it: a point (At) or a box (Area) in map pixels.</summary>
+public sealed record MarkerVis(string Id, string Type, int[]? At, int[]? Area, bool Selected);

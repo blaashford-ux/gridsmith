@@ -22,6 +22,7 @@ MyProject/
   characters.json              random generation rules and swatches (characters/1: rules like pack.characters.rules, plus swatches {role:{name:[4 hex]}})
   motion/<character>.<animation>.motion.json   an adjusted motion (schema: motion); without one the shipped template is used
   publish.json                 asset ids, tile slot assignments, last published hashes
+  (project.json also holds world.layout: where each map sits in the World window; never published)
   .gridsmith/                  lock file, autosave, history, thumbnails (git-ignored)
 ```
 

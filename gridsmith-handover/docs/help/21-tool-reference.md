@@ -90,7 +90,7 @@ See [Tilesets](tilesets).
 | `check_tiles` | Checks a tileset for seams when tiles repeat, edge tiles whose borders do not line up, duplicate tiles and off-theme colours. |
 | `delete_asset` | Deletes one asset: a document, map, tileset, recipe, background or terrain (give tilesetId for a terrain). |
 
-## Maps and backgrounds
+## Maps
 See [Maps](maps).
 
 | Tool | What it does |
@@ -101,7 +101,24 @@ See [Maps](maps).
 | `set_markers` | Replaces a map's markers: spawn, townsfolk, door, exit, trigger, encounter, each a point (at) or an area. |
 | `preview_map` | Renders a map: all of it or a cell rect, chosen layers, with the game view (480x270) or widest view (640x360) outlined. |
 | `check_map` | Finds what would trip a player: unreachable areas, broken exits, overlapping objects, blocked spawns, missing tiles. |
+
+## Linking maps: the world
+See [Linking maps](world).
+
+| Tool | What it does |
+| --- | --- |
+| `get_world` | Shows the network of maps: each map (size, whether the player can start there, how many problems it has, where it sits in the World window) and every exit and door link between them. |
+| `check_world` | Checks the links between maps, which check_map cannot see: broken exits, a missing way back (one_way), exits on map edges that do not meet (seam_edge, seam_alignment, seam_terrain), landing cells that are blocked, doors facing ... |
+| `link_maps` | Joins two maps with an exit or door at each end, as one undo step. |
+| `set_world_layout` | Sets where maps sit in the World window: positions {mapId: [x, y]}, or auto true for a tidy layout (maps sit where their exits point). |
+
+## Battle backgrounds
+See [Battle backgrounds](backgrounds).
+
+| Tool | What it does |
+| --- | --- |
 | `create_background` | Makes a 640x360 battle background in layers (sky, distance, middle, ground, foreground) from a scene (forest_day, forest_dusk, cave, village) or from your own layers [{id, recipe/documentId/image, scroll:[x,y]}]. |
+| `edit_background` | Changes the layers of a battle background without remaking it. |
 | `set_battle_positions` | Sets the ground line and where the party and enemies stand; the preview shows them with the safe frame. |
 
 ## Bodies, pieces and characters

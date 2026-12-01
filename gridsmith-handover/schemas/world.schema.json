@@ -1,0 +1,82 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "world.json",
+ "description": "The network of maps for the game. Written on every publish from the exit and door markers (never edited by hand). Gridsmith stores and checks links; what happens when the player takes one is the game's.",
+ "type": "object",
+ "required": [
+  "format",
+  "maps",
+  "entries",
+  "links"
+ ],
+ "properties": {
+  "format": {
+   "const": "world/1"
+  },
+  "maps": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "every map id, sorted"
+  },
+  "entries": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "maps the player can start in"
+  },
+  "links": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "from",
+     "marker",
+     "kind",
+     "to",
+     "target"
+    ],
+    "properties": {
+     "from": {
+      "type": "string",
+      "description": "map the exit or door is on"
+     },
+     "marker": {
+      "type": "string",
+      "description": "the exit or door marker"
+     },
+     "kind": {
+      "enum": [
+       "exit",
+       "door"
+      ]
+     },
+     "to": {
+      "type": "string",
+      "description": "map it leads to"
+     },
+     "target": {
+      "type": "string",
+      "description": "marker the player arrives at"
+     },
+     "oneWay": {
+      "const": true
+     },
+     "facing": {
+      "enum": [
+       "up",
+       "down",
+       "left",
+       "right"
+      ],
+      "description": "the way the player faces on arriving at the target"
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

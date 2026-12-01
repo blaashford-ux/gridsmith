@@ -57,6 +57,24 @@
   "palettes": {
    "type": "string"
   },
+  "world": {
+   "type": "object",
+   "description": "world.json: the maps and the links between them. Derived from the exit and door markers on every publish; read it with loadWorld.",
+   "required": [
+    "path",
+    "hash"
+   ],
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "hash": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   },
+   "additionalProperties": false
+  },
   "assets": {
    "type": "array",
    "items": {

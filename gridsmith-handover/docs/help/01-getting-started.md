@@ -20,7 +20,7 @@ Your projects live in one folder you choose (File > Set projects folder). Nothin
 | Textures, trees, rocks and other things from a recipe | [Recipes](recipes) |
 | Tiles, terrains that join edges by themselves, trees and buildings | [Tilesets, terrains and objects](tilesets) |
 | A map for the player to walk around | [Maps](maps) |
-| Links between maps (exits and doors) | [Linking maps: the world](world) |
+| Links between maps (exits and doors), and the world map | [Linking maps: the world](world) |
 | A side-view battle scene | [Battle backgrounds](backgrounds) |
 | A person or creature in eight directions | [Characters](characters), [Bodies and pieces](bodies-and-pieces), [Rigs](rigs) |
 | Walk, attack and other animations | [Animation](animation) |

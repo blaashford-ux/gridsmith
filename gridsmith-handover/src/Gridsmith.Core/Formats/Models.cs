@@ -22,6 +22,13 @@ public sealed class ProjectFile
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string? GameFolder { get; set; }
     public bool? AutoPublish { get; set; }
+    /// <summary>Where each map sits in the World window. Editor-only: never published, no effect on the game.</summary>
+    public WorldInfo? World { get; set; }
+}
+public sealed class WorldInfo
+{
+    /// <summary>Map id to its [x, y] in the World window.</summary>
+    public SortedDictionary<string, int[]> Layout { get; set; } = new(StringComparer.Ordinal);
 }
 public sealed class TileInfo { public int Size { get; set; } = 16; }
 public sealed class CharacterInfo

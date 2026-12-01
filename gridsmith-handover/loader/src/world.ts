@@ -6,9 +6,10 @@ import Phaser from 'phaser';
 
 interface PackFileLike { path: string; hash: string }
 interface PackAssetLike { id: string; type: string; files: PackFileLike[]; frame?: number[]; [k: string]: unknown }
-interface PackLike { assets: PackAssetLike[] }
+interface PackLike { assets: PackAssetLike[]; world?: PackFileLike }
 interface LoadedPackLike { pack: PackLike; baseUrl: string; byId: Map<string, PackAssetLike> }
 
+const WORLD_KEY = 'gridsmith:world';
 const versioned = (baseUrl: string, f: PackFileLike) => `${baseUrl}${f.path}?v=${f.hash.replace('sha256:', '').slice(0, 12)}`;
 
 export interface MapMarker { name: string; type: string; x: number; y: number; width: number; height: number; point: boolean; properties: Record<string, string> }
@@ -25,9 +26,10 @@ export interface LoadedMap {
   stop(): void;
 }
 
-/** Queue tileset images, object atlases, Tiled maps and background pictures. Called by loadPack. */
+/** Queue tileset images, object atlases, Tiled maps, background pictures and world.json. Called by loadPack. */
 export function queueWorld(scene: Phaser.Scene, baseUrl: string, pack: PackLike): void {
   const seenAtlas = new Set<string>();
+  if (pack.world) scene.load.json(WORLD_KEY, versioned(baseUrl, pack.world));
   for (const a of pack.assets) {
     if (a.type === 'tileset') scene.load.image(`tileset:${a.id}`, versioned(baseUrl, a.files[0]));
     else if (a.type === 'map') scene.load.tilemapTiledJSON(`map:${a.id}`, versioned(baseUrl, a.files[0]));
@@ -141,4 +143,41 @@ export function loadBackground(scene: Phaser.Scene, loaded: LoadedPackLike, id: 
   }
   const f = (a.frame ?? [640, 360]) as number[];
   return { container, layers: imgs, positions: bg.positions, safe: [(f[0] - 480) / 2, f[1] - 270, 480, 270] };
+}
+
+/** One link between maps: an exit or door on `from` that leads to marker `target` on map `to`. Gridsmith only stores it: what happens when the player takes it is up to your game. */
+export interface WorldLink {
+  from: string; marker: string; kind: 'exit' | 'door'; to: string; target: string;
+  /** deliberately one way: no link leads back */
+  oneWay?: boolean;
+  /** the way the player faces on arriving at `target` */
+  facing?: 'up' | 'down' | 'left' | 'right';
+}
+export interface Arrival { map: string; marker: string; facing?: 'up' | 'down' | 'left' | 'right' }
+export interface World {
+  /** every map id */
+  maps: string[];
+  /** maps the player can start in */
+  entries: string[];
+  links: WorldLink[];
+  /** the links that leave a map */
+  exitsOf(mapId: string): WorldLink[];
+  /** where taking the exit or door `markerId` on `mapId` puts the player, or null if that marker leads nowhere */
+  resolve(mapId: string, markerId: string): Arrival | null;
+}
+
+/** The network of maps from world.json (written by every publish; it is derived from the exit and door markers, never edited by hand). */
+export function loadWorld(scene: Phaser.Scene, _loaded?: LoadedPackLike): World {
+  const raw = scene.cache.json.get(WORLD_KEY) as { format: string; maps: string[]; entries: string[]; links: WorldLink[] } | undefined;
+  if (!raw) throw new Error('This pack has no world.json: publish again from Gridsmith 0.13 or later.');
+  if (!raw.format.startsWith('world/1')) throw new Error(`Unsupported world format ${raw.format}`);
+  const links = raw.links;
+  return {
+    maps: raw.maps, entries: raw.entries, links,
+    exitsOf: (mapId) => links.filter((l) => l.from === mapId),
+    resolve: (mapId, markerId) => {
+      const l = links.find((x) => x.from === mapId && x.marker === markerId);
+      return l ? { map: l.to, marker: l.target, facing: l.facing } : null;
+    },
+  };
 }

@@ -126,6 +126,11 @@ public sealed partial class ToolHost
         "preview_random_characters" => PreviewRandomCharactersTool(a),
         "set_expression" => SetExpressionTool(a),
         "preview_portrait" => PreviewPortraitTool(a),
+        "get_world" => GetWorld(),
+        "check_world" => CheckWorld(),
+        "link_maps" => LinkMapsTool(a),
+        "set_world_layout" => SetWorldLayoutTool(a),
+        "edit_background" => EditBackgroundTool(a),
         _ => throw new ToolError("not_found", $"tool '{tool}' does not exist in this version.", "tool", ToolNames),
     };
 
@@ -144,6 +149,7 @@ public sealed partial class ToolHost
         "suggest_rig", "set_parts", "set_surface_rules", "set_has_weapon", "build_directions", "spin_sprite", "list_bodies", "create_body", "import_body", "list_pieces", "create_piece", "set_piece_anchor", "fit_piece", "set_piece", "edit_body", "delete_character_asset", "add_piece_portrait", "set_piece_layer", "rename_character_asset", "preview_piece", "create_character", "check_character",
         "list_animations", "animate", "set_motion", "adjust_pose", "set_timing", "preview_animation", "check_animation",
         "set_generation_rules", "preview_random_characters", "set_expression", "preview_portrait",
+        "get_world", "check_world", "link_maps", "set_world_layout", "edit_background",
         "list_sound_ops", "list_sound_recipes", "save_sound", "render_sound", "set_sound_parameters", "set_sound_style", "set_sound_loop", "preview_sound", "analyze_sound", "check_sound", "compare_sounds", "play_sound",
     ];
 

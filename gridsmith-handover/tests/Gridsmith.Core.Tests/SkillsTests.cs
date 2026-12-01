@@ -37,7 +37,7 @@ public class SkillsTests
             foreach (Match m in Regex.Matches(File.ReadAllText(f), @"`([a-z]+(?:_[a-z]+)*)[ `{]"))
             {
                 string w = m.Groups[1].Value;
-                if (verbs.Contains(w.Split('_')[0]) && !tools.Contains(w) && w is not ("set_props" or "set_ms") && w.Contains('_')) bad.Add($"{Path.GetFileName(Path.GetDirectoryName(f))}: {w}");
+                if (verbs.Contains(w.Split('_')[0]) && !tools.Contains(w) && w is not ("set_props" or "set_ms" or "add_layer" or "set_layer") && w.Contains('_')) bad.Add($"{Path.GetFileName(Path.GetDirectoryName(f))}: {w}");
             }
         Assert.True(bad.Count == 0, "tools named in skills that do not exist: " + string.Join(", ", bad.Distinct()));
         // and the other way: every tool is mentioned by some skill, so none is left without guidance

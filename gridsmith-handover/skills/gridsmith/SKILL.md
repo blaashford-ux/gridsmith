@@ -43,7 +43,7 @@ The project profile is `free`, `snes`, `megadrive` or `custom`. They cap colours
 | --- | --- |
 | A sprite, icon, UI piece or object from a photo or by drawing; recolours; palettes | `gridsmith-sprites` |
 | Tiles, terrain edges, trees, rocks, buildings, a whole tileset or "a forest set" | `gridsmith-tiles-and-sets` |
-| A map, markers, exits, a battle background | `gridsmith-maps-backgrounds` |
+| A map, markers, exits and doors between maps (the world), a battle background | `gridsmith-maps-backgrounds` |
 | A character: bodies, hair, clothes, tools, eight facings, random townsfolk | `gridsmith-characters` |
 | Walk/attack animation, motion tweaks, face portraits and expressions | `gridsmith-animation-portraits` |
 | Sound effects, ambience, loops | `gridsmith-sounds` |

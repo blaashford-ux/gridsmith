@@ -91,6 +91,7 @@ public sealed class MainWindow : Window
         file.Items.Add(Item("Set _projects folder...", SetProjectsFolder));
         file.Items.Add(Cmd("project.save", "_Save", () => Do(() => { _session!.Save(); SetStatus("Saved."); })));
         file.Items.Add(Cmd("project.export_png", "_Export PNG...", ExportPng));
+        file.Items.Add(Item("_Publish to the game...", () => { if (_session != null) new PublishWindow(_session, _host.Approved).Show(this); }));
         var edit = new MenuItem { Header = "_Edit" };
         edit.Items.Add(Cmd("edit.undo", "_Undo", () => Do(() => _session!.Undo())));
         edit.Items.Add(Cmd("edit.redo", "_Redo", () => Do(() => _session!.Redo())));
@@ -106,6 +107,7 @@ public sealed class MainWindow : Window
         image.Items.Add(Item("Open convert workspace", OpenConvert));
         var view = new MenuItem { Header = "_View" };
         view.Items.Add(Cmd("view.assets", "Show or hide the _asset browser", OpenAssets));
+        view.Items.Add(Item("_World map: how the maps link", ShowWorld));
         view.Items.Add(Cmd("view.fit", "Fit to window", () => _canvas.FitToView()));
         view.Items.Add(Cmd("view.grid", "Toggle grid", () => { _canvas.ShowGrid = !_canvas.ShowGrid; _canvas.Refresh(); }));
         var claude = new MenuItem { Header = "_Claude" };
@@ -117,7 +119,7 @@ public sealed class MainWindow : Window
         claude.Items.Add(Item("Save Claude connector (.mcpb)...", SaveConnector));
         claude.Items.Add(Item("Save agent skills (.zip)...", SaveSkills));
         var help = new MenuItem { Header = "_Help" };
-        help.Items.Add(Cmd("help.open", "_Help for what I am editing", () => OpenHelp(HelpFor(_current))));
+        help.Items.Add(Cmd("help.open", "_Help for what I am editing", () => OpenHelp(CurrentHelp())));
         help.Items.Add(Item("Help _contents and search", () => OpenHelp("getting-started")));
         help.Items.Add(Item("_Connect Claude", () => OpenHelp("connect-claude")));
         help.Items.Add(Item("Agent _skills for Claude and GPT", () => OpenHelp("skills")));
@@ -175,7 +177,7 @@ public sealed class MainWindow : Window
         var center = new DockPanel();
         var helpBtn = new Button { Content = "? Help for this editor", Margin = new Thickness(6, 2), Padding = new Thickness(10, 2) };
         ToolTip.SetTip(helpBtn, "Open the help page for what you are editing (F1)");
-        helpBtn.Click += (_, _) => OpenHelp(HelpFor(_current));
+        helpBtn.Click += (_, _) => OpenHelp(CurrentHelp());
         var header = new DockPanel { LastChildFill = true }; DockPanel.SetDock(helpBtn, Dock.Right); header.Children.Add(helpBtn); header.Children.Add(_editorTitle);
         DockPanel.SetDock(header, Dock.Top); center.Children.Add(header);
         center.Children.Add(_editorHost);
@@ -216,6 +218,17 @@ public sealed class MainWindow : Window
         foreach (var c in Shortcuts.Commands)
             if (_shortcuts.Gesture(c.Id) == g && _commands.TryGetValue(c.Id, out var act)) { act(); e.Handled = true; return; }
     }
+
+    /// <summary>Shows the world map (every map, and the exits and doors between them) in the editor area.</summary>
+    internal void ShowWorld()
+    {
+        if (_session == null) return;
+        SaveIfDirty(); _current = null;
+        _editorHost.Content = new WorldView(_session, id => ShowAsset(new AssetRef(AssetKind.Map, id)));
+        _editorTitle.Text = "World map: " + _session.Project.Maps.Count + " map(s)";
+    }
+
+    private string CurrentHelp() => _editorHost.Content is WorldView ? "world" : HelpFor(_current);
 
     private void OpenHelp(string? topic = null) => HelpWindow.Open(this, topic);
 
@@ -393,7 +406,7 @@ public sealed class MainWindow : Window
         switch (r.Kind)
         {
             case AssetKind.Tileset: _editorHost.Content = new TilesetEditorView(_session, r.Id); break;
-            case AssetKind.Map: _editorHost.Content = new MapEditorView(_session, r.Id); break;
+            case AssetKind.Map: { var mv = new MapEditorView(_session, r.Id); mv.WorldRequested += ShowWorld; _editorHost.Content = mv; break; }
             case AssetKind.Background: _editorHost.Content = new BackgroundEditorView(_session, r.Id); break;
             case AssetKind.Recipe: _editorHost.Content = new RecipeEditorView(_session, r.Id); break;
             case AssetKind.Sound: _editorHost.Content = new SoundEditorView(_session, r.Id); break;
@@ -740,6 +753,8 @@ public sealed class MainWindow : Window
             var mv = _editorHost.Content as MapEditorView ?? throw new Exception("map editor did not open");
             mv.Exercise();
             await Task.Delay(1500);
+            mv.ExerciseMarkers(); await Task.Delay(300); Shot("map_markers");
+            await WorldSelfTest();
             await CharacterSelfTest();
             File.WriteAllText(resultFile, "ok");
         }
@@ -756,6 +771,31 @@ public sealed class MainWindow : Window
     }
 
     /// <summary>Opens every character-family window on real content (a rigged sprite, a body, pieces, a character with animations and a portrait) and a picker, and throws if anything fails.</summary>
+    /// <summary>The world map, the publish window, and the background editor with a layer added and a spot moved: each builds, shows what it should, and is a command.</summary>
+    private async Task WorldSelfTest()
+    {
+        var p = _session!.Project;
+        _session.Execute(new Core.Maps.CreateMapCommand(Core.Maps.SampleMapBuilder.Build(p, "forest_ground", "meadow", 30, 17, 5)));
+        var plan = Core.Maps.WorldOps.LinkMaps(p, new Core.Maps.LinkEnd("sample", "gate_east", Edge: 'e', Offset: 5, Length: 2), new Core.Maps.LinkEnd("meadow", "gate_west"));
+        _session.Execute(plan.Command);
+        if (Core.Maps.WorldGraph.Links(p).Count < 2) throw new Exception("link_maps did not make both ends");
+        _session.Execute(new Core.Maps.SetWorldLayoutCommand(Core.Maps.WorldLayout.Auto(p)));
+        ShowWorld(); await Task.Delay(1000);
+        if (_editorHost.Content is not WorldView) throw new Exception("the world map did not open");
+        Shot("world");
+        var dlg = new LinkMapsDialog(p, "sample", "meadow"); dlg.Show(this); await Task.Delay(500); Shot("link_maps_dialog", dlg); dlg.Close();
+        var pw = new PublishWindow(_session, _host.Approved); pw.Show(this); await Task.Delay(800); Shot("publish_window", pw); pw.Close();
+        var ld = new BackgroundLayerDialog(p, "mist"); ld.Show(this); await Task.Delay(400); Shot("background_layer_dialog", ld); ld.Close();
+        ShowAsset(new AssetRef(AssetKind.Background, "forest_day")); await Task.Delay(500);
+        var bg = p.Backgrounds["forest_day"]; int layers = bg.Layers.Count;
+        var png = Core.Maps.BackgroundLayerOps.Render(p, "bg_sky_dusk", null, null, bg.Size[0], bg.Size[1], 1);
+        _session.Execute(Core.Maps.BackgroundLayerOps.Add("forest_day", "mist", png, [0.3, 0], null, null, 1));
+        _session.Execute(new Core.Maps.SetBattlePositionsCommand("forest_day", bg.Positions.GroundY - 10, bg.Positions.Party, bg.Positions.Enemies));
+        if (p.Backgrounds["forest_day"].Layers.Count != layers + 1) throw new Exception("a background layer was not added");
+        await Task.Delay(700); Shot("background_editor");
+        _session.Undo(); _session.Undo(); if (p.Backgrounds["forest_day"].Layers.Count != layers) throw new Exception("adding a layer was not one undo step");
+    }
+
     private async Task CharacterSelfTest()
     {
         var p = _session!.Project;

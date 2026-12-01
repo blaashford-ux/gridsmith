@@ -1,6 +1,7 @@
 // Loads a published pack in real Chrome with Phaser 4.
 //   sheet:      node test/run-phaser.mjs --pack <folder with pack.json> --asset hero --tag field_walk_s --frames 4
 //   map:        node test/run-phaser.mjs --mode map --pack <folder> --asset <mapId> --w 480 --h 272 --shot out.png [--objects 0] [--still 1]
+//   world:      node test/run-phaser.mjs --mode world --pack <folder> --asset <mapId> --marker <exit marker> --expect <map/marker> [--facing right]
 //   background: node test/run-phaser.mjs --mode background --pack <folder> --asset <bgId> --w 640 --h 360 --shot out.png
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
@@ -47,7 +48,7 @@ try {
   const logs = [];
   page.on('console', (m) => logs.push(m.type() + ': ' + m.text()));
   page.on('pageerror', (e) => logs.push('pageerror: ' + e.message));
-  await page.goto(`http://127.0.0.1:${port}/?mode=${mode}&asset=${asset}&tag=${tag}&w=${w}&h=${h}&objects=${objects}&still=${still}&kind=${kind}&seed=${seed}`);
+  await page.goto(`http://127.0.0.1:${port}/?mode=${mode}&asset=${asset}&tag=${tag}&w=${w}&h=${h}&objects=${objects}&still=${still}&kind=${kind}&seed=${seed}&marker=${arg('marker', '')}`);
   await page.waitForFunction(() => window.__gs && (window.__gs.ready || window.__gs.errors.length), null, { timeout: 30000 });
   await page.waitForTimeout(mode === 'sheet' || mode === 'character' ? 2200 : 800); // a tag must be seen to loop, even on a busy machine
   const gs = await page.evaluate(() => JSON.parse(JSON.stringify(window.__gs)));
@@ -55,6 +56,13 @@ try {
   result = { gs, logs };
 } finally { await browser.close(); server.close(); }
 
+if (mode === 'world') {
+  const wd = result.gs.world; const expect = arg('expect', '');
+  const got = wd?.resolved ? `${wd.resolved.map}/${wd.resolved.marker}` : '';
+  const ok = result.gs.ready && !result.gs.errors.length && wd && wd.none === null && wd.maps.length > 0 && got === expect && (!arg('facing') || wd.resolved.facing === arg('facing'));
+  console.log(JSON.stringify({ ok, world: wd, expected: expect, got, errors: result.gs.errors }));
+  process.exit(ok ? 0 : 1);
+}
 if (mode === 'sound') {
   const sd = result.gs.sound; const dec = sd?.decoded ?? [];
   const lengthOk = sd && dec.length === sd.info.variants.length && dec.every((d, i) => d && Math.abs(d.seconds * 1000 - (sd.info.variants[i].durationMs ?? sd.info.durationMs)) < 60);

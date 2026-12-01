@@ -234,7 +234,7 @@ public static class PackPublisher
         }
         if (entries.Any(e => e["type"]?.GetValue<string>() == "sound"))
             sb.Append("\n## Sound\n\n```ts\nimport { loadPack, playSound, loopSound, stopSound } from './assets/gfx/loader';\n\nconst loaded = await loadPack(this, '/assets/gfx/');\nplaySound(this, loaded, 'mine_rock');                  // a random variant, pitch within the sound's pitchJitter\nconst birds = loopSound(this, loaded, 'forest_birds'); // seamless loop; stopSound(birds) ends it\n```\n\nEach sound has a WAV and an OGG per variant. Loops load the WAV first (exactly the right length, so the loop has no gap); one-shots load the OGG first (smaller). Browsers only play sound after a click or key press, so start music and ambience from an input handler.\n");
-        sb.Append("\n## Files\n\n- `pack.json` lists every asset with hashes. Gridsmith only ever rewrites files listed there.\n- `palettes.json` holds the swappable colour keys and swatches.\n- `ids.ts` has typed asset ids and tag names.\n- `loader.ts`, `world.ts` (maps, objects, backgrounds), `autotile.ts` and `screen.ts` are MIT-0 licensed: use them freely, no credit needed.\n");
+        sb.Append("\n## Files\n\n- `pack.json` lists every asset with hashes. Gridsmith only ever rewrites files listed there.\n- `palettes.json` holds the swappable colour keys and swatches.\n- `world.json` lists the maps and the links between them (exits and doors). It is made from the markers each time you publish: do not edit it. `loadWorld(loaded)` reads it; what happens when the player takes a link is up to your game.\n- `ids.ts` has typed asset ids and tag names.\n- `loader.ts`, `world.ts` (maps, objects, backgrounds), `autotile.ts` and `screen.ts` are MIT-0 licensed: use them freely, no credit needed.\n");
         return new UTF8Encoding(false).GetBytes(sb.ToString());
     }
 
@@ -328,8 +328,11 @@ public static class PackPublisher
         var runtime = new Dictionary<string, byte[]>
         {
             ["loader.ts"] = Embedded("loader.ts"), ["audio.ts"] = Embedded("audio.ts"), ["characters.ts"] = Embedded("characters.ts"), ["portraits.ts"] = Embedded("portraits.ts"), ["screen.ts"] = Embedded("screen.ts"), ["world.ts"] = Embedded("world.ts"), ["autotile.ts"] = Embedded("autotile.ts"), ["LICENSE.txt"] = LicenseText(),
-            ["ids.ts"] = IdsTs(p, entries, tags), ["palettes.json"] = Palettes(p), ["README.md"] = Readme(p, entries, tags),
+            ["ids.ts"] = IdsTs(p, entries, tags), ["palettes.json"] = Palettes(p), ["README.md"] = Readme(p, entries, tags), [Maps.WorldExport.File] = Maps.WorldExport.Json(p),
         };
+        // world.json is derived from the markers, so its hash decides whether the manifest (which names it and its hash) has to be rewritten
+        string worldHash = Sha(runtime[Maps.WorldExport.File]);
+        if (!p.Publish.Runtime.TryGetValue(Maps.WorldExport.File, out var oldWorld) || oldWorld != worldHash) manifestChanged = true;
         foreach (var (name, bytes) in runtime)
         {
             string full = Path.Combine(root, name);
@@ -348,6 +351,7 @@ public static class PackPublisher
                 ["format"] = "pack/1", ["project"] = p.Info.Id, ["version"] = oldVersion + 1, ["tileSize"] = p.Info.Tile.Size,
                 ["screen"] = new JsonObject { ["base"] = new JsonArray(p.Info.Screen.Base.Select(v => (JsonNode?)v).ToArray()), ["max"] = new JsonArray(p.Info.Screen.Max.Select(v => (JsonNode?)v).ToArray()) },
                 ["palettes"] = "palettes.json",
+                ["world"] = new JsonObject { ["path"] = Maps.WorldExport.File, ["hash"] = worldHash },
                 ["assets"] = new JsonArray(entries.Select(e => (JsonNode?)e.DeepClone()).ToArray()),
                 ["characters"] = new JsonObject
                 {
