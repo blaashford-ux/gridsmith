@@ -7,41 +7,6 @@ using Gridsmith.Core.Settings;
 
 namespace Gridsmith.App;
 
-/// <summary>The help topics shipped inside the app (docs/help). Plain text rendering of the markdown: headings, bullets, code and tables are shown as written.</summary>
-public sealed class HelpWindow : Window
-{
-    private readonly ScrollViewer _view = new();
-    private readonly ListBox _topics = new() { Width = 200 };
-
-    public HelpWindow(string? topicId = null)
-    {
-        Title = "Gridsmith help"; Width = 900; Height = 640; WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        var all = HelpTopics.All;
-        _topics.ItemsSource = all.Select(t => t.Title).ToList();
-        _topics.SelectionChanged += (_, _) => { if (_topics.SelectedIndex >= 0) Show(all[_topics.SelectedIndex]); };
-        var dock = new DockPanel();
-        DockPanel.SetDock(_topics, Dock.Left); dock.Children.Add(_topics); dock.Children.Add(_view);
-        Content = dock;
-        _topics.SelectedIndex = Math.Max(0, topicId == null ? 0 : all.ToList().FindIndex(t => t.Id == topicId));
-    }
-
-    private void Show(HelpTopic t)
-    {
-        var panel = new StackPanel { Margin = new Thickness(18), Spacing = 4 }; bool code = false;
-        foreach (var raw in t.Markdown.Split('\n'))
-        {
-            string line = raw.TrimEnd('\r');
-            if (line.StartsWith("```")) { code = !code; continue; }
-            if (code) { panel.Children.Add(new TextBlock { Text = line, FontFamily = new FontFamily("Consolas, monospace"), Foreground = Brushes.LightGray, TextWrapping = TextWrapping.Wrap }); continue; }
-            if (line.Length == 0) { panel.Children.Add(new Border { Height = 6 }); continue; }
-            int level = line.StartsWith("# ") ? 1 : line.StartsWith("## ") ? 2 : 0;
-            string text = level > 0 ? line[(level + 1)..] : line.Replace("**", "").Replace("`", "");
-            panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = level == 1 ? 22 : level == 2 ? 17 : 14, FontWeight = level > 0 ? FontWeight.Bold : FontWeight.Normal, Margin = new Thickness(0, level == 1 ? 0 : level == 2 ? 8 : 0, 0, 2) });
-        }
-        _view.Content = panel;
-    }
-}
-
 /// <summary>Version, what is yours, and the third-party notices.</summary>
 public sealed class AboutWindow : Window
 {

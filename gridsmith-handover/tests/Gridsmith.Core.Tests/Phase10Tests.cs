@@ -158,9 +158,9 @@ public class HelpTests
     [Fact]
     public void TheHelpShipsInsideTheAppAndTellsHowToConnectClaudeAndMakeASpriteAndAMap()
     {
-        var ids = HelpTopics.All.Select(t => t.Id).ToList(); foreach (var id in new[] { "getting-started", "connect-claude", "first-sprite", "first-map", "characters", "shortcuts", "troubleshooting" }) Assert.Contains(id, ids);
+        var ids = HelpTopics.All.Select(t => t.Id).ToList(); foreach (var id in new[] { "getting-started", "connect-claude", "sprites", "maps", "characters", "shortcuts", "troubleshooting" }) Assert.Contains(id, ids);
         var connect = HelpTopics.Get("connect-claude").Markdown; foreach (var must in new[] { ".mcpb", "Settings", "Extensions", "get_state", "Approve a folder", "GRIDSMITH_APPROVED_FOLDERS", "Pause" }) Assert.Contains(must, connect);
-        Assert.Contains("Ctrl+Z", HelpTopics.Get("getting-started").Markdown); Assert.Contains("walk test", HelpTopics.Get("first-map").Markdown, StringComparison.OrdinalIgnoreCase); Assert.Contains("16x32", HelpTopics.Get("first-sprite").Markdown);
+        Assert.Contains("Ctrl+Z", HelpTopics.Get("getting-started").Markdown); Assert.Contains("walk test", HelpTopics.Get("maps").Markdown, StringComparison.OrdinalIgnoreCase); Assert.Contains("16x32", HelpTopics.Get("sprites").Markdown);
         Assert.All(HelpTopics.All, t => Assert.StartsWith("# ", t.Markdown.TrimStart()));
         // the shortcut table agrees with the defaults
         string sc = HelpTopics.Get("shortcuts").Markdown; foreach (var c in Shortcuts.Commands.Where(c => c.Id is "project.save" or "edit.undo" or "view.assets" or "help.open")) Assert.Contains(c.Default!, sc);

@@ -117,8 +117,10 @@ public sealed class MainWindow : Window
         claude.Items.Add(Item("Save Claude connector (.mcpb)...", SaveConnector));
         claude.Items.Add(Item("Save agent skills (.zip)...", SaveSkills));
         var help = new MenuItem { Header = "_Help" };
-        help.Items.Add(Cmd("help.open", "_Help topics", () => OpenHelp()));
+        help.Items.Add(Cmd("help.open", "_Help for what I am editing", () => OpenHelp(HelpFor(_current))));
+        help.Items.Add(Item("Help _contents and search", () => OpenHelp("getting-started")));
         help.Items.Add(Item("_Connect Claude", () => OpenHelp("connect-claude")));
+        help.Items.Add(Item("Agent _skills for Claude and GPT", () => OpenHelp("skills")));
         help.Items.Add(Item("_Keyboard shortcuts...", EditShortcuts));
         help.Items.Add(new Separator());
         help.Items.Add(Item("_About Gridsmith and notices", () => new AboutWindow().ShowDialog(this)));
@@ -171,7 +173,11 @@ public sealed class MainWindow : Window
 
         _editorTitle.Margin = new Thickness(10, 4); _editorTitle.FontWeight = FontWeight.Bold;
         var center = new DockPanel();
-        DockPanel.SetDock(_editorTitle, Dock.Top); center.Children.Add(_editorTitle);
+        var helpBtn = new Button { Content = "? Help for this editor", Margin = new Thickness(6, 2), Padding = new Thickness(10, 2) };
+        ToolTip.SetTip(helpBtn, "Open the help page for what you are editing (F1)");
+        helpBtn.Click += (_, _) => OpenHelp(HelpFor(_current));
+        var header = new DockPanel { LastChildFill = true }; DockPanel.SetDock(helpBtn, Dock.Right); header.Children.Add(helpBtn); header.Children.Add(_editorTitle);
+        DockPanel.SetDock(header, Dock.Top); center.Children.Add(header);
         center.Children.Add(_editorHost);
 
         _body.Children.Add(_assetsHost); Grid.SetColumn(_assetsHost, 0);
@@ -211,7 +217,25 @@ public sealed class MainWindow : Window
             if (_shortcuts.Gesture(c.Id) == g && _commands.TryGetValue(c.Id, out var act)) { act(); e.Handled = true; return; }
     }
 
-    private void OpenHelp(string? topic = null) { var w = new HelpWindow(topic); w.Show(this); }
+    private void OpenHelp(string? topic = null) => HelpWindow.Open(this, topic);
+
+    /// <summary>The help page for an asset's editor: what you are editing decides which page opens.</summary>
+    internal static string HelpFor(AssetRef? r) => r?.Kind switch
+    {
+        AssetKind.Sprite or AssetKind.Canvas or AssetKind.Portrait => "sprites",
+        AssetKind.Tile or AssetKind.Object or AssetKind.Tileset => "tilesets",
+        AssetKind.Map => "maps",
+        AssetKind.Background => "backgrounds",
+        AssetKind.Recipe => "recipes",
+        AssetKind.Source => "convert",
+        AssetKind.Sound => "sounds",
+        AssetKind.Body or AssetKind.Piece => "bodies-and-pieces",
+        AssetKind.Rig => "rigs",
+        AssetKind.Character => "characters",
+        AssetKind.Animation => "animation",
+        AssetKind.Face => "portraits",
+        _ => "getting-started",
+    };
 
     private async void EditShortcuts()
     {
@@ -683,7 +707,14 @@ public sealed class MainWindow : Window
             _session.Execute(new AddSourceCommand("scene.png", Core.Formats.Png.WriteRgba(w, h, px)));
             OpenConvert();
             // the help, about and shortcut windows build, and every default shortcut is bound to something
-            _ = new HelpWindow(); _ = new HelpWindow("connect-claude"); _ = new AboutWindow(); _ = new ShortcutsWindow(new Shortcuts());
+            _ = new AboutWindow(); _ = new ShortcutsWindow(new Shortcuts());
+            { // the help builds every page, searches, follows a link, and every kind of asset has a page
+                var help = new HelpWindow(); foreach (var ht in Core.Settings.HelpTopics.All) help.Go(ht.Id, null);
+                help.Go(null, "sprites"); help.Go("getting-started", "mcp tool");
+                foreach (var k in Enum.GetValues<AssetKind>()) { string id = HelpFor(new AssetRef(k, "x")); if (Core.Settings.HelpTopics.All.All(ht => ht.Id != id)) throw new Exception($"no help page '{id}' for {k}"); }
+                help.Width = 1080; help.Height = 760; help.Show(this); help.Go("tilesets", null); await Task.Delay(800); Shot("help_tilesets", help);
+                help.Go("getting-started", "export"); await Task.Delay(800); Shot("help_search_export", help); help.Close();
+            }
             foreach (var sc in Shortcuts.Commands) if (_shortcuts.Gesture(sc.Id) != null && !_commands.ContainsKey(sc.Id)) throw new Exception($"shortcut {sc.Id} is not bound to a command");
 
             // New menu: every kind makes a blank asset and opens its editor

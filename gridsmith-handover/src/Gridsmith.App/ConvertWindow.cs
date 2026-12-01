@@ -64,6 +64,9 @@ public sealed class ConvertWindow : Window
         _res.CellClicked += OnCellClick;
 
         var tools = new StackPanel { Spacing = 2 };
+        var helpBtn = new Button { Content = "? Help for this window", Margin = new Thickness(0, 0, 0, 6) };
+        helpBtn.Click += (_, _) => HelpWindow.Open(this, "convert");
+        tools.Children.Add(helpBtn);
         foreach (var (t, label, tip) in new[]
         {
             (ConvTool.Grid, "Move grid", "Drag the grid. Mouse wheel zooms the view; Ctrl+wheel scales the grid."),
